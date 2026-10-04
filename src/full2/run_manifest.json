@@ -1,0 +1,153 @@
+{
+  "version": "2.1",
+  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "sqlite": "3.49.1",
+  "source": {
+    "path": null,
+    "resumed_from": "D:\\1 TaiLieuHocTap\\ĐỒ ÁN 2\\EGP_pipeline\\src\\full2\\analysis.sqlite",
+    "limit": null,
+    "metadata_incomplete": true
+  },
+  "counts": {
+    "analysis_rows": 991276,
+    "retained_rows": 991276,
+    "conflicting_ids": 0
+  },
+  "parse_failures": {},
+  "resolved_mapping": [],
+  "config": {
+    "id": [
+      "id"
+    ],
+    "tender": [
+      "maTbmt"
+    ],
+    "product": [
+      "tenThietBi",
+      "danhMucHangHoa"
+    ],
+    "category": [
+      "danhMucHangHoa"
+    ],
+    "unit": [
+      "donViTinh"
+    ],
+    "qty": [
+      "khoiLuongDouble"
+    ],
+    "price": [
+      "donGiaDuThau"
+    ],
+    "reference_price": [
+      "donGia"
+    ],
+    "origin": [
+      "xuatXu"
+    ],
+    "model": [
+      "kyMaHieu"
+    ],
+    "brand": [
+      "nhanHieu"
+    ],
+    "maker": [
+      "hangSanXuat"
+    ],
+    "spec": [
+      "cauHinh"
+    ],
+    "hs": [
+      "maHs"
+    ],
+    "buyer_id": [
+      "maCdt"
+    ],
+    "buyer_name": [
+      "tenCdtBmt"
+    ],
+    "supplier_id": [
+      "winningCode"
+    ],
+    "supplier_name": [
+      "winningName"
+    ],
+    "method": [
+      "bidForm"
+    ],
+    "location": [
+      "diaDiem"
+    ],
+    "decision_date": [
+      "ngayBanHanhQuyetDinh"
+    ],
+    "publish_date": [
+      "ngayDangTaiKqlcnt"
+    ],
+    "bidders": [
+      "soNhaThauThamDu"
+    ],
+    "decision": [
+      "soQuyetDinh"
+    ],
+    "currency": [
+      "currency",
+      "currencyCode",
+      "loaiTien"
+    ],
+    "budget": [],
+    "award": [],
+    "raw_type": [
+      "chungLoai"
+    ]
+  },
+  "arguments": {
+    "input": null,
+    "out": null,
+    "resume": "full2",
+    "limit": 0,
+    "config": null,
+    "write_config": null,
+    "number_format": "strict",
+    "confirm_bidders_package_count": false,
+    "confirm_package_values": false,
+    "price_mode": "fallback",
+    "confirm_price_equivalence": false,
+    "contracts": null,
+    "organizations": null,
+    "contracts_status": null,
+    "as_of": "2026-10-04"
+  },
+  "modules": [
+    [
+      "So sánh giá A",
+      "DONE",
+      "21 nhóm, tái sử dụng kết quả đã tính."
+    ],
+    [
+      "Chạy tiếp",
+      "RESUMED_AT_37b",
+      "Giữ dữ liệu và các bảng tổng hợp; bổ sung index cho JOIN."
+    ],
+    [
+      "Cạnh tranh / tiết kiệm",
+      "SEE_EXISTING_TABLES",
+      "Các bảng 41–44 nếu có được giữ nguyên từ lần chạy trước."
+    ],
+    [
+      "Danh mục chủ đầu tư",
+      "NOT_PROVIDED",
+      "Có thể thêm --organizations; không ảnh hưởng phân tích thiết bị."
+    ],
+    [
+      "Kết quả hợp đồng",
+      "NOT_PROVIDED",
+      "Có thể thêm --contracts; chưa thể kết luận về tiến độ."
+    ]
+  ],
+  "external_sources": {},
+  "tier_counts": {
+    "A_strict": 21,
+    "B_same_spec": 132,
+    "C_review_only": 7913
+  }
+}

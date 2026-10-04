@@ -1,0 +1,41 @@
+[
+  {
+    "pageSize": 50,
+    "pageNumber": 0,
+    "query": [
+      {
+        "index": "es-smart-pricing",
+        "keyWord": "",
+        "keyWordNotMatch": "",
+        "matchType": "all-1",
+        "matchFields": [
+          "ten_thiet_bi",
+          "ma_hs",
+          "xuat_xu",
+          "ma_tbmt",
+          "ky_ma_hieu",
+          "nhan_hieu",
+          "hang_san_xuat"
+        ],
+        "filters": [
+          {
+            "fieldName": "ngay_dang_tai_kqlcnt",
+            "from": "2023-01-31T00:00:00.000Z",
+            "searchType": "range",
+            "to": "2026-09-25T23:59:59.059Z"
+          },
+          {
+            "fieldName": "type",
+            "searchType": "in",
+            "fieldValues": ["HANG_HOA"]
+          },
+          {
+            "fieldName": "tab",
+            "searchType": "in",
+            "fieldValues": ["THIET_BI_VAT_TU_Y_TE"]
+          }
+        ]
+      }
+    ]
+  }
+]

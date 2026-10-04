@@ -1,0 +1,85 @@
+{
+  "id": [
+    "id"
+  ],
+  "tender": [
+    "maTbmt"
+  ],
+  "product": [
+    "tenThietBi",
+    "danhMucHangHoa"
+  ],
+  "category": [
+    "danhMucHangHoa"
+  ],
+  "unit": [
+    "donViTinh"
+  ],
+  "qty": [
+    "khoiLuongDouble"
+  ],
+  "price": [
+    "donGiaDuThau"
+  ],
+  "reference_price": [
+    "donGia"
+  ],
+  "origin": [
+    "xuatXu"
+  ],
+  "model": [
+    "kyMaHieu"
+  ],
+  "brand": [
+    "nhanHieu"
+  ],
+  "maker": [
+    "hangSanXuat"
+  ],
+  "spec": [
+    "cauHinh"
+  ],
+  "hs": [
+    "maHs"
+  ],
+  "buyer_id": [
+    "maCdt"
+  ],
+  "buyer_name": [
+    "tenCdtBmt"
+  ],
+  "supplier_id": [
+    "winningCode"
+  ],
+  "supplier_name": [
+    "winningName"
+  ],
+  "method": [
+    "bidForm"
+  ],
+  "location": [
+    "diaDiem"
+  ],
+  "decision_date": [
+    "ngayBanHanhQuyetDinh"
+  ],
+  "publish_date": [
+    "ngayDangTaiKqlcnt"
+  ],
+  "bidders": [
+    "soNhaThauThamDu"
+  ],
+  "decision": [
+    "soQuyetDinh"
+  ],
+  "currency": [
+    "currency",
+    "currencyCode",
+    "loaiTien"
+  ],
+  "budget": [],
+  "award": [],
+  "raw_type": [
+    "chungLoai"
+  ]
+}
