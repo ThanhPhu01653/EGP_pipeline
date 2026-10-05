@@ -3,6 +3,7 @@ import json
 import ssl
 import time
 import math
+import calendar
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -14,11 +15,10 @@ url = "https://muasamcong.mpi.gov.vn/o/egp-portal-winning-bid-data/services/smar
 
 #constants
 PAGE_SIZE = 2500
-START_DATE = "2022-10-31"
+START_DATE = "2023-01-01"
 END_DATE = "2026-10-04"
 BRONZE_DIR = Path(__file__).resolve().parent.parent / "data" / "bronze"
 BRONZE_DIR.mkdir(parents= True, exist_ok= True)
-RAW_PATH = BRONZE_DIR / "egp_raw.jsonl"
 PAYLOAD_PATH = Path(__file__).resolve().parent.parent / "config" / "payload_template.json"
 MAX_RESULTS = 10000
 TARGET_ROWS = 8000
@@ -157,7 +157,7 @@ def crawl_recursive(session, payload, start_date, end_date):
             data = request_page(session, payload, page, start_date, end_date)
             row = get_row(data)
             written_row = written_row + len(row)
-            append_jsonl(RAW_PATH, row)
+            append_jsonl(BRONZE_DIR/f"year_{date.fromisoformat(start_date).year}"/f"month_{date.fromisoformat(start_date).month}"/f"equipments_{start_date}_{end_date}.jsonl", row)
             print("Done page ", page)
         return written_row
     elif total_row > 10000:
@@ -182,6 +182,8 @@ def crawl_recursive(session, payload, start_date, end_date):
 
 def append_jsonl(path, page_rows):
     try:
+        if not path.parent.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('a', encoding = "utf-8") as file:
             for row in page_rows:
                 file.write(json.dumps(row, ensure_ascii= False) + "\n")
@@ -203,7 +205,8 @@ def date_partition(start_date, end_date, chunk_range):
     end = date.fromisoformat(end_date)
     current_start = start
     while current_start <= end:
-        current_end = min(current_start + timedelta(days=chunk_range - 1), end)
+        month_last_day = date(current_start.year, current_start.month, calendar.monthrange(current_start.year, current_start.month)[1])
+        current_end = min(current_start + timedelta(days=chunk_range - 1), end, month_last_day)
         yield current_start.isoformat(), current_end.isoformat()
         current_start = current_end + timedelta(days=1)
 

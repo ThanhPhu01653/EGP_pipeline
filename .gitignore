@@ -13,9 +13,7 @@ __pycache__/
 
 # Raw / crawled data
 data/
-*.jsonl
-*.csv
-*.parquet
+.
 
 # Logs
 *.log
