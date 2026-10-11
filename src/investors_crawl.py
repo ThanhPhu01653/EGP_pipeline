@@ -1,61 +1,168 @@
+"""Đặt trong src/. Mỗi ngày thu thập lưu một snapshot toàn bộ danh mục.
+Giữ nguyên bộ lọc NDT/NDTPER của file cũ; chưa khẳng định đây là danh mục
+chủ đầu tư mua sắm. Xác minh vai trò trên UI trước khi dùng để join maCdt.
+Snapshot khác ngày KHÔNG được cộng gộp như các bản ghi tổ chức khác nhau.
+"""
+import calendar
+import copy
 import json
+import logging
+import math
 import ssl
 import time
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-
-# ==================== CẤU HÌNH ====================
-
-ORG_URL = "https://muasamcong.mpi.gov.vn/o/egp-portal-investors-data/services/get-list-approve-bidder"
-
-PAGE_SIZE = 20
-REQUEST_DELAY = 0
-TIMEOUT = (10, 60)
-
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = PROJECT_DIR / "data" / "bronze"
-OUTPUT_PATH = OUTPUT_DIR / "organizations.jsonl"
-TEMP_PATH = OUTPUT_DIR / "organizations.jsonl.part"
+REQUEST_DELAY = 1
+TIMEOUT = (10, 60)
+LOG_DIR = PROJECT_DIR / "logs"
+logger = logging.getLogger(__name__)
 
 
-# ==================== KẾT NỐI ====================
+def setup_logging():
+    """Một file log cho mỗi lần chạy; đồng thời hiển thị trên terminal."""
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    run_time = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    log_path = LOG_DIR / f"{Path(__file__).stem}_{run_time}.log"
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(message)s",
+        handlers=[
+            logging.FileHandler(log_path, encoding="utf-8"),
+            logging.StreamHandler()
+        ],
+        force=True
+    )
+    return log_path
+
+
+def today_vn():
+    return datetime.now(timezone(timedelta(hours=7))).date()
+
 
 class EGPAdapter(HTTPAdapter):
-    def init_poolmanager(
-        self, connections, maxsize, block=False, **kwargs
-    ):
+    def init_poolmanager(self, connections, maxsize, block=False, **kwargs):
         context = ssl.create_default_context()
         context.set_ciphers("DEFAULT:@SECLEVEL=1")
         kwargs["ssl_context"] = context
-
-        return super().init_poolmanager(
-            connections, maxsize, block=block, **kwargs
-        )
+        return super().init_poolmanager(connections, maxsize, block=block, **kwargs)
 
 
 def create_session():
-    retry = Retry(
-        total=3,
-        backoff_factor=2,
-        status_forcelist=[429, 500, 502, 503, 504],
-        allowed_methods=["GET", "POST"],
-        respect_retry_after_header=True
-    )
-
+    retry = Retry(total=3, backoff_factor=2,
+                  status_forcelist=[429, 500, 502, 503, 504],
+                  allowed_methods=["GET", "POST"], respect_retry_after_header=True)
     session = requests.Session()
     session.mount("https://", EGPAdapter(max_retries=retry))
-    session.headers.update({
-        "User-Agent": "Mozilla/5.0",
-        "Accept": "application/json"
-    })
+    session.headers.update({"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
     return session
 
 
-# ==================== PAYLOAD ====================
+def load_checkpoint(path):
+    if not path.exists():
+        return {"completed": {}}
+    try:
+        with path.open(encoding="utf-8-sig") as file:
+            checkpoint = json.load(file)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Checkpoint rỗng/hỏng: {path}; không tự xóa tiến độ") from exc
+    if not isinstance(checkpoint, dict) or not isinstance(checkpoint.get("completed"), dict):
+        raise ValueError(f"Checkpoint sai cấu trúc: {path}")
+    return checkpoint
+
+
+def save_checkpoint(path, checkpoint):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    with temp.open("w", encoding="utf-8") as file:
+        json.dump(checkpoint, file, ensure_ascii=False, indent=2)
+    temp.replace(path)
+
+
+def get_row(data):
+    return data["content"]
+
+
+def get_total(data):
+    return data["totalElements"]
+
+
+def data_validation(data):
+    if not isinstance(data, dict) or not isinstance(data.get("content"), list):
+        raise ValueError("Response thiếu content dạng list")
+    for field in ("totalElements", "totalPages"):
+        if type(data.get(field)) is not int or data[field] < 0:
+            raise ValueError(f"{field} không hợp lệ")
+    if data["totalElements"] and not data["totalPages"]:
+        raise ValueError("Có dữ liệu nhưng totalPages = 0")
+    return data
+
+
+def append_jsonl(path, rows):
+    with path.open("a", encoding="utf-8") as file:
+        for row in rows:
+            file.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def crawl_pages(session, payload, path, first_page, start_date=None, end_date=None):
+    """Dùng totalPages của server; không dùng currentPage để tăng trang."""
+    expected = (get_total(first_page), first_page["totalPages"])
+    if "pageSize" in first_page and first_page["pageSize"] != PAGE_SIZE:
+        raise ValueError(f"Server pageSize={first_page['pageSize']}; chỉnh PAGE_SIZE trước khi chạy lại")
+    if expected[0] and expected[1] != math.ceil(expected[0] / PAGE_SIZE):
+        raise ValueError("Metadata phân trang không khớp PAGE_SIZE; cần kiểm tra response")
+    seen = set()
+    written = 0
+    for number in range(max(1, expected[1])):
+        data = first_page if number == 0 else request_page(
+            session, payload, number, start_date, end_date)
+        if (get_total(data), data["totalPages"]) != expected:
+            raise ValueError("Tổng dữ liệu thay đổi giữa các trang; chạy lại khoảng này")
+        rows = get_row(data)
+        if len(rows) != min(PAGE_SIZE, expected[0] - written):
+            raise ValueError(f"Số dòng page {number} không đúng dự kiến")
+        for row in rows:
+            if not isinstance(row, dict):
+                raise ValueError("Bản ghi không phải dict")
+            identity = row.get(ID_FIELD)
+            if not isinstance(identity, str) or not identity.strip():
+                raise ValueError(f"Bản ghi thiếu {ID_FIELD}")
+            if identity in seen:
+                raise ValueError(f"Trùng {ID_FIELD}: {identity}; không xác nhận hoàn thành")
+            seen.add(identity)
+        append_jsonl(path, rows)
+        written += len(rows)
+        logger.info(f"Done page {number}: {written}/{expected[0]}")
+    if written != expected[0]:
+        raise ValueError(f"Số dòng không khớp: {written}/{expected[0]}")
+    return written
+
+
+def main():
+    log_path = setup_logging()
+    logger.info(f"Bắt đầu {Path(__file__).name} | Log: {log_path}")
+    try:
+        with create_session() as session:
+            total = run(session)
+        logger.info(f"Crawl hoàn thành. Tổng số dòng đã có: {total}")
+    except (requests.exceptions.RequestException, OSError, ValueError, TypeError):
+        # Chỉ ghi traceback ở đây để tránh lặp lại cùng lỗi.
+        logger.error("Crawl thất bại; kiểm tra traceback và checkpoint trước khi chạy lại", exc_info=True)
+        raise SystemExit(1)
+
+
+ORG_URL = "https://muasamcong.mpi.gov.vn/o/egp-portal-investors-data/services/get-list-approve-bidder"
+PAGE_SIZE = 20
+ID_FIELD = "orgCode"
+SNAPSHOT_DATE = today_vn().isoformat()
+FORCE_REFRESH = False  # True: lấy lại snapshot đã hoàn thành trong cùng ngày
+BRONZE_DIR = PROJECT_DIR / "data" / "bronze" / "investors"
+CHECKPOINT_PATH = PROJECT_DIR / "config" / "investors_checkpoint.json"
 
 def make_payload():
     return {
@@ -79,140 +186,59 @@ def make_payload():
 
 # ==================== LẤY DỮ LIỆU ====================
 
-def request_page(session, payload):
-    response = session.post(
-        ORG_URL,
-        json=payload,
-        timeout=TIMEOUT
-    )
-    response.raise_for_status()
 
-    content_type = response.headers.get("Content-Type", "")
-    if "json" not in content_type.lower():
-        raise ValueError(
-            f"Response không phải JSON: {content_type}"
-        )
-
-    data = response.json()
-
-    if not isinstance(data, dict):
-        raise ValueError("Response không phải dict")
-
-    if not isinstance(data.get("content"), list):
-        raise ValueError("Thiếu content dạng list")
-
-    for field in ("totalPages", "totalElements"):
-        value = data.get(field)
-        if type(value) is not int or value < 0:
-            raise ValueError(f"{field} không hợp lệ: {value}")
-
-    return data
+def edit_payload(payload, page_number):
+    new_payload = copy.deepcopy(payload)
+    new_payload["pageNumber"] = page_number
+    return new_payload
 
 
-def crawl_organizations():
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    payload = make_payload()
-    total_written = 0
-    expected_total = None
-    expected_pages = None
-    seen_codes = set()
-
-    # Chạy lại sẽ ghi mới file tạm, giữ file chính cho đến khi thành công.
-    with create_session() as session:
-        with TEMP_PATH.open("w", encoding="utf-8") as file:
-            while True:
-                page_number = payload["pageNumber"]
-
-                if page_number > 0:
-                    time.sleep(REQUEST_DELAY)
-
-                print(f"Đang lấy page {page_number}...", flush=True)
-                data = request_page(session, payload)
-
-                if expected_total is None:
-                    expected_total = data["totalElements"]
-                    expected_pages = data["totalPages"]
-                    print(
-                        f"Tổng: {expected_total} bản ghi, "
-                        f"{expected_pages} trang",
-                        flush=True
-                    )
-                elif (
-                    data["totalElements"] != expected_total
-                    or data["totalPages"] != expected_pages
-                ):
-                    raise ValueError(
-                        "Tổng dữ liệu thay đổi trong lúc crawl. "
-                        "Dừng để tránh lưu kết quả thiếu hoặc trùng."
-                    )
-
-                rows = data["content"]
-
-                if not rows and expected_total > 0:
-                    raise ValueError(
-                        f"Page {page_number} rỗng bất thường"
-                    )
-
-                for row in rows:
-                    if not isinstance(row, dict):
-                        raise ValueError("Bản ghi không phải dict")
-
-                    org_code = row.get("orgCode")
-                    if not isinstance(org_code, str) or not org_code.strip():
-                        raise ValueError("Bản ghi thiếu orgCode hợp lệ")
-
-                    if org_code in seen_codes:
-                        raise ValueError(
-                            f"Trùng orgCode {org_code} ở page {page_number}. "
-                            "Cần kiểm tra phân trang hoặc dữ liệu nguồn."
-                        )
-
-                    seen_codes.add(org_code)
-                    file.write(
-                        json.dumps(row, ensure_ascii=False) + "\n"
-                    )
-                    total_written += 1
-
-                file.flush()
-
-                print(
-                    f"Done page {page_number} | "
-                    f"Đã ghi {total_written}/{expected_total}",
-                    flush=True
-                )
-
-                # Dùng pageNumber gửi đi vì mẫu response đánh số
-                # currentPage=1 cho request pageNumber=0.
-                if page_number + 1 >= expected_pages:
-                    break
-
-                payload["pageNumber"] += 1
-
-    if total_written != expected_total:
-        raise ValueError(
-            f"Số dòng không khớp: ghi {total_written}, "
-            f"dự kiến {expected_total}. File tạm được giữ lại."
-        )
-
-    # Chỉ thay file chính khi đã ghi và kiểm tra xong.
-    TEMP_PATH.replace(OUTPUT_PATH)
-
-    print(f"\nHoàn tất: {total_written} tổ chức")
-    print(f"File: {OUTPUT_PATH}")
+def request_page(session, payload, page_number, start_date=None, end_date=None):
+    time.sleep(REQUEST_DELAY)
+    with session.post(ORG_URL, json=edit_payload(payload, page_number), timeout=TIMEOUT) as response:
+        response.raise_for_status()
+        content_type = response.headers.get("Content-Type", "")
+        if "json" not in content_type.lower():
+            raise ValueError(f"Response không phải JSON: {content_type}")
+        data = response.json()
+    return data_validation(data)
 
 
-def main():
-    if ORG_URL == "DAN_REQUEST_URL_VAO_DAY":
-        raise SystemExit("Bạn cần điền ORG_URL trước khi chạy.")
+def crawl_snapshot(session, payload):
+    # Ngày ở đây là ngày lấy dữ liệu, không phải effRoleDate của tổ chức.
+    snapshot = date.fromisoformat(SNAPSHOT_DATE)
+    if snapshot != today_vn():
+        raise ValueError("SNAPSHOT_DATE phải là ngày thu thập hiện tại, không phải ngày lịch sử")
+    key = snapshot.isoformat()
+    path = BRONZE_DIR / f"snapshot_date={key}" / "investors.jsonl"
+    checkpoint = load_checkpoint(CHECKPOINT_PATH)
+    first_page = request_page(session, payload, 0)
+    expected = get_total(first_page)
+    logger.info(f"Snapshot {key} | Total rows: {expected} | Total pages: {first_page['totalPages']}")
+    saved = checkpoint["completed"].get(key)
+    if saved and saved.get("rows") != expected:
+        logger.warning(f"Số dòng thay đổi {saved.get('rows')} -> {expected}; crawl lại snapshot")
+    if (saved and path.is_file() and not FORCE_REFRESH
+            and saved.get("closed") is True and saved.get("rows") == expected
+            and saved.get("path") == str(path)):
+        logger.info(f"Skipping snapshot: {key}; đặt FORCE_REFRESH=True nếu muốn cập nhật trong ngày")
+        return expected
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text("", encoding="utf-8")
+    written = crawl_pages(session, payload, temp, first_page)
+    temp.replace(path)
+    checkpoint["completed"][key] = {
+        "path": str(path), "rows": written, "closed": True,
+        "snapshot_date": key, "fetched_at": datetime.now(timezone.utc).isoformat()
+    }
+    save_checkpoint(CHECKPOINT_PATH, checkpoint)
+    logger.info(f"Hoàn thành snapshot {key}: {written} dòng -> {path}")
+    return written
 
-    try:
-        crawl_organizations()
-    except (requests.exceptions.RequestException, OSError, ValueError) as e:
-        print(f"\nLỗi: {e}")
-        print(f"Dữ liệu tạm nếu đã ghi: {TEMP_PATH}")
-        print("File organizations.jsonl cũ chưa bị thay thế.")
-        raise SystemExit(1)
+
+def run(session):
+    return crawl_snapshot(session, make_payload())
 
 
 if __name__ == "__main__":
