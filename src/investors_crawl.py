@@ -18,7 +18,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-REQUEST_DELAY = 1
+REQUEST_DELAY = 0
 TIMEOUT = (10, 60)
 LOG_DIR = PROJECT_DIR / "logs"
 logger = logging.getLogger(__name__)
@@ -64,16 +64,26 @@ def create_session():
 
 
 def load_checkpoint(path):
-    if not path.exists():
-        return {"completed": {}}
-    try:
-        with path.open(encoding="utf-8-sig") as file:
-            checkpoint = json.load(file)
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"Checkpoint rỗng/hỏng: {path}; không tự xóa tiến độ") from exc
-    if not isinstance(checkpoint, dict) or not isinstance(checkpoint.get("completed"), dict):
-        raise ValueError(f"Checkpoint sai cấu trúc: {path}")
-    return checkpoint
+    temp = path.with_suffix(path.suffix + ".tmp")
+    candidates = [candidate for candidate in (temp, path) if candidate.exists()]
+    if not candidates:
+        return {"completed": {}, "in_progress": {}}
+    for candidate in candidates:
+        try:
+            with candidate.open(encoding="utf-8-sig") as file:
+                checkpoint = json.load(file)
+        except json.JSONDecodeError:
+            if candidate == temp and path.exists():
+                continue
+            raise ValueError(f"Checkpoint rỗng/hỏng: {candidate}; không tự xóa tiến độ")
+        if not isinstance(checkpoint, dict) or not isinstance(checkpoint.get("completed"), dict):
+            raise ValueError(f"Checkpoint sai cấu trúc: {candidate}")
+        if "in_progress" not in checkpoint:
+            checkpoint["in_progress"] = {}
+        if not isinstance(checkpoint["in_progress"], dict):
+            raise ValueError(f"Checkpoint sai cấu trúc phần in_progress: {candidate}")
+        return checkpoint
+    raise ValueError(f"Không đọc được checkpoint: {path}")
 
 
 def save_checkpoint(path, checkpoint):
@@ -81,7 +91,15 @@ def save_checkpoint(path, checkpoint):
     temp = path.with_suffix(path.suffix + ".tmp")
     with temp.open("w", encoding="utf-8") as file:
         json.dump(checkpoint, file, ensure_ascii=False, indent=2)
-    temp.replace(path)
+    for delay in (0, 0.2, 0.5, 1):
+        if delay:
+            time.sleep(delay)
+        try:
+            temp.replace(path)
+            return
+        except PermissionError:
+            continue
+    logger.warning(f"Checkpoint chính đang bị khóa; giữ tiến độ mới trong {temp}")
 
 
 def get_row(data):
@@ -109,23 +127,69 @@ def append_jsonl(path, rows):
             file.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def crawl_pages(session, payload, path, first_page, start_date=None, end_date=None):
+def crawl_pages(session, payload, path, first_page, checkpoint, checkpoint_path, snapshot_key,
+                start_date=None, end_date=None):
     """Dùng totalPages của server; không dùng currentPage để tăng trang."""
     expected = (get_total(first_page), first_page["totalPages"])
     if "pageSize" in first_page and first_page["pageSize"] != PAGE_SIZE:
         raise ValueError(f"Server pageSize={first_page['pageSize']}; chỉnh PAGE_SIZE trước khi chạy lại")
     if expected[0] and expected[1] != math.ceil(expected[0] / PAGE_SIZE):
         raise ValueError("Metadata phân trang không khớp PAGE_SIZE; cần kiểm tra response")
+    page_count = max(1, expected[1])
+    progress = checkpoint["in_progress"].get(snapshot_key, {})
+    can_resume = (
+        not FORCE_REFRESH
+        and progress.get("path") == str(path)
+        and progress.get("total_rows") == expected[0]
+        and progress.get("total_pages") == expected[1]
+        and type(progress.get("next_page")) is int
+        and 0 <= progress["next_page"] <= page_count
+        and type(progress.get("rows")) is int
+        and path.is_file()
+    )
     seen = set()
     written = 0
-    for number in range(max(1, expected[1])):
+    start_page = 0
+    if can_resume:
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+        saved_rows = progress["rows"]
+        if len(lines) < saved_rows:
+            raise ValueError("File tạm có ít dòng hơn checkpoint; không thể tiếp tục an toàn")
+        with path.open("w", encoding="utf-8") as file:
+            file.writelines(lines[:saved_rows])
+        for line in lines[:saved_rows]:
+            row = json.loads(line)
+            identity = row.get(ID_FIELD) if isinstance(row, dict) else None
+            if not isinstance(identity, str) or not identity.strip() or identity in seen:
+                raise ValueError("Dữ liệu trong file tạm không khớp checkpoint")
+            seen.add(identity)
+        written = saved_rows
+        start_page = progress["next_page"]
+        logger.info(f"Tiếp tục từ page {start_page}/{page_count}")
+    else:
+        path.write_text("", encoding="utf-8")
+        progress = {
+            "path": str(path), "next_page": 0, "rows": 0,
+            "total_rows": expected[0], "total_pages": expected[1]
+        }
+        checkpoint["in_progress"][snapshot_key] = progress
+        save_checkpoint(checkpoint_path, checkpoint)
+
+    for number in range(start_page, page_count):
         data = first_page if number == 0 else request_page(
             session, payload, number, start_date, end_date)
-        if (get_total(data), data["totalPages"]) != expected:
-            raise ValueError("Tổng dữ liệu thay đổi giữa các trang; chạy lại khoảng này")
+        page_metadata = (get_total(data), data["totalPages"])
+        if page_metadata != expected:
+            logger.warning(
+                f"Metadata thay đổi tại page {number}: {expected} -> {page_metadata}; "
+                "có thể dữ liệu được thêm/bớt trong lúc crawl, vẫn tiếp tục"
+            )
         rows = get_row(data)
-        if len(rows) != min(PAGE_SIZE, expected[0] - written):
-            raise ValueError(f"Số dòng page {number} không đúng dự kiến")
+        expected_page_rows = min(PAGE_SIZE, expected[0] - written)
+        if len(rows) != expected_page_rows:
+            logger.warning(
+                f"Page {number} trả {len(rows)} dòng, dự kiến {expected_page_rows}; vẫn tiếp tục"
+            )
         for row in rows:
             if not isinstance(row, dict):
                 raise ValueError("Bản ghi không phải dict")
@@ -137,9 +201,12 @@ def crawl_pages(session, payload, path, first_page, start_date=None, end_date=No
             seen.add(identity)
         append_jsonl(path, rows)
         written += len(rows)
+        progress["next_page"] = number + 1
+        progress["rows"] = written
+        save_checkpoint(checkpoint_path, checkpoint)
         logger.info(f"Done page {number}: {written}/{expected[0]}")
     if written != expected[0]:
-        raise ValueError(f"Số dòng không khớp: {written}/{expected[0]}")
+        logger.warning(f"Tổng số dòng đã lưu khác API báo: {written}/{expected[0]}")
     return written
 
 
@@ -156,8 +223,8 @@ def main():
         raise SystemExit(1)
 
 
-ORG_URL = "https://muasamcong.mpi.gov.vn/o/egp-portal-investors-data/services/get-list-approve-bidder"
-PAGE_SIZE = 20
+ORG_URL = "https://muasamcong.mof.gov.vn/o/egp-portal-investors-data/services/get-list-approve-bidder"
+PAGE_SIZE = 10
 ID_FIELD = "orgCode"
 SNAPSHOT_DATE = today_vn().isoformat()
 FORCE_REFRESH = False  # True: lấy lại snapshot đã hoàn thành trong cùng ngày
@@ -212,26 +279,52 @@ def crawl_snapshot(session, payload):
     key = snapshot.isoformat()
     path = BRONZE_DIR / f"snapshot_date={key}" / "investors.jsonl"
     checkpoint = load_checkpoint(CHECKPOINT_PATH)
+    if not CHECKPOINT_PATH.exists():
+        save_checkpoint(CHECKPOINT_PATH, checkpoint)
     first_page = request_page(session, payload, 0)
     expected = get_total(first_page)
     logger.info(f"Snapshot {key} | Total rows: {expected} | Total pages: {first_page['totalPages']}")
     saved = checkpoint["completed"].get(key)
+    saved_server_total = saved.get("server_total_rows", saved.get("rows")) if saved else None
     if saved and saved.get("rows") != expected:
-        logger.warning(f"Số dòng thay đổi {saved.get('rows')} -> {expected}; crawl lại snapshot")
+        logger.warning(
+            f"Checkpoint có {saved.get('rows')} dòng, API báo {expected} dòng"
+        )
     if (saved and path.is_file() and not FORCE_REFRESH
-            and saved.get("closed") is True and saved.get("rows") == expected
+            and saved.get("closed") is True and saved_server_total == expected
             and saved.get("path") == str(path)):
         logger.info(f"Skipping snapshot: {key}; đặt FORCE_REFRESH=True nếu muốn cập nhật trong ngày")
         return expected
-    path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text("", encoding="utf-8")
-    written = crawl_pages(session, payload, temp, first_page)
+    page_count = max(1, first_page["totalPages"])
+    progress = checkpoint["in_progress"].get(key, {})
+    if (not FORCE_REFRESH and progress.get("path") == str(temp)
+            and progress.get("next_page") == page_count
+            and progress.get("total_rows") == expected
+            and type(progress.get("rows")) is int
+            and not temp.exists() and path.is_file()):
+        checkpoint["completed"][key] = {
+            "path": str(path), "rows": progress["rows"],
+            "server_total_rows": expected, "closed": True,
+            "snapshot_date": key, "fetched_at": datetime.now(timezone.utc).isoformat()
+        }
+        checkpoint["in_progress"].pop(key, None)
+        save_checkpoint(CHECKPOINT_PATH, checkpoint)
+        logger.info(f"Khôi phục trạng thái snapshot hoàn tất: {key}")
+        return expected
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if FORCE_REFRESH:
+        checkpoint["in_progress"].pop(key, None)
+        temp.unlink(missing_ok=True)
+    written = crawl_pages(
+        session, payload, temp, first_page, checkpoint, CHECKPOINT_PATH, key
+    )
     temp.replace(path)
     checkpoint["completed"][key] = {
-        "path": str(path), "rows": written, "closed": True,
+        "path": str(path), "rows": written, "server_total_rows": expected, "closed": True,
         "snapshot_date": key, "fetched_at": datetime.now(timezone.utc).isoformat()
     }
+    checkpoint["in_progress"].pop(key, None)
     save_checkpoint(CHECKPOINT_PATH, checkpoint)
     logger.info(f"Hoàn thành snapshot {key}: {written} dòng -> {path}")
     return written

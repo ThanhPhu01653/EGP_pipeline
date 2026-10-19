@@ -1,0 +1,62 @@
+{
+  "unit_aliases": {
+    "cuồn": "cuộn",
+    "tets": "test",
+    "hộp/100 tests": "hộp 100 test",
+    "hộp (100 test)": "hộp 100 test",
+    "cais": "cái",
+    "mét": "m",
+    "gam": "g",
+    "gram": "g",
+    "lit": "lít",
+    "kít": "kit",
+    "cái/chiếc": "cái",
+    "cái/ chiếc": "cái",
+    "bịch": "túi",
+    "card": "thẻ",
+    "tube": "ống",
+    "tuyp": "tuýp",
+    "cuốn": "cuộn",
+    "tuýt": "tuýp",
+    "cuọn": "cuộn",
+    "bộv": "bộ",
+    "viỉ": "vỉ"
+  },
+  "review_units": [
+    "cái/bộ",
+    "hộp (bộ)",
+    "hàm",
+    "vĩ",
+    "con",
+    "lá",
+    "chai/lọ",
+    "răng",
+    "cai"
+  ],
+  "invalid_units": [
+    "0",
+    "tiêu đề"
+  ],
+  "accepted_units": [
+    "cái", "chiếc", "bộ", "hộp",
+    "chai", "lọ", "ống", "can",
+    "cuộn", "sợi", "tép", "miếng",
+    "đôi", "gói", "túi", "cây",
+    "máy", "test", "kit",
+    "ml", "lít", "g", "kg", "m",
+    "đĩa", "thùng", "bình", "tờ", "khoanh",
+    "hệ thống", "que", "viên", "quả", "tuýp",
+    "tấm", "thẻ", "tập", "xấp", "vỉ",
+    "thanh", "dây", "cặp", "mũi",
+    "liếp", "băng", "tệp"
+  ],
+  "unit_rule_ids": {
+    "invalid": "unit_invalid_v1",
+    "review": "unit_review_v1",
+    "alias": "unit_alias_v1",
+    "accepted": "unit_accepted_v1"
+  },
+  "packaging_pattern": "(?P<package>chai|lọ|can|hộp|túi|gói)(?:\\s*/\\s*|\\s+)(?P<amount>[1-9][0-9]*)\\s*(?P<content_unit>ml|lít|tests?|cái|đôi)",
+  "packaging_rule_id": "simple_packaging_v2",
+  "unit_typo_threshold": 0.85
+}

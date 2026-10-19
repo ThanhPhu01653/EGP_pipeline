@@ -7,12 +7,12 @@ import calendar
 import logging
 import copy
 
-from datetime import date, timedelta, datetime
+from datetime import date, timedelta, datetime, timezone
 from pathlib import Path
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-url = "https://muasamcong.mpi.gov.vn/o/egp-portal-winning-bid-data/services/smart/search_prc"
+url = "https://muasamcong.mof.gov.vn/o/egp-portal-winning-bid-data/services/smart/search_prc"
 #url = "https://httpbin.org/status/404"
 
 #constants
@@ -23,7 +23,7 @@ CRAWL_START = "2023-01-01"
 CRAWL_END = (date.today() - timedelta(days=1)).isoformat()  # Use yesterday's date as the default end date
 LOOKBACK_CHUNK = 2
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-BRONZE_DIR = PROJECT_DIR / "data" / "bronze"
+BRONZE_DIR = PROJECT_DIR / "data" / "bronze" / "equipments"
 BRONZE_DIR.mkdir(parents= True, exist_ok= True)
 PAYLOAD_PATH = PROJECT_DIR / "config" / "payload_template.json"
 CHECKPOINT_PATH = PROJECT_DIR / "config" / "equipments_checkpoint.json"
@@ -32,7 +32,7 @@ LOG_DIR.mkdir(parents=True, exist_ok=True)
 MAX_RESULTS = 10000
 CHUNK_RANGE = 8
 
-run_time = datetime.now().strftime("%Y%m%d_%H%M%S")
+run_time = datetime.now(timezone(timedelta(hours=7))).strftime("%Y%m%d_%H%M%S")
 log_path = LOG_DIR / f"{Path(__file__).stem}_{run_time}.log"
 logger = logging.getLogger(__name__)
 
@@ -113,7 +113,23 @@ def request_page(session, payload, page_number, start_date, end_date):
     time.sleep(2)  # Optional: sleep to avoid overwhelming the server
     payload = edit_payload(payload, page_number, start_date, end_date)
     response = session.post(url, json=payload, timeout=(10, 30))
-    response.raise_for_status()  # Raise an exception for HTTP errors
+    if not response.ok:
+        print("Method gửi thực tế:", response.request.method)
+        print("URL nhận request:", response.url)
+        print("HTTP status:", response.status_code)
+        print("Allow:", response.headers.get("Allow"))
+        print("Response body:", response.text[:2000])
+
+        for previous in response.history:
+            print(
+                "Redirect:",
+                previous.status_code,
+                previous.request.method,
+                previous.url,
+                "->",
+                previous.headers.get("Location"),
+            )
+    response.raise_for_status()
     content_type = response.headers.get("Content-Type","")
     if "json" not in content_type.lower():
         raise ValueError(f"Unexpected content type: {content_type}")
@@ -311,6 +327,15 @@ def round_date(start_date, end_date):
     logger.info(f"Rounded start date: {start.isoformat()}, Rounded end date: {end.isoformat()}")
     return start.isoformat(), end.isoformat()
 
+def debug_response(response, *args, **kwargs):
+    print("\n--- HTTP DEBUG ---", flush=True)
+    print("Method:", response.request.method, flush=True)
+    print("URL:", response.url, flush=True)
+    print("Status:", response.status_code, flush=True)
+    print("Location:", response.headers.get("Location"), flush=True)
+    print("Allow:", response.headers.get("Allow"), flush=True)
+    print("Content-Type:", response.headers.get("Content-Type"), flush=True)
+
 #Main code
 def main():
     logging.basicConfig(
@@ -325,6 +350,7 @@ def main():
         payload = make_payload()
         start_date, end_date = round_date(CRAWL_START, CRAWL_END)
         with create_session() as session:
+            session.hooks.setdefault("response", []).append(debug_response)
             total = crawl_chunk(
                 session, payload, start_date, end_date
             )

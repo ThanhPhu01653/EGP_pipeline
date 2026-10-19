@@ -1,0 +1,76 @@
+{
+    "dataset": "investors",
+    "generated_at": "2026-10-18T12:40:23+07:00",
+    "checkpoint_path": "D:\\1 TaiLieuHocTap\\ĐỒ ÁN 2\\EGP_pipeline\\config\\investors_checkpoint.json",
+    "id_field": "orgCode",
+    "inspection_scope": "latest_snapshot",
+    "snapshot_date": "2026-10-18",
+    "checkpoint_files": 2,
+    "selected_files": 1,
+    "checked_files": 1,
+    "missing_files": 0,
+    "row_count_mismatch_files": 0,
+    "expected_rows_selected": 9383,
+    "unique_ids": 9383,
+    "totals": {
+        "total_lines": 9383,
+        "blank_lines": 0,
+        "invalid_json": 0,
+        "not_object": 0,
+        "valid_records": 9383,
+        "missing_id": 0,
+        "invalid_id_type": 0,
+        "duplicate_id_rows": 0
+    },
+    "missing_fields": {
+        "orgCode": 0,
+        "orgFullname": 0,
+        "taxCode": 0,
+        "status": 0,
+        "officePro": 1,
+        "officeDis": 110,
+        "officeWar": 7472,
+        "officeAdd": 1,
+        "effRoleDate": 0
+    },
+    "missing_rates_percent": {
+        "orgCode": 0.0,
+        "orgFullname": 0.0,
+        "taxCode": 0.0,
+        "status": 0.0,
+        "officePro": 0.01,
+        "officeDis": 1.17,
+        "officeWar": 79.63,
+        "officeAdd": 0.01,
+        "effRoleDate": 0.0
+    },
+    "files": [
+        {
+            "chunk": "2026-10-18",
+            "path": "D:\\1 TaiLieuHocTap\\ĐỒ ÁN 2\\EGP_pipeline\\data\\bronze\\investors\\snapshot_date=2026-10-18\\investors.jsonl",
+            "status": "checked",
+            "expected_rows": 9383,
+            "row_count_match": true,
+            "total_lines": 9383,
+            "blank_lines": 0,
+            "invalid_json": 0,
+            "not_object": 0,
+            "valid_records": 9383,
+            "missing_id": 0,
+            "invalid_id_type": 0,
+            "duplicate_id_rows": 0,
+            "missing_fields": {
+                "orgCode": 0,
+                "orgFullname": 0,
+                "taxCode": 0,
+                "status": 0,
+                "officePro": 1,
+                "officeDis": 110,
+                "officeWar": 7472,
+                "officeAdd": 1,
+                "effRoleDate": 0
+            },
+            "examples": []
+        }
+    ]
+}
