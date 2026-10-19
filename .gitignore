@@ -26,4 +26,7 @@ data/
 .DS_Store
 Thumbs.db
 
+/reports
+.
+
 src/full2
