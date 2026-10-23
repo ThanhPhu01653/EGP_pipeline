@@ -9,3 +9,4 @@ six==1.17.0
 tzdata==2026.4
 urllib3==2.8.0
 pyarrow==26.0.0
+duckdb==2.0.0

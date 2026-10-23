@@ -1,0 +1,42 @@
+{
+  "legal_entity_tokens_latin_suffix": [
+    "inc",
+    "ltd",
+    "llc",
+    "gmbh",
+    "ag",
+    "co",
+    "corp",
+    "corporation",
+    "company",
+    "limited",
+    "jsc",
+    "pvt"
+  ],
+  "legal_entity_tokens_vn_both_ends": [
+    "tnhh",
+    "công ty",
+    "cổ phần",
+    "cp",
+    "ctcp",
+    "cty"
+  ],
+  "legal_entity_phrases": ["s.a."],
+  "oem_markers": ["sản xuất cho", "manufactured for", "made for"],
+  "min_manufacturer_characters": 2,
+  "model_placeholders": ["-", "không có", "0", ".", "không áp dụng"],
+  "manufacturer_rule_ids": {
+    "accepted": "manufacturer_key_v1",
+    "empty": "manufacturer_empty_v1",
+    "needs_review": "manufacturer_needs_review_v1",
+    "country_only": "manufacturer_country_only_v1",
+    "country_strip": "manufacturer_country_strip_v1",
+    "oem_relationship": "oem_relationship_v1",
+    "alias": "manufacturer_alias_v1"
+  },
+  "model_rule_ids": {
+    "placeholder": "model_placeholder_v1",
+    "empty": "model_empty_v1",
+    "present": "model_present_v1"
+  }
+}

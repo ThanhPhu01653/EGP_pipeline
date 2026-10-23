@@ -76,7 +76,8 @@
     "qatar",
     "iceland",
     "bosnia and herzegovina",
-    "belarus"
+    "belarus",
+    "triều tiên"
   ],
   "aliases": {
     "hoa kỳ": "mỹ",
@@ -148,11 +149,10 @@
     "chile": "chi lê",
     "cambodia": "campuchia",
     "hồng kong": "hồng kông",
-    "tq": "trung quốc"
+    "tq": "trung quốc",
+    "korea": "hàn quốc"
   },
   "review_values": {
-    "korea": "Tên chưa phân biệt Hàn Quốc và Triều Tiên",
-    "triều tiên": "Cần xác minh tên chỉ quốc gia hay bán đảo trong dữ liệu nguồn",
     "dominican": "Tên chưa đầy đủ, cần phân biệt Dominica và Cộng hòa Dominicana",
     "cộng hòa dominica": "Tên dễ nhầm giữa Dominica và Cộng hòa Dominicana",
     "england": "Không tự đồng nhất England với toàn Vương quốc Anh",
