@@ -150,6 +150,18 @@ def clean_text(value, lowercase=True):
     return (text.lower() if lowercase else text) or None
 
 
+def clean_text_preserve(value):
+    """NFC normalization, trim leading/trailing whitespace, preserve case,
+    punctuation, leading zeros, and internal whitespace."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise TypeError(f'Can chuoi, nhan {type(value).__name__}')
+    text = unicodedata.normalize('NFC', value)
+    text = text.strip()
+    return text if text else None
+
+
 def parse_decimal(value):
     if value is None:
         return None
@@ -236,7 +248,10 @@ def normalize_equipment_text(record):
     result, issues = record.copy(), []
     for target, source in TEXT_COLUMNS.items():
         try:
-            result[target] = clean_text(record.get(source))
+            if target == 'model':
+                result[target] = clean_text_preserve(record.get(source))
+            else:
+                result[target] = clean_text(record.get(source))
             if result[target] is None and target in REQUIRED_TEXT:
                 issues.append({'field': source, 'issue': 'missing_text'})
         except TypeError as error:
@@ -644,7 +659,7 @@ def select_latest_csv_slices(files, limit=CSV_MAX_RECORDS):
 
 
 def export_combined_csv(files, expected_rows, run_id):
-    """Xuất tối đa 100.000 dòng mới nhất từ Parquet của lượt chạy."""
+    """Xuất tối đa CSV_MAX_RECORDS (10.000) dòng mới nhất từ Parquet của lượt chạy."""
     available_rows = sum(stats['parquet_rows'] for stats in files)
     if available_rows != expected_rows:
         raise ValueError(

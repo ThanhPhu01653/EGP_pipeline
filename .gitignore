@@ -29,4 +29,22 @@ Thumbs.db
 reports/
 .
 
+attach/
+.
+
+docs/
+.
+
 src/full2
+.venv-docker/
+
+AGENTS.md
+
+GNG_ONLY/
+.
+
+graphify-out/
+.
+
+tests/
+.

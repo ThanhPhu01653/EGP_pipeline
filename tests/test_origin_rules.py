@@ -533,6 +533,66 @@ class SilverOriginIntegrationTests(unittest.TestCase):
             self.silver.cached_origin_fields("prewarmed cache")
             normalize.assert_called_once()
 
+    def test_profile_frequency_uses_origin_raw_with_newlines(self):
+        """Hồi quy lỗi lệch origin_status: profile phải dùng origin_raw (giữ \r\n),
+        cùng giá trị mà Silver truyền vào normalize_origin."""
+        import pyarrow.parquet as pq
+
+        raw = "+ Xuất xứ: Áo\r\n+ Hãng, nước sản xuất: Dialab/Áo\r\n+ Ký mã hiệu: D95595"
+        values = [raw, "Germany", None]
+        source = self.root / "bronze.jsonl"
+        source.write_text(
+            "".join(json.dumps(self.equipment(value), ensure_ascii=False) + "\n" for value in values),
+            encoding="utf-8",
+        )
+        chunk = "2026-10-01_2026-10-08"
+        checkpoint = self.root / "checkpoint.json"
+        checkpoint.write_text(
+            json.dumps({"completed": {chunk: {"path": str(source), "rows": len(values)}}}),
+            encoding="utf-8",
+        )
+        self.silver.cached_origin_fields("prewarmed cache")
+        with patch.multiple(
+            self.silver, CHECKPOINT_PATH=checkpoint, SILVER_DIR=self.root / "silver",
+            REPORT_DIR=self.root / "reports", CSV_PATH=self.root / "equipments.csv",
+            PROCESS_ALL_CHUNKS=True,
+        ), patch.object(self.silver, "setup_logging"):
+            self.silver.main()
+
+        silver_files = list((self.root / "silver").rglob("*.parquet"))
+        self.assertEqual(len(silver_files), 1)
+        with pq.ParquetFile(silver_files[0]) as parquet:
+            stored_raw = parquet.read(columns=["origin_raw"]).column("origin_raw").to_pylist()
+        self.assertEqual(stored_raw[0], raw)
+
+        profile_report_dir = self.root / "reports_profile"
+        with patch.object(profile, "REPORT_DIR", profile_report_dir):
+            frequency_path = profile.profile_text_field(silver_files, "origin_raw")
+
+        with frequency_path.open(encoding="utf-8-sig", newline="") as file:
+            csv_rows = list(csv.DictReader(file))
+        non_missing = {row["value"]: row for row in csv_rows if row["is_missing"] == "False"}
+        self.assertIn(raw, non_missing)
+        self.assertEqual(int(non_missing[raw]["row_count"]), 1)
+        self.assertEqual(int(non_missing["Germany"]["row_count"]), 1)
+        missing_csv_rows = [row for row in csv_rows if row["is_missing"] == "True"]
+        self.assertEqual(len(missing_csv_rows), 1)
+        self.assertEqual(int(missing_csv_rows[0]["row_count"]), 1)
+
+        # Bảng tần suất này là đầu vào duy nhất của evaluate_origin_rules:
+        # normalize_origin phải nhận đúng giá trị raw (kể cả xuống dòng) như Silver.
+        counts, total_rows, missing_count = profile.read_origin_frequency(frequency_path)
+        self.assertEqual(counts[raw], 1)
+        self.assertEqual(total_rows, len(values))
+        self.assertEqual(missing_count, 1)
+        with patch.object(origins, "normalize_origin", wraps=origins.normalize_origin) as normalize:
+            profile.evaluate_origin_rules(
+                counts, missing_count, total_rows,
+                output_path=profile_report_dir / "origin_rule_report.csv",
+            )
+        called_values = [call.args[0] for call in normalize.call_args_list]
+        self.assertIn(raw, called_values)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -879,7 +879,7 @@ def main(argv=None):
     evaluate_packaging(counts, total_rows, missing_rows)
     export_unit_samples(paths)
     suggest_unit_typos(counts)
-    origin_path = profile_text_field(paths, "origin")
+    origin_path = profile_text_field(paths, "origin_raw")
     origin_counts, origin_total, origin_missing = read_origin_frequency(origin_path)
     evaluate_origin_rules(origin_counts, origin_missing, origin_total, baseline_path=args.origin_baseline)
 
