@@ -65,10 +65,10 @@ class OriginRulesTests(unittest.TestCase):
             ("nước sản xuất: mỹ", "extracted_single", "mỹ", ["mỹ"]),
             ("roche\nmỹ", "extracted_single", "mỹ", ["mỹ"]),
             ("germani", "auto_corrected", "đức", ["đức"]),
-            ("korea", "needs_review", None, []),
+            ("korea", "mapped", "hàn quốc", ["hàn quốc"]),
             ("us", "needs_review", None, []),
-            ("korea, germany", "needs_review", None, ["đức"]),
-            ("abc - korea", "needs_review", None, []),
+            ("korea, germany", "multiple_candidates", None, ["hàn quốc", "đức"]),
+            ("abc - korea", "extracted_single", "hàn quốc", ["hàn quốc"]),
             ("abc - korea, republic of", "extracted_single", "hàn quốc", ["hàn quốc"]),
             ("dominica", "accepted", "dominica", ["dominica"]),
             ("dominican republic", "mapped", "cộng hòa dominicana", ["cộng hòa dominicana"]),
@@ -282,6 +282,9 @@ class OriginRulesTests(unittest.TestCase):
             ("vương quốc liên hiệp anh và bắc ireland", "vương quốc anh"),
             ("united states of america", "mỹ"),
             ("korea, republic of", "hàn quốc"),
+            ("switzerland", "thụy sĩ"),
+            ("niu di lân", "new zealand"),
+            ("niu di-lân", "new zealand"),
         ]:
             with self.subTest(text=text):
                 detection = origins.detect_origin_candidates(text)
@@ -326,16 +329,16 @@ class OriginRulesTests(unittest.TestCase):
         })
         summary = profile.evaluate_origin_rules(counts, 2, 27, self.output)
         self.assertEqual(summary["status_counts"], {
-            "accepted": 10, "mapped": 5, "auto_corrected": 0, "extracted_single": 4,
-            "multiple_candidates": 3, "scoped_origin": 2, "needs_review": 1,
+            "accepted": 10, "mapped": 6, "auto_corrected": 0, "extracted_single": 4,
+            "multiple_candidates": 3, "scoped_origin": 2, "needs_review": 0,
             "unmapped": 0, "missing": 2, "invalid_type": 0,
         })
-        self.assertEqual(summary["covered_rows"], 19)
+        self.assertEqual(summary["covered_rows"], 20)
         self.assertEqual(summary["candidate_review_rows"], 5)
-        self.assertEqual(summary["review_without_candidates_rows"], 1)
-        self.assertAlmostEqual(summary["coverage_all_percent"], 19 / 27 * 100)
-        self.assertAlmostEqual(summary["coverage_nonmissing_percent"], 19 / 25 * 100)
-        self.assertAlmostEqual(summary["exact_percent_all"], 15 / 27 * 100)
+        self.assertEqual(summary["review_without_candidates_rows"], 0)
+        self.assertAlmostEqual(summary["coverage_all_percent"], 20 / 27 * 100)
+        self.assertAlmostEqual(summary["coverage_nonmissing_percent"], 20 / 25 * 100)
+        self.assertAlmostEqual(summary["exact_percent_all"], 16 / 27 * 100)
         with self.output.open(encoding="utf-8-sig", newline="") as file:
             rows = list(csv.DictReader(file))
         self.assertEqual(sum(int(row["row_count"]) for row in rows), 27)
@@ -344,7 +347,7 @@ class OriginRulesTests(unittest.TestCase):
             self.assertIsInstance(json.loads(row["origin_matches"]), list)
         self.assertEqual(rows[3]["origin"], "đức / mỹ")
         self.assertEqual(rows[3]["origin_standard"], "")
-        self.assertEqual(json.loads(summary["summary_path"].read_text(encoding="utf-8"))["covered_rows"], 19)
+        self.assertEqual(json.loads(summary["summary_path"].read_text(encoding="utf-8"))["covered_rows"], 20)
 
     def test_samples_include_common_and_random_remaining(self):
         counts = Counter({f"hãng {i}, germany": i + 1 for i in range(30)})

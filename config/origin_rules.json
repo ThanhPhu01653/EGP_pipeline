@@ -150,7 +150,9 @@
     "cambodia": "campuchia",
     "hồng kong": "hồng kông",
     "tq": "trung quốc",
-    "korea": "hàn quốc"
+    "korea": "hàn quốc",
+    "niu di lân": "new zealand",
+    "niu di-lân": "new zealand"
   },
   "review_values": {
     "dominican": "Tên chưa đầy đủ, cần phân biệt Dominica và Cộng hòa Dominicana",
@@ -166,7 +168,6 @@
     "đa quốc gia": "Không xác định được từng quốc gia",
     "châu âu": "Tên khu vực, không xác định một quốc gia",
     "châu á": "Tên khu vực, không xác định một quốc gia",
-    "niu di-lân": "Phiên âm cần xác minh trước khi thêm alias",
     "sec": "Tên không dấu hoặc mã chưa được xác minh",
     "ba la": "Tên chưa đầy đủ hoặc sai chính tả, cần kiểm tra",
     "cn": "Mã ngắn chưa được xác minh theo quy ước nguồn",

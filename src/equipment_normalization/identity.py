@@ -55,6 +55,9 @@ def load_rules():
     if overlap_latin_vn:
         raise ValueError(f"Token trùng giữa nhóm Latin và nhóm Việt: {sorted(overlap_latin_vn)}")
     phrases = checked_names(config.get("legal_entity_phrases"), "legal_entity_phrases")
+    singular_words = checked_names(
+        config.get("singular_common_words"), "singular_common_words"
+    )
     oem_markers = checked_names(config.get("oem_markers"), "oem_markers")
     placeholders = checked_names(config.get("model_placeholders"), "model_placeholders")
     all_entity = set(latin_tokens) | set(vn_tokens) | set(phrases)
@@ -112,6 +115,7 @@ def load_rules():
         ],
         "oem_markers": tuple(oem_markers),
         "placeholders": set(placeholders),
+        "singular_words": set(singular_words),
         "min_chars": min_chars,
         "country_names": country_names,
         "country_token_seqs": {
@@ -133,6 +137,52 @@ def load_rules():
 def _require_rules():
     if IDENTITY_RULES is None:
         raise RuntimeError("Cần gọi identity.load_rules() trước")
+
+
+def _join_separated_latin_tokens(tokens, spans):
+    """1a: gom token Latin viết rời thành dạng liền, CHỈ các mục đã biết.
+
+    Chỉ áp ở CUỐI chuỗi — đúng quy tắc vị trí của token pháp nhân Latin.
+    Ví dụ thật giữa chuỗi giữ nguyên: 'egyptian company for biotechnology
+    s a e spectrum diagnostics' ("s a" không nằm cuối, không ghép).
+    Token mới giữ span của token đầu; sau khi ghép, dạng liền thuộc danh
+    sách token Latin cắt ở cuối.
+    """
+    result_tokens = list(tokens)
+    result_spans = list(spans)
+    for width in (5, 4, 3, 2):
+        if len(result_tokens) < width:
+            continue
+        candidate = tuple(result_tokens[-width:])
+        if candidate in _SEPARATED_FORMS:
+            joined = _SEPARATED_FORMS[candidate]
+            result_tokens = result_tokens[:-width] + [joined]
+            result_spans = result_spans[:-width] + [result_spans[-width]]
+            break
+    return result_tokens, result_spans
+
+
+_SEPARATED_FORMS = {
+    ("s", "a", "s"): "sas",
+    ("s", "a"): "sa",
+    ("s", "r", "l"): "srl",
+    ("s", "p", "a"): "spa",
+    ("b", "v"): "bv",
+    ("n", "v"): "nv",
+    ("s", "l"): "sl",
+    ("s", "r", "o"): "sro",
+    ("s", "a", "u"): "sau",
+    ("s", "a", "r", "l"): "sarl",
+    ("s", "p", "z", "o", "o"): "spzoo",
+    ("sp", "z", "o", "o"): "spzoo",
+    ("sp", "zo", "o"): "spzoo",
+}
+
+
+def _singularize_common_words(tokens, rules):
+    """1c: đưa về số nguyên CHỈ cho danh sách từ chung trong identity_rules.json."""
+    singular = rules["singular_words"]
+    return [token[:-1] if token in singular else token for token in tokens]
 
 
 def _strip_entity_tokens(tokens, spans, rules):
@@ -162,9 +212,19 @@ def _strip_entity_tokens(tokens, spans, rules):
                 break
         if changed:
             continue
-        # Token Latin: chỉ ở cuối, có thể lặp (ví dụ 'co ltd').
-        while tokens and tokens[-1] in latin:
+        # Token Latin: chỉ ở cuối, có thể lặp (ví dụ 'co ltd'); hỗ trợ token
+        # nhiều từ (ví dụ 'sdn bhd') khớp theo chuỗi token ở cuối.
+        stripped = False
+        if tokens[-1] in latin:
             tokens, spans = tokens[:-1], spans[:-1]
+            stripped = True
+        else:
+            for width in (2, 3):
+                if len(tokens) >= width and " ".join(tokens[-width:]) in latin:
+                    tokens, spans = tokens[:-width], spans[:-width]
+                    stripped = True
+                    break
+        if stripped:
             changed = True
     return tokens, spans
 
@@ -252,6 +312,7 @@ def manufacturer_key(value):
                 tokens = tokens[:start] + tokens[start + width:]
                 spans = spans[:start] + spans[start + width:]
                 break
+    tokens, spans = _join_separated_latin_tokens(tokens, spans)
     tokens, spans = _strip_entity_tokens(tokens, spans, rules)
 
     pre_country = " ".join(tokens)
@@ -262,13 +323,16 @@ def manufacturer_key(value):
         if candidate_cut is not None:
             width = len(core_tokens) - len(candidate_tokens)
             country_start = core_spans[-width]
-            # Chỉ cắt khi chuỗi gốc có dấu phân cách ngay trước tên nước.
+            # Chỉ cắt khi có dấu phân cách trong chuỗi gốc ngay trước tên nước.
             if _separator_before_country(folded, country_start):
                 core_tokens = candidate_tokens
                 core_spans = core_spans[:-width]
                 country_cut = candidate_cut
                 # Sau khi cắt quốc gia có thể lộ token pháp nhân mới ở cuối.
                 core_tokens, core_spans = _strip_entity_tokens(core_tokens, core_spans, rules)
+                # Lộ dạng rời mới ở cuối (vd 'erba lachema s r o séc' -> 'erba lachema s r o').
+                core_tokens, core_spans = _join_separated_latin_tokens(core_tokens, core_spans)
+    core_tokens = _singularize_common_words(core_tokens, rules)
     core = " ".join(core_tokens)
 
     if oem_marker is not None:
