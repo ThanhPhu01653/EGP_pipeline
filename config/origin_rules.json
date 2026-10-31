@@ -152,7 +152,9 @@
     "tq": "trung quốc",
     "korea": "hàn quốc",
     "niu di lân": "new zealand",
-    "niu di-lân": "new zealand"
+    "niu di-lân": "new zealand",
+    "ch sec": "séc",
+    "greece": "hy lạp"
   },
   "review_values": {
     "dominican": "Tên chưa đầy đủ, cần phân biệt Dominica và Cộng hòa Dominicana",
@@ -309,6 +311,11 @@
       "other than"
     ],
     "manufacturer_prefix_reject_pattern": "[;|/+:=]|\\b\\d+(?:[.,]\\d+)?\\s*(?:ml|mm|cm|mg|kg|pcs|tests?)(?!\\w)|\\d{2,}|(?<!\\w)\\d+(?!\\w)|\\b[a-z]{1,8}[-_.]\\d",
+    "review_terms_exempt_in_organization": ["thiết bị", "vật tư", "công nghệ", "sản phẩm"],
+    "territory_rules": [
+      {"main": "đài loan", "other": "trung quốc"},
+      {"main": "hồng kông", "other": "trung quốc"}
+    ],
     "organization_markers": [
       "công ty",
       "co.",
@@ -335,7 +342,9 @@
     "unmapped": "origin_no_candidate_v1",
     "country_first": "origin_country_first_v1",
     "manufacturer_country_suffix": "origin_manufacturer_suffix_v2",
-    "organization_country_tail": "origin_organization_tail_v1"
+    "organization_country_tail": "origin_organization_tail_v1",
+    "origin_labeled": "origin_labeled_v1",
+    "origin_territory_paren": "origin_territory_paren_v1"
   },
   "typo_rules": {
     "threshold": 0.85,

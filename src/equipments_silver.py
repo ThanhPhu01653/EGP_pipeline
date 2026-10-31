@@ -4,15 +4,16 @@ import json
 import logging
 import re
 import unicodedata
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal, InvalidOperation, localcontext
+from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation, localcontext
 from pathlib import Path, PureWindowsPath
 from functools import lru_cache
 
 from equipment_normalization import units as unit_normalization
 from equipment_normalization import origins as origin_normalization
 from equipment_normalization import identity as identity_normalization
+from equipment_normalization import product_groups as product_group_normalization
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -77,10 +78,11 @@ DATETIME_COLUMNS = {
     'published_at': 'published_at_raw',
     'decision_at': 'decision_at_raw',
 }
-# Don vi duoc coi la "da chuan hoa" cho dinh danh: chi accepted (nam trong danh
-# sach don vi chuan) va mapped (alias duyet san). auto_corrected la sua loi go
+# Don vi duoc coi la "da chuan hoa" cho dinh danh: accepted (nam trong danh
+# sach don vi chuan), mapped (alias duyet san) va package_parsed (quy cach parse
+# duoc, vd 'hop 100 test'). auto_corrected la sua loi go
 # bang SequenceMatcher, chua duoc ra soat mau nen KHONG dung de tao comparison_key.
-IDENTITY_UNIT_STATUSES = frozenset({'accepted', 'mapped'})
+IDENTITY_UNIT_STATUSES = frozenset({'accepted', 'mapped', 'package_parsed'})
 PENDING_MANUFACTURER_STATUSES = frozenset({'needs_review', 'country_only'})
 # Chi gan co thieu o cac truong can cho muc tieu phan tich hien tai.
 REQUIRED_TEXT = {'equipment_name', 'model', 'manufacturer', 'unit'}
@@ -107,6 +109,10 @@ SCHEMA = pa.schema(
         pa.field('package_content_unit', pa.string()),
         pa.field('packaging_status', pa.string()),
         pa.field('packaging_rule', pa.string()),
+        pa.field('unit_compare', pa.string()),
+        pa.field('base_unit', pa.string()),
+        pa.field('base_factor', pa.int64()),
+        pa.field('price_per_base_unit', pa.decimal128(DECIMAL_PRECISION, DECIMAL_SCALE)),
         pa.field('origin_standard', pa.string()),
         pa.field('origin_status', pa.string()),
         pa.field('origin_rule', pa.string()),
@@ -117,9 +123,13 @@ SCHEMA = pa.schema(
         pa.field('manufacturer_status', pa.string()),
         pa.field('manufacturer_rule', pa.string()),
         pa.field('model_match_key', pa.string()),
+        pa.field('model_loose', pa.string()),
         pa.field('model_status', pa.string()),
         pa.field('comparison_key', pa.string()),
         pa.field('identity_tier', pa.string()),
+        pa.field('product_group_l1', pa.string()),
+        pa.field('product_group_l2', pa.string()),
+        pa.field('product_group_source', pa.string()),
         pa.field('published_date', pa.date32()),
         pa.field('decision_date', pa.date32()),
         pa.field('source_file', pa.string()),
@@ -131,11 +141,15 @@ SCHEMA = pa.schema(
         pa.field('issues_json', pa.string()),
     ],
     metadata={
-        b'silver_stage': b'unit_packaging_origin_identity_v1',
+        b'silver_stage': b'unit_packaging_origin_identity_product_group_v3',
         b'timestamp_convention': b'Vietnam local wall time UTC+07',
         b'raw_arrays': b'JSON strings; not flattened',
         b'origin_lists': b'JSON strings; match offsets refer to origin_raw',
         b'identity_tier': b'identified|pending|unidentified; comparison_key only when identified',
+        b'unit_compare': b'package_amount_content_unit when packaging parsed, else unit_standard',
+        b'comparison_key': b'manufacturer_key|model_loose|unit_compare (model_loose = model_match_key keeping letters/digits only)',
+        b'price_per_base_unit': b'unit_price / base_factor, ROUND_HALF_EVEN to 15 decimals; null if no price > 0 or unit not standardized',
+        b'product_group': b'product_group_l1/l2 by config/product_group_rules.json; source hs|keyword|key_majority|unclassified',
     },
 )
 
@@ -155,12 +169,16 @@ def setup_logging(run_id):
     logger.info('File log: %s', log_path)
 
 
+# BOM (U+FEFF) va ky tu do rong 0 (U+200B/C/D) lan trong du lieu nguon; bo truoc khi chuan hoa.
+INVISIBLE_CHARS = dict.fromkeys(map(ord, '\ufeff\u200b\u200c\u200d'))
+
+
 def clean_text(value, lowercase=True):
     if value is None:
         return None
     if not isinstance(value, str):
         raise TypeError(f'Can chuoi, nhan {type(value).__name__}')
-    text = ' '.join(unicodedata.normalize('NFC', value).split())
+    text = ' '.join(unicodedata.normalize('NFC', value.translate(INVISIBLE_CHARS)).split())
     return (text.lower() if lowercase else text) or None
 
 
@@ -171,7 +189,7 @@ def clean_text_preserve(value):
         return None
     if not isinstance(value, str):
         raise TypeError(f'Can chuoi, nhan {type(value).__name__}')
-    text = unicodedata.normalize('NFC', value)
+    text = unicodedata.normalize('NFC', value.translate(INVISIBLE_CHARS))
     text = text.strip()
     return text if text else None
 
@@ -358,35 +376,51 @@ def cached_identity_fields(manufacturer, model):
         name: result[name]
         for name in (
             'manufacturer_key', 'manufacturer_status', 'manufacturer_rule',
-            'model_match_key', 'model_status',
+            'model_match_key', 'model_loose', 'model_status',
         )
     }
 
 
-def derive_identity_tier(fields, unit_status, unit_standard):
+def derive_identity_tier(fields, unit_status, unit_compare):
     """Tra ve (identity_tier, comparison_key) cho mot dong.
 
-    identified   : hang accepted + model present + don vi accepted/mapped.
+    identified   : hang accepted + model present + don vi accepted/mapped/package_parsed.
     pending      : hang needs_review/country_only + model present.
     unidentified : con lai (gom ca hang accepted + model present nhung don vi
                    chua chuan hoa; khong tu y ha cap hay nang cap).
-    comparison_key = manufacturer_key|model_match_key|unit_standard, chi khi
-    identified. Co 'model qua chung' KHONG tinh o Silver (lam o Gold).
+    comparison_key = manufacturer_key|model_loose|unit_compare, chi khi
+    identified (model_loose rong, vd model chi gom dau cau, thi khong identified). Co 'model qua chung' KHONG tinh o Silver (lam o Gold).
     """
     model_present = fields['model_status'] == 'present'
     if (
         fields['manufacturer_status'] == 'accepted'
         and model_present
+        and fields.get('model_loose')
         and unit_status in IDENTITY_UNIT_STATUSES
-        and unit_standard
+        and unit_compare
     ):
         key = '|'.join(
-            (fields['manufacturer_key'], fields['model_match_key'], unit_standard)
+            (fields['manufacturer_key'], fields['model_loose'], unit_compare)
         )
         return 'identified', key
     if fields['manufacturer_status'] in PENDING_MANUFACTURER_STATUSES and model_present:
         return 'pending', None
     return 'unidentified', None
+
+
+def compute_price_per_base_unit(unit_price, base_factor):
+    """Gia moi don vi goc = donGia / base_factor. Tra ve (gia, da_lam_tron).
+
+    Chia bang Decimal do chinh xac cao roi lam tron RO RANG ve 15 chu so thap phan (ROUND_HALF_EVEN, dung
+    voi cot decimal128(38,15)); 'da_lam_tron' = True khi phep chia khong chinh xac trong 15 chu so, de
+    bao cao dem so dong bi lam tron. None neu thieu donGia > 0 hoac don vi chua chuan hoa."""
+    if unit_price is None or base_factor is None or unit_price <= 0:
+        return None, False
+    with localcontext() as context:
+        context.prec = 80
+        exact = unit_price / base_factor
+        rounded = exact.quantize(Decimal(1).scaleb(-DECIMAL_SCALE), rounding=ROUND_HALF_EVEN)
+    return rounded, rounded != exact
 
 
 def resolve_checkpoint_path(raw_path):
@@ -415,6 +449,15 @@ def transform_equipment(row, source_file, source_line):
         record, found = normalize(record)
         issues.extend(found)
     record.update(cached_unit_fields(record.get('unit')))
+    record.update(
+        unit_normalization.base_unit_fields(
+            record.get('unit_standard'), record.get('unit_status'),
+            record.get('package_content_amount'), record.get('package_content_unit'),
+        )
+    )
+    record['price_per_base_unit'], record['price_per_base_unit_rounded'] = compute_price_per_base_unit(
+        record.get('unit_price'), record.get('base_factor')
+    )
     origin = record.get('origin_raw')
     record.update(
         cached_origin_fields(origin)
@@ -425,7 +468,13 @@ def transform_equipment(row, source_file, source_line):
         cached_identity_fields(record.get('manufacturer'), record.get('model'))
     )
     record['identity_tier'], record['comparison_key'] = derive_identity_tier(
-        record, record.get('unit_status'), record.get('unit_standard')
+        record, record.get('unit_status'), record.get('unit_compare')
+    )
+    hs_raw = record.get('hs_code_raw')
+    record.update(
+        product_group_normalization.classify_row(
+            record.get('equipment_name'), None if hs_raw is None else str(hs_raw)
+        )
     )
     for field in ID_COLUMNS:
         value = record[field]
@@ -552,6 +601,7 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
     origin_rule_counts = Counter()
     origin_candidate_review_rows = 0
     manufacturer_counts, model_counts, tier_counts = Counter(), Counter(), Counter()
+    price_counts, product_group_counts = Counter(), Counter()
     source_before = source_path.stat()
     logger.info(
         'Chunk %s | Nguon: %s | Mong doi: %s dong',
@@ -599,6 +649,12 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
                     manufacturer_counts[record['manufacturer_status']] += 1
                     model_counts[record['model_status']] += 1
                     tier_counts[record['identity_tier']] += 1
+                    if record['price_per_base_unit'] is not None:
+                        price_counts['price_per_base_unit_rows'] += 1
+                        price_counts['price_per_base_unit_rounded_rows'] += int(record['price_per_base_unit_rounded'])
+                    if record['base_unit'] is not None:
+                        price_counts['base_unit_rows'] += 1
+                    product_group_counts[record['product_group_source']] += 1
                     if record['origin_rule']:
                         origin_rule_counts[record['origin_rule']] += 1
                     if (record['origin_status'] in {'needs_review', 'multiple_candidates', 'scoped_origin'}
@@ -674,6 +730,8 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
         stats['manufacturer_status_counts'] = dict(manufacturer_counts)
         stats['model_status_counts'] = dict(model_counts)
         stats['identity_tier_counts'] = dict(tier_counts)
+        stats['price_per_base_unit_counts'] = dict(price_counts)
+        stats['product_group_source_counts_before_key_majority'] = dict(product_group_counts)
         stats['origin_candidate_review_rows'] = origin_candidate_review_rows
         stats['finished_at'] = datetime.now(VN_TZ).isoformat(timespec='seconds')
         save_report(report_path, stats)
@@ -693,6 +751,65 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
             dict(counts),
         )
     return stats
+
+
+def apply_key_majority(files, run_id):
+    """Buoc 3 cua nhom hang: dong chua gan (unclassified) lay nhom da so cua comparison_key.
+
+    Can nhin toan bo dong cua key nen chay SAU khi ghi xong moi chunk: doc cot comparison_key +
+    product_group_* cua moi file Parquet, tinh nhom da so (>= 60%, key co >= 2 dong da gan boi HS/tu khoa),
+    roi ghi lai tung file (cung thu tu dong, cung schema). Cap nhat dem trong bao cao tung chunk."""
+    columns = ['comparison_key', 'product_group_l1', 'product_group_l2', 'product_group_source']
+    counts = defaultdict(Counter)
+    for stats in files:
+        table = pq.read_table(stats['output_file'], columns=columns)
+        keys, l1s, l2s, sources = (table[name].to_pylist() for name in columns)
+        for key, l1, l2, source in zip(keys, l1s, l2s, sources):
+            if key and source in ('hs', 'keyword'):
+                counts[key][product_group_normalization.group_id(l1, l2)] += 1
+    majority = product_group_normalization.key_majority(counts)
+    totals = Counter()
+    changed_rows = 0
+    for stats in files:
+        path = Path(stats['output_file'])
+        table = pq.read_table(path)
+        if table.num_rows != stats['parquet_rows']:
+            raise ValueError(f"So dong Parquet lech khi ap key_majority: {stats['chunk']}")
+        data = {name: table[name].to_pylist() for name in columns}
+        changed = 0
+        for index, (key, source) in enumerate(zip(data['comparison_key'], data['product_group_source'])):
+            if source == 'unclassified' and key in majority:
+                l1, l2 = product_group_normalization.split_group_id(majority[key])
+                data['product_group_l1'][index], data['product_group_l2'][index] = l1, l2
+                data['product_group_source'][index] = 'key_majority'
+                changed += 1
+        if changed:
+            for name in columns[1:]:
+                table = table.set_column(
+                    table.schema.get_field_index(name), SCHEMA.field(name), pa.array(data[name], pa.string())
+                )
+            table = table.replace_schema_metadata(SCHEMA.metadata)
+            temp = path.with_suffix('.parquet.tmp')
+            try:
+                pq.write_table(table, temp, compression='snappy')
+                with pq.ParquetFile(temp) as check:
+                    if check.metadata.num_rows != stats['parquet_rows'] or not check.schema_arrow.equals(SCHEMA, check_metadata=False):
+                        raise ValueError(f"Parquet sau key_majority khong hop le: {stats['chunk']}")
+                temp.replace(path)
+            finally:
+                temp.unlink(missing_ok=True)
+        changed_rows += changed
+        stats['product_group_key_majority_rows'] = changed
+        stats['product_group_source_counts'] = dict(Counter(data['product_group_source']))
+        stats['product_group_l1_counts'] = dict(Counter(data['product_group_l1']))
+        stats['product_group_l2_counts'] = {
+            f'{a} / {b}': n
+            for (a, b), n in Counter(zip(data['product_group_l1'], data['product_group_l2'])).items()
+        }
+        save_report(REPORT_DIR / f"equipment_{stats['chunk']}_{run_id}.json", stats)
+        totals.update(data['product_group_source'])
+    logger.info('Nhom hang | key_majority: %s key, %s dong | nguon: %s', len(majority), changed_rows, dict(totals))
+    return {'majority_keys': len(majority), 'majority_rows': changed_rows, 'source_counts': dict(totals)}
 
 
 def csv_value(value):
@@ -827,7 +944,7 @@ def main():
     summary = dict(
         run_id=run_id,
         status='running',
-        stage='unit_packaging_origin_identity_silver',
+        stage='unit_packaging_origin_identity_product_group_silver',
         scope='all_checkpoint_chunks' if PROCESS_ALL_CHUNKS else 'one_chunk',
         files=[],
         total_parquet_rows=0,
@@ -859,6 +976,14 @@ def main():
                 identity_normalization.ALIAS_RULES_PATH,
             )
         }
+        product_group_normalization.load_rules()
+        summary['product_group_rules_sha256'] = {
+            path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in (
+                product_group_normalization.RULES_PATH,
+                PROJECT_DIR / 'config' / 'reference' / 'bhyt_phu_luc_01.csv',
+            )
+        }
         entries = load_entries()
         summary['selected_chunks'] = [key for key, _, _ in entries]
         logger.info(
@@ -870,8 +995,10 @@ def main():
             stats = process_equipment_file(chunk, path, expected, run_id)
             summary['files'].append(stats)
             summary['total_parquet_rows'] += stats['parquet_rows']
+        summary['product_group_key_majority'] = apply_key_majority(summary['files'], run_id)
         unit_totals, packaging_totals = Counter(), Counter()
         origin_totals = Counter()
+        price_totals, product_group_l1_totals, product_group_l2_totals = Counter(), Counter(), Counter()
         origin_rule_totals = Counter()
         manufacturer_totals, model_totals, tier_totals = Counter(), Counter(), Counter()
         for stats in summary['files']:
@@ -882,6 +1009,13 @@ def main():
             packaging_totals.update(stats['packaging_status_counts'])
             origin_totals.update(stats['origin_status_counts'])
             origin_rule_totals.update(stats['origin_rule_counts'])
+            price_totals.update(stats['price_per_base_unit_counts'])
+            product_group_l1_totals.update(stats['product_group_l1_counts'])
+            product_group_l2_totals.update(stats['product_group_l2_counts'])
+        summary['price_per_base_unit_counts'] = dict(price_totals)
+        summary['product_group_l1_counts'] = dict(product_group_l1_totals)
+        summary['product_group_l2_counts'] = dict(product_group_l2_totals)
+        summary['product_group_source_counts'] = summary['product_group_key_majority']['source_counts']
         summary['unit_status_counts'] = dict(unit_totals)
         summary['packaging_status_counts'] = dict(packaging_totals)
         summary['origin_status_counts'] = dict(origin_totals)

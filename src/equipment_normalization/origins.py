@@ -94,6 +94,18 @@ def load_rules():
                 "clear_separator_pattern", "country_tail_trim_characters", "manufacturer_model_pattern"):
         if not isinstance(context.get(key), str) or not context[key]:
             raise ValueError(f"Thiếu candidate_rules.{key}")
+    exempt_terms = checked_names(
+        context.get("review_terms_exempt_in_organization"), "candidate_rules.review_terms_exempt_in_organization"
+    )
+    if set(exempt_terms) - set(context["review_terms"]):
+        raise ValueError("review_terms_exempt_in_organization phải thuộc review_terms")
+    territory_rules = context.get("territory_rules")
+    if not isinstance(territory_rules, list) or any(
+        not isinstance(item, dict)
+        or any(item.get(key) not in names for key in ("main", "other"))
+        for item in territory_rules
+    ):
+        raise ValueError("candidate_rules.territory_rules phải là danh sách {main, other} với tên có trong từ điển")
     for key in ("max_manufacturer_prefix_words", "max_manufacturer_prefix_characters"):
         if type(context.get(key)) is not int or context[key] <= 0:
             raise ValueError(f"candidate_rules.{key} phải là số nguyên dương")
@@ -102,7 +114,8 @@ def load_rules():
     if not isinstance(decision_ids, dict) or any(
         not isinstance(decision_ids.get(key), str) or not decision_ids[key].strip()
         for key in ("extracted_single", "multiple_candidates", "scoped_origin", "needs_review", "unmapped",
-                    "country_first", "manufacturer_country_suffix", "organization_country_tail")
+                    "country_first", "manufacturer_country_suffix", "organization_country_tail",
+                    "origin_labeled", "origin_territory_paren")
     ):
         raise ValueError("Thiếu decision_rule_ids cho các trạng thái nhận diện")
 
@@ -143,6 +156,11 @@ def load_rules():
         "label_pattern": re.compile(label_pattern),
         "context_lead_pattern": re.compile(rf"(?:{label_pattern}|(?:{label_pattern})?{prefix}\s*:?\s*)"),
         "scope_pattern": re.compile(scope),
+        "label_start_pattern": re.compile(
+            "(?:" + "|".join(re.escape(x) for x in sorted(context["origin_labels"], key=lambda x: (-len(x), x))) + r")(?!\w)"
+        ),
+        "context_prefix_pattern": re.compile(prefix),
+        "territory_rules": tuple((item["main"], item["other"]) for item in territory_rules),
         "review_pattern": re.compile(_phrase_pattern(context["review_terms"])),
         "conditional_pattern": re.compile(_phrase_pattern(context["conditional_terms"])),
         "prefix_reject_pattern": re.compile(context["manufacturer_prefix_reject_pattern"]),
@@ -458,6 +476,106 @@ def _simple_structure(text, matches, line_separators):
     return None
 
 
+def _segment_spans(origin, text, offsets, matches):
+    """Đoạn của chuỗi theo đúng cơ chế _separators (không tách bên trong tên nước)."""
+    spans = [{"start": m["normalized_start"], "end": m["normalized_end"]} for m in matches]
+    segments, position = [], 0
+    for start, end in _separators(text, spans, line_separators=_line_separators(origin, text, offsets)):
+        segments.append((position, start))
+        position = end
+    segments.append((position, len(text)))
+    return [(begin, stop) for begin, stop in segments if stop > begin]
+
+
+def _review_term_hits(origin, text, offsets, matches):
+    """review_terms gây review; một số từ chung không tính khi nằm trong đoạn là tên tổ chức (O2)."""
+    context = ORIGIN_RULES["context"]
+    hits = list(ORIGIN_RULES["review_pattern"].finditer(text))
+    exempt = set(context["review_terms_exempt_in_organization"])
+    if not any(hit.group() in exempt for hit in hits):
+        return [hit.group() for hit in hits]
+    segments = _segment_spans(origin, text, offsets, matches)
+    kept = []
+    for hit in hits:
+        if hit.group() in exempt:
+            begin, stop = next(((b, s) for b, s in segments if b <= hit.start() < s), (0, len(text)))
+            if ORIGIN_RULES["organization_pattern"].search(text[begin:stop]):
+                continue
+        kept.append(hit.group())
+    return kept
+
+
+def _labeled_origin(origin, text, offsets, matches):
+    """O1/O1b: đoạn bắt đầu bằng nhãn xuất xứ và phần sau nhãn có đúng một nước -> nước đó.
+
+    Bỏ qua các đoạn khác (kể cả khi chứa review_terms). Phần sau nhãn chứa
+    conditional_terms/context_prefixes thì đoạn đó không dùng. Hai đoạn nhãn
+    cho hai nước khác nhau -> không gán. Nhãn "chủ sở hữu" không phải origin_labels.
+    """
+    found = set()
+    segments = _segment_spans(origin, text, offsets, matches)
+    for index, (begin, stop) in enumerate(segments):
+        lead = begin
+        while lead < stop and not text[lead].isalnum():
+            lead += 1
+        label = ORIGIN_RULES["label_start_pattern"].match(text, lead, stop)
+        if not label:
+            continue
+        after = label.end()
+        while after < stop and text[after] in " :":
+            after += 1
+        tail = text[after:stop]
+        if (ORIGIN_RULES["conditional_pattern"].search(tail)
+                or ORIGIN_RULES["context_prefix_pattern"].search(tail)):
+            continue
+        countries = {
+            m["origin_standard"] for m in matches
+            if m["normalized_start"] >= after and m["normalized_end"] <= stop
+        }
+        if len(countries) == 1:
+            if index + 1 < len(segments) and _slash_other_country(text, matches, countries, stop, segments[index + 1]):
+                continue    # "Xuất xứ: Vương quốc Anh/Mỹ": nhiều nước, không gán theo nhãn
+            found.add(next(iter(countries)))
+    return next(iter(found)) if len(found) == 1 else None
+
+
+def _slash_other_country(text, matches, countries, stop, next_segment):
+    """Đoạn kế tiếp, ngăn bởi "/", chỉ gồm tên nước KHÁC nước đã tìm thấy ở đoạn nhãn."""
+    begin, end = next_segment
+    if "/" not in text[stop:begin]:
+        return False
+    inside = [m for m in matches if m["normalized_start"] >= begin and m["normalized_end"] <= end]
+    if not inside or {m["origin_standard"] for m in inside} <= countries:
+        return False
+    rest = "".join(
+        char for position, char in enumerate(text[begin:end], begin)
+        if not any(m["normalized_start"] <= position < m["normalized_end"] for m in inside)
+    )
+    return not any(char.isalnum() for char in rest)
+
+
+def _territory_origin(text, matches, candidates):
+    """O3: {đài loan, trung quốc} với "trung quốc" trong ngoặc/sau dấu phân cách ngay sau đài loan -> đài loan."""
+    for main, other in ORIGIN_RULES["territory_rules"]:
+        if set(candidates) != {main, other}:
+            continue
+        mains = [m for m in matches if m["origin_standard"] == main]
+        others = [m for m in matches if m["origin_standard"] == other]
+        ok = bool(mains) and bool(others)
+        for hit in others:
+            before = [m for m in mains if m["normalized_end"] <= hit["normalized_start"]]
+            if not before:
+                ok = False
+                break
+            gap = text[max(m["normalized_end"] for m in before):hit["normalized_start"]]
+            if not (gap.strip() and not gap.strip(" ,;/|-–—(")):
+                ok = False
+                break
+        if ok:
+            return main
+    return None
+
+
 def normalize_origin(origin):
     """Ưu tiên exact; chỉ gán chuẩn cho exact hoặc cấu trúc trích xuất rõ ràng."""
     if ORIGIN_RULES is None:
@@ -500,14 +618,32 @@ def normalize_origin(origin):
         status, reason = "unmapped", "Không có tên nước thỏa điều kiện nhận diện"
     else:
         conditional = [m.group() for m in ORIGIN_RULES["conditional_pattern"].finditer(text)]
-        review = [m.group() for m in ORIGIN_RULES["review_pattern"].finditer(text)]
+        review = _review_term_hits(origin, text, offsets, result["origin_matches"])
         scope = [m.group() for m in ORIGIN_RULES["scope_pattern"].finditer(text)]
         if conditional:
             status, reason = "needs_review", "Điều kiện/phủ định/lựa chọn: " + ", ".join(dict.fromkeys(conditional))
         elif scope:
             status, reason = "scoped_origin", "Xuất xứ chỉ rõ phạm vi: " + ", ".join(dict.fromkeys(scope))
+        elif len(result["origin_candidates"]) > 1 and (
+            labeled := _labeled_origin(origin, text, offsets, result["origin_matches"])
+        ):
+            status, structure_rule = "extracted_single", "origin_labeled"
+            reason = "Đoạn nhãn xuất xứ có đúng một nước; bỏ qua các đoạn khác (O1b)"
+            result["origin_standard"] = labeled
+        elif len(result["origin_candidates"]) > 1 and (
+            territory := _territory_origin(text, result["origin_matches"], result["origin_candidates"])
+        ):
+            status, structure_rule = "extracted_single", "origin_territory_paren"
+            reason = "Lãnh thổ + (Trung Quốc) trong ngoặc/sau dấu phân cách: chọn lãnh thổ"
+            result["origin_standard"] = territory
         elif len(result["origin_candidates"]) > 1:
             status, reason = "multiple_candidates", "Có nhiều nước khác nhau; không tự chọn một nước"
+        elif review and (
+            labeled := _labeled_origin(origin, text, offsets, result["origin_matches"])
+        ):
+            status, structure_rule = "extracted_single", "origin_labeled"
+            reason = "Đoạn nhãn xuất xứ có đúng một nước; bỏ qua review_terms ở đoạn khác (O1)"
+            result["origin_standard"] = labeled
         elif review:
             status, reason = "needs_review", "Ngữ cảnh/mô tả cần kiểm tra: " + ", ".join(dict.fromkeys(review))
         else:
@@ -529,6 +665,10 @@ def normalize_origin(origin):
                     if whole_typo else simple_reason
                 )
                 result["origin_standard"] = result["origin_candidates"][0]
+            elif labeled := _labeled_origin(origin, text, offsets, result["origin_matches"]):
+                status, structure_rule = "extracted_single", "origin_labeled"
+                reason = "Đoạn nhãn xuất xứ có đúng một nước; cấu trúc còn lại không đơn giản (O1)"
+                result["origin_standard"] = labeled
             else:
                 status, reason = "needs_review", "Có ứng viên nhưng cấu trúc chưa đủ điều kiện tự gán"
     rule = ORIGIN_RULES["typo"]["rule_id"] if status == "auto_corrected" else ORIGIN_RULES["decision_ids"][status]

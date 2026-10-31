@@ -54,6 +54,10 @@
     "technologies"
   ],
   "oem_markers": ["sản xuất cho", "manufactured for", "made for"],
+  "reference_phrases": [
+    "tham chiếu", "bảng chào giá", "hàng thông dụng", "theo e hsdt", "theo hsdt",
+    "theo hồ sơ", "chi tiết tại", "phạm vi cung cấp"
+  ],
   "min_manufacturer_characters": 2,
   "model_placeholders": ["-", "không có", "0", ".", "không áp dụng"],
   "manufacturer_rule_ids": {
@@ -63,11 +67,13 @@
     "country_only": "manufacturer_country_only_v1",
     "country_strip": "manufacturer_country_strip_v1",
     "oem_relationship": "oem_relationship_v1",
-    "alias": "manufacturer_alias_v1"
+    "alias": "manufacturer_alias_v1",
+    "reference": "manufacturer_reference_v1"
   },
   "model_rule_ids": {
     "placeholder": "model_placeholder_v1",
     "empty": "model_empty_v1",
-    "present": "model_present_v1"
+    "present": "model_present_v1",
+    "reference": "model_reference_v1"
   }
 }

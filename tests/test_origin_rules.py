@@ -57,7 +57,7 @@ class OriginRulesTests(unittest.TestCase):
             ("h.003.010, mdl-việt nam", "needs_review", None, ["việt nam"]),
             ("trung quốc, banapha, zhejiang inc, trung quốc", "extracted_single", "trung quốc", ["trung quốc"]),
             ("3m - mỹ", "extracted_single", "mỹ", ["mỹ"]),
-            ("đài loan (trung quốc)", "multiple_candidates", None, ["đài loan", "trung quốc"]),
+            ("đài loan (trung quốc)", "extracted_single", "đài loan", ["đài loan", "trung quốc"]),
             ("đây là mô tả dài có nhắc tới germany trong tài liệu", "needs_review", None, ["đức"]),
             ("germany corp", "needs_review", None, ["đức"]),
             ("công nghệ germany", "needs_review", None, ["đức"]),

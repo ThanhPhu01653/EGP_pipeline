@@ -2,8 +2,6 @@
   "unit_aliases": {
     "cuồn": "cuộn",
     "tets": "test",
-    "hộp/100 tests": "hộp 100 test",
-    "hộp (100 test)": "hộp 100 test",
     "cais": "cái",
     "mét": "m",
     "gam": "g",
@@ -20,16 +18,26 @@
     "tuýt": "tuýp",
     "cuọn": "cuộn",
     "bộv": "bộ",
-    "viỉ": "vỉ"
+    "viỉ": "vỉ",
+    "cai": "cái",
+    "vĩ": "vỉ",
+    "chiếc": "cái",
+    "cặp": "đôi",
+    "xấp": "tập",
+    "tệp": "tập",
+    "tấm": "tờ"
   },
   "review_units": [
+    "chai/lọ",
+    "cái/bộ",
+    "hộp (bộ)"
   ],
   "invalid_units": [
     "0",
     "tiêu đề"
   ],
   "accepted_units": [
-    "cái", "chiếc", "bộ", "hộp",
+    "cái", "bộ", "hộp",
     "chai", "lọ", "ống", "can",
     "cuộn", "sợi", "tép", "miếng",
     "đôi", "gói", "túi", "cây",
@@ -37,9 +45,10 @@
     "ml", "lít", "g", "kg", "m",
     "đĩa", "thùng", "bình", "tờ", "khoanh",
     "hệ thống", "que", "viên", "quả", "tuýp",
-    "tấm", "thẻ", "tập", "xấp", "vỉ",
-    "thanh", "dây", "cặp", "mũi",
-    "liếp", "băng", "tệp"
+    "thẻ", "tập", "vỉ",
+    "thanh", "dây", "mũi",
+    "liếp", "băng",
+    "con", "lá", "hàm", "răng"
   ],
   "unit_rule_ids": {
     "invalid": "unit_invalid_v1",
@@ -47,7 +56,8 @@
     "alias": "unit_alias_v1",
     "accepted": "unit_accepted_v1"
   },
-  "packaging_pattern": "(?P<package>chai|lọ|can|hộp|túi|gói)(?:\\s*/\\s*|\\s+)(?P<amount>[1-9][0-9]*)\\s*(?P<content_unit>ml|lít|tests?|cái|đôi)",
-  "packaging_rule_id": "simple_packaging_v2",
+  "packaging_pattern": "(?P<package>chai|lọ|can|hộp|túi|gói|bộ|bình|thùng)(?:\\s*/\\s*|\\s*(?P<paren>\\()\\s*|\\s+)(?P<amount>[1-9][0-9]*)\\s*(?P<content_unit>ml|lít|tests?|cái|đôi|g|l|viên|đĩa|gam|chiếc|kg|lọ|miếng)(?(paren)\\s*\\))",
+  "packaging_content_unit_map": {"tests": "test", "l": "lít", "lit": "lít", "gam": "g", "chiếc": "cái"},
+  "packaging_rule_id": "simple_packaging_v3",
   "unit_typo_threshold": 0.85
 }

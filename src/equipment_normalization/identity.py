@@ -24,8 +24,24 @@ ALIAS_RULES_PATH = (
 IDENTITY_RULES = None
 
 
+# Ký tự vô hình hay lẫn trong dữ liệu nguồn: BOM và ký tự độ rộng 0.
+_INVISIBLE_CHARS = dict.fromkeys(map(ord, "\ufeff\u200b\u200c\u200d"))
+
+
 def _clean_text(text):
-    return " ".join(unicodedata.normalize("NFC", text).casefold().split())
+    # "İ" (chữ I hoa có chấm, tiếng Thổ Nhĩ Kỳ) -> "I" TRƯỚC casefold, nếu không casefold
+    # cho "i" + U+0307 và khóa khác với cùng hãng viết "I". Silver đã hạ chữ thường bằng
+    # str.lower() nên "İ" tới đây thường là "i" + U+0307: bỏ U+0307 đứng ngay sau "i".
+    text = text.translate(_INVISIBLE_CHARS).replace("İ", "I")
+    text = unicodedata.normalize("NFC", text)
+    text = text.replace("i\u0307", "i").replace("I\u0307", "I")
+    return " ".join(text.casefold().split())
+
+
+def _alnum_text(text):
+    """Chỉ chữ/số (giữ dấu tiếng Việt), cách nhau một khoảng trắng; dùng để khớp cụm tham chiếu."""
+    folded = unicodedata.normalize("NFC", text).casefold()
+    return " ".join("".join(c if c.isalnum() else " " for c in folded).split())
 
 
 def load_rules():
@@ -65,6 +81,10 @@ def load_rules():
     if overlap:
         raise ValueError(f"Trùng giữa danh sách pháp nhân và model_placeholders: {sorted(overlap)}")
 
+    reference_phrases = checked_names(config.get("reference_phrases"), "reference_phrases")
+    if any(phrase != _alnum_text(phrase) for phrase in reference_phrases):
+        raise ValueError("reference_phrases phải ở dạng chữ/số cách nhau một khoảng trắng (vd 'theo e hsdt')")
+
     min_chars = config.get("min_manufacturer_characters")
     if isinstance(min_chars, bool) or type(min_chars) is not int or min_chars <= 0:
         raise ValueError("min_manufacturer_characters phải là số nguyên dương")
@@ -73,18 +93,18 @@ def load_rules():
     if not isinstance(manufacturer_ids, dict) or any(
         not isinstance(manufacturer_ids.get(key), str) or not manufacturer_ids[key].strip()
         for key in ("accepted", "empty", "needs_review", "country_only",
-                    "country_strip", "oem_relationship", "alias")
+                    "country_strip", "oem_relationship", "alias", "reference")
     ):
         raise ValueError(
             "manufacturer_rule_ids cần accepted, empty, needs_review, country_only, "
-            "country_strip, oem_relationship, alias"
+            "country_strip, oem_relationship, alias, reference"
         )
     model_ids = config.get("model_rule_ids")
     if not isinstance(model_ids, dict) or any(
         not isinstance(model_ids.get(key), str) or not model_ids[key].strip()
-        for key in ("placeholder", "empty", "present")
+        for key in ("placeholder", "empty", "present", "reference")
     ):
-        raise ValueError("model_rule_ids cần placeholder, empty, present")
+        raise ValueError("model_rule_ids cần placeholder, empty, present, reference")
 
     # Từ điển quốc gia dùng lại từ origins; không tạo danh sách quốc gia mới.
     origin_normalization.load_rules()
@@ -114,6 +134,10 @@ def load_rules():
             for phrase in sorted(phrases, key=lambda x: (-len(x), x))
         ],
         "oem_markers": tuple(oem_markers),
+        "reference_patterns": [
+            (phrase, re.compile(rf"(?<!\w){re.escape(phrase)}(?!\w)"))
+            for phrase in reference_phrases
+        ],
         "placeholders": set(placeholders),
         "singular_words": set(singular_words),
         "min_chars": min_chars,
@@ -229,6 +253,15 @@ def _strip_entity_tokens(tokens, spans, rules):
     return tokens, spans
 
 
+def _reference_phrase(value):
+    """Cụm tham chiếu hồ sơ đầu tiên có trong giá trị (khớp nguyên từ), hoặc None."""
+    text = _alnum_text(value)
+    for phrase, pattern in IDENTITY_RULES["reference_patterns"]:
+        if pattern.search(text):
+            return phrase
+    return None
+
+
 def _separator_before_country(folded, country_start):
     """Có dấu phân cách trong chuỗi gốc ngay TRƯỚC tên nước (bỏ qua khoảng trắng)?
 
@@ -260,6 +293,47 @@ def _strip_country_suffix(tokens, rules):
     return tokens, None
 
 
+# Nhãn đứng đầu giá trị hãng (không phải tên hãng): bỏ nhãn + phần ngoặc ngay sau nhãn
+# + dấu ":" hoặc "/" (bắt buộc, để không bắt nhầm tên công ty bắt đầu bằng chữ "hãng ...").
+_LABEL_PATTERN = re.compile(
+    r"^[\s\-–•*]*(?:cơ sở\s*-\s*hãng sản xuất|cơ sở sản xuất|hãng sản xuất|nhà sản xuất|hãng sx)"
+    r"\s*(?:\([^)]*\)|máy chính)?\s*[:/]\s*"
+)
+_OWNER_MARKER = "chủ sở hữu"
+_OWNER_TAIL = re.compile(r"[\s;,/:(\-]*(?:tên(?:\s*hãng)?|hãng\s*[,/]?\s*(?:nước)?|nước)?[\s;,/:(\-]*$")
+
+
+_OWNER_LABEL_AFTER_MANUFACTURER = re.compile(r"^\s*(?:hãng\s*)?chủ sở hữu\s*[:/]\s*")
+
+
+def strip_manufacturer_labels(folded):
+    """Đã fold (casefold/NFC). Trả về (chuỗi đã bỏ nhãn, danh sách tên bước đã áp).
+
+    1) Bỏ nhãn đầu giá trị (lặp tối đa 3 lần: "hãng sản xuất/ cơ sở sản xuất: ...").
+       Nếu nhãn nhà sản xuất đi liền nhãn chủ sở hữu ("hãng sản xuất/ chủ sở hữu: X") thì
+       bỏ luôn nhãn chủ sở hữu đó (cùng một tên cho cả hai vai).
+    2) Nếu còn "chủ sở hữu": chỉ lấy phần TRƯỚC nhãn đó (bỏ "hãng", "hãng/nước", "tên", dấu cuối);
+       phần trước không có chữ/số (giá trị bắt đầu bằng "chủ sở hữu") thì giữ nguyên.
+    """
+    steps, text = [], folded
+    for _ in range(3):
+        match = _LABEL_PATTERN.match(text)
+        if not match and "label" in steps:
+            match = _OWNER_LABEL_AFTER_MANUFACTURER.match(text)
+        if not match or not text[match.end():].strip():
+            break
+        text = text[match.end():]
+        if "label" not in steps:
+            steps.append("label")
+    index = text.find(_OWNER_MARKER)
+    if index > 0:
+        head = _OWNER_TAIL.sub("", text[:index]).strip()
+        if any(character.isalnum() for character in head):
+            text = head
+            steps.append("owner")
+    return text, steps
+
+
 @lru_cache(maxsize=None)
 def manufacturer_key(value):
     """Chuẩn hóa xác định tên hãng; không fuzzy, giữ giá trị gốc.
@@ -285,6 +359,18 @@ def manufacturer_key(value):
         return {
             "manufacturer_key": None, "manufacturer_status": "empty",
             "manufacturer_rule": ids["empty"], "manufacturer_reason": "Hãng sản xuất rỗng",
+            "manufacturer_country_cut": None, "manufacturer_key_pre_country": None,
+        }
+
+    # Bỏ nhãn đầu giá trị ("hãng sản xuất:", "cơ sở sản xuất:"...) và phần "chủ sở hữu ...".
+    folded, _label_steps = strip_manufacturer_labels(folded)
+    reference = _reference_phrase(folded)
+    if reference is not None:
+        # Giá trị là câu tham chiếu hồ sơ ("Tham chiếu bảng chào giá"), không phải tên hãng.
+        return {
+            "manufacturer_key": None, "manufacturer_status": "needs_review",
+            "manufacturer_rule": ids["reference"],
+            "manufacturer_reason": f"Giá trị là câu tham chiếu hồ sơ: chứa cụm '{reference}'",
             "manufacturer_country_cut": None, "manufacturer_key_pre_country": None,
         }
 
@@ -394,6 +480,13 @@ def manufacturer_key(value):
     return result
 
 
+def model_loose_key(match_key):
+    """model_match_key bỏ mọi ký tự không phải chữ/số (dấu cách, chấm, gạch, '/', ...); rỗng -> None."""
+    if match_key is None:
+        return None
+    return "".join(character for character in match_key if character.isalnum()) or None
+
+
 @lru_cache(maxsize=None)
 def model_status(value):
     """Phân loại model: placeholder | empty | present; không sửa giá trị gốc."""
@@ -403,7 +496,7 @@ def model_status(value):
     if value is None:
         return {
             "model_status": "empty", "model_rule": ids["empty"],
-            "model_reason": "Thiếu model", "model_match_key": None,
+            "model_reason": "Thiếu model", "model_match_key": None, "model_loose": None,
         }
     if not isinstance(value, str):
         raise TypeError(f"Can chuoi, nhan {type(value).__name__}")
@@ -411,19 +504,26 @@ def model_status(value):
     if not text:
         return {
             "model_status": "empty", "model_rule": ids["empty"],
-            "model_reason": "Model rỗng", "model_match_key": None,
+            "model_reason": "Model rỗng", "model_match_key": None, "model_loose": None,
         }
     match_key = _clean_text(text)
+    reference = _reference_phrase(match_key)
+    if reference is not None:
+        return {
+            "model_status": "placeholder", "model_rule": ids["reference"],
+            "model_reason": f"Giá trị là câu tham chiếu hồ sơ: chứa cụm '{reference}'",
+            "model_match_key": match_key, "model_loose": model_loose_key(match_key),
+        }
     if match_key in rules["placeholders"]:
         return {
             "model_status": "placeholder", "model_rule": ids["placeholder"],
             "model_reason": f"Khớp placeholder config: '{match_key}'",
-            "model_match_key": match_key,
+            "model_match_key": match_key, "model_loose": model_loose_key(match_key),
         }
     return {
         "model_status": "present", "model_rule": ids["present"],
         "model_reason": "Giá trị model giữ nguyên, không phải placeholder",
-        "model_match_key": match_key,
+        "model_match_key": match_key, "model_loose": model_loose_key(match_key),
     }
 
 

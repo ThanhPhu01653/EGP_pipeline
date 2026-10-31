@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 logger = logging.getLogger(__name__)
+PACKAGE_PARSED_STATUS = "package_parsed"
 RULES_PATH = (
     Path(__file__).resolve().parents[2]
     / "config"
@@ -17,7 +18,7 @@ RULES_PATH = (
 def load_rules():
     """Load validated unit and packaging rules from the project config."""
     global PROFILE_RULES, UNIT_ALIASES, REVIEW_UNITS, INVALID_UNITS
-    global ACCEPTED_UNITS, UNIT_RULE_IDS, PACKAGING_PATTERN
+    global ACCEPTED_UNITS, UNIT_RULE_IDS, PACKAGING_PATTERN, PACKAGING_CONTENT_UNIT_MAP
 
     with RULES_PATH.open("r", encoding="utf-8-sig") as file:
         rules = json.load(file)
@@ -63,6 +64,14 @@ def load_rules():
     ):
         raise ValueError("Thiếu packaging_rule_id")
 
+    content_map = rules.get("packaging_content_unit_map")
+    if not isinstance(content_map, dict) or any(
+        not isinstance(key, str) or not key.strip()
+        or not isinstance(value, str) or not value.strip()
+        for key, value in content_map.items()
+    ):
+        raise ValueError("packaging_content_unit_map phải là object ánh xạ chuỗi không rỗng")
+
     # Reject overlapping categories so rule order cannot hide config conflicts.
     named_sets = {"unit_aliases": set(aliases), **groups}
     names = list(named_sets)
@@ -89,6 +98,7 @@ def load_rules():
     ACCEPTED_UNITS = groups["accepted_units"]
     UNIT_RULE_IDS = ids
     PACKAGING_PATTERN = pattern
+    PACKAGING_CONTENT_UNIT_MAP = content_map
     logger.info("Đã nạp config: %s | %s ánh xạ", RULES_PATH, len(aliases))
 
 
@@ -204,10 +214,8 @@ def parse_packaging(unit_text):
         {
             "package_unit": match.group("package"),
             "package_content_amount": int(amount_text),
-            "package_content_unit": (
-                "test"
-                if match.group("content_unit") == "tests"
-                else match.group("content_unit")
+            "package_content_unit": PACKAGING_CONTENT_UNIT_MAP.get(
+                match.group("content_unit"), match.group("content_unit")
             ),
             "packaging_status": "parsed",
             "packaging_rule": PROFILE_RULES["packaging_rule_id"],
@@ -217,6 +225,13 @@ def parse_packaging(unit_text):
 
 
 def normalize_unit_fields(unit):
+    """Chuẩn hóa đơn vị + quy cách; thêm unit_compare (đơn vị dùng để so sánh).
+
+    Khi quy cách được parse (packaging_status = parsed): unit_standard = package
+    (vd "hộp"), unit_status = "package_parsed" (coi là đã chuẩn hóa), unit_compare =
+    "<package> <amount> <content_unit chuẩn>" (vd "hộp 100 test"). Không có quy cách:
+    unit_compare = unit_standard. Giá trị gốc (unit_raw) không đổi.
+    """
     unit_result = standardize_unit(unit)
     packaging_input = (
         unit_result["unit_standard"]
@@ -230,8 +245,50 @@ def normalize_unit_fields(unit):
     else:
         packaging_result = parse_packaging(packaging_input)
 
+    unit_compare = unit_result["unit_standard"]
+    if packaging_result["packaging_status"] == "parsed":
+        unit_compare = (
+            f"{packaging_result['package_unit']} "
+            f"{packaging_result['package_content_amount']} "
+            f"{packaging_result['package_content_unit']}"
+        )
+        unit_result = {
+            **unit_result,
+            "unit_standard": packaging_result["package_unit"],
+            "unit_status": PACKAGE_PARSED_STATUS,
+            "unit_rule": packaging_result["packaging_rule"],
+        }
+
     return {
         **unit_result,
         "unit_similarity": unit_result.get("unit_similarity"),
+        "unit_compare": unit_compare,
         **packaging_result,
     }
+
+
+# Giá quy đổi về đơn vị gốc (đo ở reports/package_base_check: donGia của dòng quy cách là giá CẢ BAO).
+# lít/kg quy về ml/g bằng hệ số 1000 (reports/rules_tuning_v1/sim, mục U7: tỷ lệ giá ≈ 0,001).
+BASE_UNIT_CONVERSION = {"lít": ("ml", 1000), "kg": ("g", 1000)}
+BASE_UNIT_STATUSES = frozenset({"accepted", "mapped", PACKAGE_PARSED_STATUS})
+
+
+def base_unit_fields(unit_standard, unit_status, package_content_amount, package_content_unit):
+    """Đơn vị gốc và hệ số quy đổi: base_unit, base_factor (None nếu đơn vị chưa chuẩn hóa).
+
+    package_parsed: base_unit = content_unit (test, ml, g, viên...), base_factor = số lượng nội dung
+    ("Hộp/96 test" -> test, 96). Đơn vị đơn: base_unit = unit_standard, base_factor = 1.
+    lít -> ml và kg -> g nhân thêm 1000. Không đổi unit_standard, unit_compare.
+    """
+    if unit_status == PACKAGE_PARSED_STATUS:
+        unit, factor = package_content_unit, package_content_amount
+        if not unit or type(factor) is not int or factor <= 0:
+            return {"base_unit": None, "base_factor": None}
+    elif unit_status in BASE_UNIT_STATUSES and unit_standard:
+        unit, factor = unit_standard, 1
+    else:
+        return {"base_unit": None, "base_factor": None}
+    if unit in BASE_UNIT_CONVERSION:
+        unit, multiplier = BASE_UNIT_CONVERSION[unit]
+        factor *= multiplier
+    return {"base_unit": unit, "base_factor": factor}
