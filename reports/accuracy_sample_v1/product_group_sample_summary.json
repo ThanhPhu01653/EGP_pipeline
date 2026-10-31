@@ -1,0 +1,15 @@
+{
+ "seed": 20261031,
+ "run": "20261031_222552_210629",
+ "pool_size": {
+  "hs": 310433,
+  "keyword": 445466,
+  "key_majority": 53391
+ },
+ "drawn": {
+  "hs": 20,
+  "keyword": 25,
+  "key_majority": 15
+ },
+ "total": 60
+}

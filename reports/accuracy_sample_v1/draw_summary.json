@@ -1,0 +1,23 @@
+{
+ "seed": 20261031,
+ "run": "20261031_112520_812384",
+ "pool_size": {
+  "A_identified_bat_ky": 643152,
+  "B_identified_alias_hang": 18983,
+  "C1_nhan_xuat_xu_O1": 31686,
+  "C2_nhan_xuat_xu_O1b": 5853,
+  "D_quy_cach_package_parsed": 3641,
+  "E_extracted_single_rule_cu": 113436
+ },
+ "drawn": {
+  "A_identified_bat_ky": 60,
+  "B_identified_alias_hang": 30,
+  "C1_nhan_xuat_xu_O1": 10,
+  "C2_nhan_xuat_xu_O1b": 10,
+  "D_quy_cach_package_parsed": 20,
+  "E_extracted_single_rule_cu": 20
+ },
+ "total": 150,
+ "rows_without_comparison_key": 43,
+ "rows_key_group_size_1": 32
+}

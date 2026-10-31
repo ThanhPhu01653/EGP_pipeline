@@ -1,6 +1,7 @@
 # Virtual environment
 .venv/
 venv/
+.venv-docker/
 
 # Python cache
 __pycache__/
@@ -13,38 +14,27 @@ __pycache__/
 
 # Raw / crawled data
 data/
-.
 
 # Logs
 *.log
 
-# IDE
+# IDE / OS
 .vscode/
 .idea/
-
-# OS
 .DS_Store
 Thumbs.db
 
-reports/
-.
+# Reports: chỉ giữ script và mẫu đánh giá tay; kết quả chạy lại được
+reports/**
+!reports/**/
+!reports/**/*.py
+!reports/accuracy_sample_v1/**
 
+# Tài liệu gốc (đã trích xuất vào config/reference)
+docs/references/
+
+# Khác
 attach/
-.
-
-docs/
-.
-
-src/full2
-.venv-docker/
-
-AGENTS.md
-
 GNG_ONLY/
-.
-
 graphify-out/
-.
-
-tests/
-.
+src/full2
