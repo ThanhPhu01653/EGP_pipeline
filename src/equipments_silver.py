@@ -7,11 +7,12 @@ import unicodedata
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation, localcontext
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from functools import lru_cache
 
 from equipment_normalization import units as unit_normalization
 from equipment_normalization import origins as origin_normalization
+from equipment_normalization import identity as identity_normalization
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -76,6 +77,11 @@ DATETIME_COLUMNS = {
     'published_at': 'published_at_raw',
     'decision_at': 'decision_at_raw',
 }
+# Don vi duoc coi la "da chuan hoa" cho dinh danh: chi accepted (nam trong danh
+# sach don vi chuan) va mapped (alias duyet san). auto_corrected la sua loi go
+# bang SequenceMatcher, chua duoc ra soat mau nen KHONG dung de tao comparison_key.
+IDENTITY_UNIT_STATUSES = frozenset({'accepted', 'mapped'})
+PENDING_MANUFACTURER_STATUSES = frozenset({'needs_review', 'country_only'})
 # Chi gan co thieu o cac truong can cho muc tieu phan tich hien tai.
 REQUIRED_TEXT = {'equipment_name', 'model', 'manufacturer', 'unit'}
 ID_COLUMNS = ('source_id', 'tender_code', 'buyer_code')
@@ -107,6 +113,13 @@ SCHEMA = pa.schema(
         pa.field('origin_candidates', pa.string()),
         pa.field('origin_matches', pa.string()),
         pa.field('origin_reason', pa.string()),
+        pa.field('manufacturer_key', pa.string()),
+        pa.field('manufacturer_status', pa.string()),
+        pa.field('manufacturer_rule', pa.string()),
+        pa.field('model_match_key', pa.string()),
+        pa.field('model_status', pa.string()),
+        pa.field('comparison_key', pa.string()),
+        pa.field('identity_tier', pa.string()),
         pa.field('published_date', pa.date32()),
         pa.field('decision_date', pa.date32()),
         pa.field('source_file', pa.string()),
@@ -118,10 +131,11 @@ SCHEMA = pa.schema(
         pa.field('issues_json', pa.string()),
     ],
     metadata={
-        b'silver_stage': b'unit_packaging_origin_v1',
+        b'silver_stage': b'unit_packaging_origin_identity_v1',
         b'timestamp_convention': b'Vietnam local wall time UTC+07',
         b'raw_arrays': b'JSON strings; not flattened',
         b'origin_lists': b'JSON strings; match offsets refer to origin_raw',
+        b'identity_tier': b'identified|pending|unidentified; comparison_key only when identified',
     },
 )
 
@@ -336,6 +350,60 @@ def cached_origin_fields(origin):
     return origin_normalization.normalize_origin(origin)
 
 
+@lru_cache(maxsize=200000)
+def cached_identity_fields(manufacturer, model):
+    # Cache theo cap (hang, model) da lam sach; chi giu cac cot Silver can luu.
+    result = identity_normalization.normalize_identity_fields(manufacturer, model)
+    return {
+        name: result[name]
+        for name in (
+            'manufacturer_key', 'manufacturer_status', 'manufacturer_rule',
+            'model_match_key', 'model_status',
+        )
+    }
+
+
+def derive_identity_tier(fields, unit_status, unit_standard):
+    """Tra ve (identity_tier, comparison_key) cho mot dong.
+
+    identified   : hang accepted + model present + don vi accepted/mapped.
+    pending      : hang needs_review/country_only + model present.
+    unidentified : con lai (gom ca hang accepted + model present nhung don vi
+                   chua chuan hoa; khong tu y ha cap hay nang cap).
+    comparison_key = manufacturer_key|model_match_key|unit_standard, chi khi
+    identified. Co 'model qua chung' KHONG tinh o Silver (lam o Gold).
+    """
+    model_present = fields['model_status'] == 'present'
+    if (
+        fields['manufacturer_status'] == 'accepted'
+        and model_present
+        and unit_status in IDENTITY_UNIT_STATUSES
+        and unit_standard
+    ):
+        key = '|'.join(
+            (fields['manufacturer_key'], fields['model_match_key'], unit_standard)
+        )
+        return 'identified', key
+    if fields['manufacturer_status'] in PENDING_MANUFACTURER_STATUSES and model_present:
+        return 'pending', None
+    return 'unidentified', None
+
+
+def resolve_checkpoint_path(raw_path):
+    """Duong dan Windows trong checkpoint -> duong dan trong du an (Docker).
+
+    Checkpoint ghi 'D:\\...\\data\\bronze\\...'; lay phan tu thu muc 'data'
+    tro di va gan vao PROJECT_DIR. Duong dan POSIX giu nguyen.
+    """
+    if '\\' in raw_path or re.match(r'^[A-Za-z]:', raw_path):
+        parts = PureWindowsPath(raw_path).parts
+        if 'data' not in parts:
+            raise ValueError(f'Khong anh xa duoc duong dan Windows: {raw_path}')
+        return PROJECT_DIR.joinpath(*parts[parts.index('data'):])
+    path = Path(raw_path)
+    return path if path.is_absolute() else PROJECT_DIR / path
+
+
 def transform_equipment(row, source_file, source_line):
     record = map_equipment_record(row, source_file, source_line)
     issues = []
@@ -352,6 +420,12 @@ def transform_equipment(row, source_file, source_line):
         cached_origin_fields(origin)
         if origin is None or isinstance(origin, str)
         else origin_normalization.normalize_origin(origin)
+    )
+    record.update(
+        cached_identity_fields(record.get('manufacturer'), record.get('model'))
+    )
+    record['identity_tier'], record['comparison_key'] = derive_identity_tier(
+        record, record.get('unit_status'), record.get('unit_standard')
     )
     for field in ID_COLUMNS:
         value = record[field]
@@ -427,10 +501,7 @@ def load_entries():
             or saved['rows'] < 0
         ):
             raise ValueError(f'Checkpoint rows khong hop le: {key}')
-        path = Path(saved['path'])
-        if not path.is_absolute():
-            path = PROJECT_DIR / path
-        path = path.resolve()
+        path = resolve_checkpoint_path(saved['path']).resolve()
         if path in paths:
             raise ValueError(f'Checkpoint lap duong dan: {path}')
         paths.add(path)
@@ -480,6 +551,7 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
     origin_counts = Counter()
     origin_rule_counts = Counter()
     origin_candidate_review_rows = 0
+    manufacturer_counts, model_counts, tier_counts = Counter(), Counter(), Counter()
     source_before = source_path.stat()
     logger.info(
         'Chunk %s | Nguon: %s | Mong doi: %s dong',
@@ -524,6 +596,9 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
                     unit_counts[record['unit_status']] += 1
                     packaging_counts[record['packaging_status']] += 1
                     origin_counts[record['origin_status']] += 1
+                    manufacturer_counts[record['manufacturer_status']] += 1
+                    model_counts[record['model_status']] += 1
+                    tier_counts[record['identity_tier']] += 1
                     if record['origin_rule']:
                         origin_rule_counts[record['origin_rule']] += 1
                     if (record['origin_status'] in {'needs_review', 'multiple_candidates', 'scoped_origin'}
@@ -573,6 +648,8 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
             raise ValueError('So dong chuyen doi khong khop checkpoint')
         if sum(origin_counts.values()) != stats['transformed_records']:
             raise ValueError('Tổng trạng thái xuất xứ không khớp số bản ghi chuyển đổi')
+        if sum(tier_counts.values()) != stats['transformed_records']:
+            raise ValueError('Tổng identity_tier không khớp số bản ghi chuyển đổi')
         # Doc lai tung batch de xac minh schema va toan bo so dong, khong nap ca file.
         with pq.ParquetFile(temp) as parquet:
             if not parquet.schema_arrow.equals(SCHEMA, check_metadata=False):
@@ -594,12 +671,19 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
         stats['packaging_status_counts'] = dict(packaging_counts)
         stats['origin_status_counts'] = dict(origin_counts)
         stats['origin_rule_counts'] = dict(origin_rule_counts)
+        stats['manufacturer_status_counts'] = dict(manufacturer_counts)
+        stats['model_status_counts'] = dict(model_counts)
+        stats['identity_tier_counts'] = dict(tier_counts)
         stats['origin_candidate_review_rows'] = origin_candidate_review_rows
         stats['finished_at'] = datetime.now(VN_TZ).isoformat(timespec='seconds')
         save_report(report_path, stats)
         logger.info('Report: %s', report_path)
     logger.info('Đơn vị: %s | Quy cách: %s', dict(unit_counts), dict(packaging_counts))
     logger.info('Xuất xứ: %s', dict(origin_counts))
+    logger.info(
+        'Định danh | hãng: %s | model: %s | tier: %s',
+        dict(manufacturer_counts), dict(model_counts), dict(tier_counts),
+    )
     logger.info('Da luu %s dong -> %s', stats['parquet_rows'], output)
     if counts:
         logger.warning(
@@ -743,7 +827,7 @@ def main():
     summary = dict(
         run_id=run_id,
         status='running',
-        stage='unit_packaging_origin_silver',
+        stage='unit_packaging_origin_identity_silver',
         scope='all_checkpoint_chunks' if PROCESS_ALL_CHUNKS else 'one_chunk',
         files=[],
         total_parquet_rows=0,
@@ -764,6 +848,17 @@ def main():
         summary['rules_snapshot'] = unit_normalization.PROFILE_RULES
         summary['origin_rules_sha256'] = origin_normalization.ORIGIN_RULES['config_sha256']
         summary['origin_rules_snapshot'] = origin_normalization.ORIGIN_RULES['config_snapshot']
+        identity_normalization.load_rules()
+        cached_identity_fields.cache_clear()
+        identity_normalization.manufacturer_key.cache_clear()
+        identity_normalization.model_status.cache_clear()
+        summary['identity_rules_sha256'] = {
+            path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in (
+                identity_normalization.RULES_PATH,
+                identity_normalization.ALIAS_RULES_PATH,
+            )
+        }
         entries = load_entries()
         summary['selected_chunks'] = [key for key, _, _ in entries]
         logger.info(
@@ -778,7 +873,11 @@ def main():
         unit_totals, packaging_totals = Counter(), Counter()
         origin_totals = Counter()
         origin_rule_totals = Counter()
+        manufacturer_totals, model_totals, tier_totals = Counter(), Counter(), Counter()
         for stats in summary['files']:
+            manufacturer_totals.update(stats['manufacturer_status_counts'])
+            model_totals.update(stats['model_status_counts'])
+            tier_totals.update(stats['identity_tier_counts'])
             unit_totals.update(stats['unit_status_counts'])
             packaging_totals.update(stats['packaging_status_counts'])
             origin_totals.update(stats['origin_status_counts'])
@@ -787,6 +886,20 @@ def main():
         summary['packaging_status_counts'] = dict(packaging_totals)
         summary['origin_status_counts'] = dict(origin_totals)
         summary['origin_rule_counts'] = dict(origin_rule_totals)
+        summary['manufacturer_status_counts'] = dict(manufacturer_totals)
+        summary['model_status_counts'] = dict(model_totals)
+        summary['identity_tier_counts'] = dict(tier_totals)
+        total_rows = summary['total_parquet_rows']
+        summary['identity_tier_percent'] = {
+            tier: (count / total_rows * 100 if total_rows else 0)
+            for tier, count in tier_totals.items()
+        }
+        summary['manufacturer_status_percent'] = {
+            status: (count / total_rows * 100 if total_rows else 0)
+            for status, count in manufacturer_totals.items()
+        }
+        if sum(tier_totals.values()) != total_rows:
+            raise ValueError('Tổng identity_tier không khớp tổng dòng Parquet')
         summary['origin_candidate_review_rows'] = sum(
             stats['origin_candidate_review_rows'] for stats in summary['files']
         )
@@ -827,6 +940,12 @@ def main():
             summary['origin_exact_rows'], summary['origin_auto_corrected_rows'],
             summary['origin_extracted_single_rows'], summary['origin_candidate_review_rows'],
             dict(origin_rule_totals),
+        )
+        logger.info(
+            'Định danh | tier: %s (%%: %s) | hãng: %s | model: %s',
+            dict(tier_totals),
+            {k: round(v, 4) for k, v in summary['identity_tier_percent'].items()},
+            dict(manufacturer_totals), dict(model_totals),
         )
         logger.info('extracted_single là suy luận cấu trúc xuatXu, chưa xác minh xuất xứ từ hồ sơ')
         summary['status'] = 'completed' 

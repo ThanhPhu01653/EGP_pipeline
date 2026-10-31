@@ -332,6 +332,9 @@ def manufacturer_key(value):
                 core_tokens, core_spans = _strip_entity_tokens(core_tokens, core_spans, rules)
                 # Lộ dạng rời mới ở cuối (vd 'erba lachema s r o séc' -> 'erba lachema s r o').
                 core_tokens, core_spans = _join_separated_latin_tokens(core_tokens, core_spans)
+                # Dạng liền vừa ghép ('sro', 'spa', 'sas'...) thuộc danh sách token
+                # Latin nên phải cắt tiếp; thiếu bước này key còn hậu tố pháp nhân.
+                core_tokens, core_spans = _strip_entity_tokens(core_tokens, core_spans, rules)
     core_tokens = _singularize_common_words(core_tokens, rules)
     core = " ".join(core_tokens)
 
