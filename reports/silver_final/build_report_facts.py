@@ -152,6 +152,8 @@ pkg = read_json("reports/package_base_check/summary.json")
 pgsim = read_json("reports/product_group_sim/v2/summary.json")
 run_report = read_json(f"reports/silver/equipment_run_{new_run}.json")
 old_report = read_json(f"reports/silver/equipment_run_{OLD_RUN}.json")
+SAMPLE_RUN = "20261031_112520_812384"   # run Silver mà mẫu 150 dòng được rút (draw_sample.py, trước lần chạy cuối)
+PG_SAMPLE_RUN = json.loads((ROOT / "reports/accuracy_sample_v1/product_group_sample_summary.json").read_text(encoding="utf-8"))["run"]
 acc_main = ROOT / "reports/accuracy_sample_v1/accuracy_result.csv"
 acc_pg = ROOT / "reports/accuracy_sample_v1/accuracy_result_product_group.csv"
 
@@ -261,21 +263,49 @@ add("Giới hạn nguồn", f"Câu 1: {vn(new['identified'])} dòng identified (
 
 # ---- Kiểm tra thủ công ----
 add("Kiểm tra thủ công", "228 cặp: 161 cạnh gộp, 46 đã gộp bởi quy tắc, 21 không gộp; 3 gợi ý fuzzy sai điển hình", "Chủ dự án duyệt từng cặp key hãng gợi ý (fuzzy >= 90): 161 cạnh alias, 46 cặp trùng key sau quy tắc, 21 không gộp (16 `f` + 5 ghi đè). Gợi ý sai điển hình: vital~ideal healthcare, asanus~signus, venusa~npa", "`reports/identity_profile/alias_candidates_reviewed_v1.csv`; `union_find_output.txt`", "2026-10-25")
-add("Kiểm tra thủ công", "115 cụm alias; 45 gắn cờ chưa duyệt lại", "Cụm > 5 member hoặc có member khác từ đầu với đích được gắn cờ; chưa soát lại từng cụm", "`reports/identity_profile/alias_clusters.csv`", "2026-10-25")
-add("Kiểm tra thủ công", "150 dòng mẫu tầng 4 + 60 dòng mẫu nhóm hàng đã rút (seed 20261031); kết quả soát tay chưa được tính (xem mục Độ chính xác)", "Mẫu phân tầng: 60 identified, 30 alias hãng, 10 O1 + 10 O1b, 20 package_parsed, 20 extracted_single rule cũ; nhóm hàng 20 hs + 25 keyword + 15 key_majority", "`reports/accuracy_sample_v1/README.md`; `sample_to_review.csv`; `product_group_sample.csv`", new_date)
+add("Kiểm tra thủ công", "115 cụm alias: chủ dự án đã soát tất cả, kể cả 45 cụm gắn cờ, xác nhận đều đúng", "Cụm > 5 member hoặc có member khác từ đầu với đích được gắn cờ (45 cụm); chủ dự án đã soát từng cụm, kể cả cụm gắn cờ, và xác nhận đều đúng", "`reports/identity_profile/alias_clusters.csv`; xác nhận của chủ dự án", "2026-10-25")
+add("Kiểm tra thủ công", f"150 dòng mẫu tầng 4 (rút từ run {SAMPLE_RUN}) + 60 dòng mẫu nhóm hàng (rút từ run {PG_SAMPLE_RUN}), seed 20261031", "Mẫu phân tầng: 60 identified, 30 alias hãng, 10 O1 + 10 O1b, 20 package_parsed, 20 extracted_single rule cũ; nhóm hàng 20 hs + 25 keyword + 15 key_majority. Kết quả ở mục Độ chính xác", "`reports/accuracy_sample_v1/README.md`; `sample_to_review.csv`; `product_group_sample.csv`", new_date)
 add("Kiểm tra thủ công", "5 mẫu lỗi khi soát top key hãng; 5 lỗi từ soát mẫu tầng 4 (BOM, chữ İ, nhãn đầu hãng, alias poly medicure, xuất xứ \"nước/nước khác\")", "Hãng kèm nước; cột hãng chỉ ghi tên nước; viết tắt pháp nhân tiếng Việt; tên viết tắt trong ngoặc (MPV); quan hệ gia công OEM; các sửa lỗi lần chạy cuối — cách xử lý ở `docs/data_rules.md`", "`docs/data_rules.md`; `reports/silver_final/`", new_date)
 
 # ---- Độ chính xác ----
+def _pg(x):
+    return str(x).replace(".", ",")
+
+
+def _source_counts(path):
+    from collections import Counter
+    return Counter(r["nguon_danh_gia"] for r in read_csv(str(path.relative_to(ROOT))))
+
+
 if acc_main.exists() or acc_pg.exists():
-    for path, label in ((acc_main, "Tầng 4 (hãng, đơn vị, xuất xứ, nhóm đồng nhất)"), (acc_pg, "Nhóm hàng")):
-        if path.exists():
-            lines = read_csv(str(path.relative_to(ROOT)))
-            for r in lines:
-                if r["do_chinh_xac_pct"]:
-                    add("Độ chính xác (soát tay)", f"{r['do_chinh_xac_pct'].replace('.', ',')}% ({r['dung']}/{int(r['dung']) + int(r['sai'])}; KTC 95% {r['wilson95_thap'].replace('.', ',')}–{r['wilson95_cao'].replace('.', ',')}%)",
-                        f"{label}: tầng `{r['tang_mau']}`, cột `{r['cot']}`; Đ/(Đ+S), loại `?` và ô trống ({r['khong_chac']} `?`, {r['chua_dien']} trống)", f"`reports/accuracy_sample_v1/{path.name}`", new_date)
+    sample_main = ROOT / "reports/accuracy_sample_v1/sample_to_review.csv"
+    sample_pg = ROOT / "reports/accuracy_sample_v1/product_group_sample.csv"
+    for path, sample, run_of, label in ((acc_main, sample_main, SAMPLE_RUN, "Tầng 4 (mẫu rút từ run %s)" % SAMPLE_RUN),
+                                        (acc_pg, sample_pg, PG_SAMPLE_RUN, "Nhóm hàng (mẫu rút từ run %s)" % PG_SAMPLE_RUN)):
+        if not path.exists():
+            continue
+        cnt = _source_counts(sample)
+        add("Độ chính xác (soát tay)", "; ".join(f"{k} {v}" for k, v in cnt.most_common()),
+            f"Nguồn đánh giá của file `{sample.name}` (cột `nguon_danh_gia`): `claude` = AI điền, chưa đánh dấu soát; `user+claude` = chủ dự án sửa/bổ sung trực tiếp; `claude+user` = AI điền trước, chủ dự án soát lại toàn bộ (mẫu nhóm hàng: 31/10)",
+            f"`reports/accuracy_sample_v1/{sample.name}`", new_date)
+        for r in read_csv(str(path.relative_to(ROOT))):
+            if not r["do_chinh_xac_pct"]:
+                continue
+            n = int(r["dung"]) + int(r["sai"])
+            tier = r["tang_mau"]
+            scope = ("suy rộng được cho tầng này (mẫu ngẫu nhiên đều)" if tier in ("A_identified_bat_ky", "hs", "key_majority", "keyword")
+                     else "chỉ mô tả mẫu, không suy rộng (tầng chọn có chủ đích)")
+            if tier == "TẤT_CẢ_TẦNG":
+                scope = ("cả mẫu nhóm hàng: chỉ mô tả mẫu, KHÔNG suy rộng (mẫu phân tầng đều theo nguồn gán, chưa gia quyền theo tỷ lệ nguồn)"
+                         if path == acc_pg else "gộp các tầng: chỉ mô tả mẫu, KHÔNG suy rộng")
+            add("Độ chính xác (soát tay)", f"{_pg(r['do_chinh_xac_pct'])}% ({r['dung']}/{n}; KTC Wilson 95% {_pg(r['wilson95_thap'])}–{_pg(r['wilson95_cao'])}%)",
+                f"{label}: tầng `{tier}`, cột `{r['cot']}`, Đ/(Đ+S); {r['khong_chac']} dòng `?` loại khỏi mẫu số, {r['chua_dien']} ô trống/không áp dụng; {scope}",
+                f"`reports/accuracy_sample_v1/{path.name}`", new_date)
+    add("Độ chính xác (soát tay)", "3 trong 4 lỗi có hệ thống đã sửa ở run 20261031_222552_210629; lỗi còn lại chuyển sang kiểm tra ở Gold",
+        f"Số liệu tầng 4 đo trên run {SAMPLE_RUN}, trước khi sửa. Đã sửa ở run {new_run}: (1) nhãn đầu giá trị hãng (\"hãng sản xuất:\", \"hãng, nước chủ sở hữu\"); (2) gộp sót hãng (alias `poly medicure limidted`, chữ İ; hai cách ghi IVF Prime tên đầy đủ/viết tắt vẫn khác key); (3) xuất xứ \"nước/nước khác\" (170 dòng chuyển sang multiple_candidates). Chưa sửa: (4) model là dòng sản phẩm/thương hiệu gộp nhiều sản phẩm (ví dụ ECO) → kiểm ở Tầng 3 tại Gold. Chưa đo lại độ chính xác trên Silver mới",
+        "`reports/accuracy_sample_v1/sample_to_review.csv` (cột `ghi_chu`); `docs/data_rules.md`", new_date)
 else:
-    add("Độ chính xác (soát tay)", "chưa có", "Chưa có kết quả soát tay: chạy `reports/accuracy_sample_v1/evaluate_accuracy.py` sau khi điền `sample_to_review.csv` và `product_group_sample.csv`, rồi chạy lại script này. Coverage ≠ accuracy", "`reports/accuracy_sample_v1/`", new_date)
+    add("Độ chính xác (soát tay)", "chưa có", "Chưa có kết quả soát tay: chạy `reports/accuracy_sample_v1/evaluate_accuracy.py`, rồi chạy lại script này. Coverage ≠ accuracy", "`reports/accuracy_sample_v1/`", new_date)
 
 # ---- Khảo sát giá ----
 pc = price["C"]

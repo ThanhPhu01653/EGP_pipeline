@@ -29,6 +29,7 @@ reports/**
 !reports/**/
 !reports/**/*.py
 !reports/accuracy_sample_v1/**
+!reports/**/*.md
 
 # Tài liệu gốc (đã trích xuất vào config/reference)
 docs/references/

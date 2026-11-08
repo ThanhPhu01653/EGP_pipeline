@@ -1,0 +1,299 @@
+# Thiết kế tầng Gold — Kho dữ liệu giá trúng thầu thiết bị, vật tư y tế
+
+Oct 31, 2026 · @Phú Thanh
+
+## Mục tiêu và phạm vi
+
+Gold là kho dữ liệu dạng lược đồ sao (star schema) trên PostgreSQL, nạp từ Silver run `20261031_222552_210629` (1.001.706 dòng), phục vụ 3 câu hỏi phân tích, trang hỗ trợ lập giá gói thầu và dashboard Power BI.
+
+- **Đầu vào:** Parquet Silver đã đóng. Gold không đọc lại Bronze và không sửa giá trị nào của Silver; nó chỉ tổ chức lại dữ liệu, thêm khóa và thêm cờ kiểm tra nhóm (Tầng 3).
+- **Công nghệ:** PostgreSQL lưu kho và phục vụ Power BI; DuckDB chỉ dùng để đọc Parquet khi nạp và để khảo sát.
+- **Ngoài phạm vi:** dữ liệu hợp đồng, so với mức thanh toán BHYT trên dashboard (chỉ làm ví dụ trong báo cáo nếu còn thời gian), quy cách nằm trong `cauHinh` (v2), Airflow (chỉ thêm nếu còn thời gian).
+- **Nguồn số liệu:** mọi con số trong tài liệu này lấy từ `docs/report_facts.md`.
+
+## Câu hỏi phân tích và yêu cầu dữ liệu
+
+Câu 1 chỉ dùng 642.858 dòng identified (thực tế giai đoạn 2024–2026); câu 2 và 3 dùng toàn bộ 1.001.706 dòng.
+
+| Câu hỏi | Phạm vi dữ liệu | Chỉ số chính | Bảng dùng |
+| --- | --- | --- | --- |
+| 1. Giá trúng thầu của cùng một sản phẩm chênh nhau bao nhiêu giữa các đơn vị mua và theo thời gian? | `identity_tier = identified`, bỏ dòng gắn cờ giá | Trung vị, P25–P75, min–max, hệ số max/min, % chênh so với trung vị (VND) | fact, dim\_san\_pham, dim\_don\_vi\_mua, dim\_thoi\_gian |
+| 2. Nhóm hàng nào chiếm nhiều hoạt động mua sắm nhất? | Toàn bộ | Số dòng, số gói thầu (`maTbmt`), giá trị ước tính (VND), theo năm và nhóm cấp 1, cấp 2 | fact, dim\_nhom\_hang, dim\_thoi\_gian |
+| 3. Mỗi nhóm hàng phụ thuộc vào ít hay nhiều nhà cung cấp? | Toàn bộ | Tỷ trọng top 1/top 5, HHI theo giá trị ước tính; theo nhà thầu trúng, theo hãng, theo xuất xứ | fact, cầu nối nhà thầu, dim\_nha\_thau, dim\_nhom\_hang |
+
+- **Giá trị ước tính** = khối lượng × đơn giá, chỉ tính khi đơn vị đã chuẩn hóa và giá > 0. Đây không phải giá trị hợp đồng.
+- **Không bao giờ cộng khối lượng** giữa các đơn vị khác nhau; muốn cộng thì dùng khối lượng quy về đơn vị gốc.
+- **Phần mở rộng (D5, đã duyệt 8/11):** trang hỗ trợ lập giá gói thầu cho bệnh viện, xem mục "Trang hỗ trợ lập giá gói thầu".
+
+## Grain và bảng sự kiện `fact_trung_thau`
+
+Một dòng fact = một mặt hàng trúng thầu trong một kết quả lựa chọn nhà thầu, tức đúng một dòng Silver (`source_id`). Dự kiến 1.001.706 dòng, giữ cả dòng chưa định danh.
+
+&#91;embedded content: lược đồ sao · 1 bảng sự kiện, 8 bảng chiều, không cầu nối\]
+
+Fact nối thẳng tám bảng chiều, không cần bảng cầu nối: mỗi dòng chỉ có 1 mã nhà thầu và chỉ 844 dòng có từ 2 tỉnh (D3).
+
+| Cột | Loại | Ý nghĩa |
+| --- | --- | --- |
+| `fact_id` | Khóa thay thế | Số nguyên tự tăng |
+| `source_id` | Truy vết | Duy nhất, nối ngược về Silver và Bronze |
+| `date_key`, `buyer_key`, `product_key`, `manufacturer_id`, `group_key`, `origin_key` | Khóa ngoại | Trỏ tới các bảng chiều; thiếu thì trỏ tới dòng "Không xác định" (khóa -1), không để trống |
+| `contractor_key, province_key` | Khóa ngoại | Nhà thầu trúng (nguồn chỉ có 1 mã mỗi dòng) và tỉnh đầu tiên trong diaDiem, đã quy về 34 tỉnh mới |
+| `nhieu_tinh` | Cờ | true khi diaDiem có từ 2 tỉnh (844 dòng) |
+| `ma_tbmt`, `so_quyet_dinh`, `hinh_thuc` | Chiều suy biến | Mã thông báo mời thầu, số quyết định, hình thức lựa chọn; không cần bảng riêng |
+| `so_luong` | Measure, không cộng qua đơn vị | Khối lượng theo đơn vị tính gốc |
+| `don_gia` | Measure, không cộng | Đơn giá trúng thầu (VND), từ `donGia` |
+| `gia_tri_uoc_tinh` | Measure, cộng được | `so_luong × don_gia` (VND), null khi đơn vị chưa chuẩn hóa hoặc thiếu giá |
+| `base_unit`, `base_factor`, `gia_don_vi_goc`, `so_luong_goc` | Measure quy đổi | Giá và khối lượng quy về đơn vị gốc (test, ml, g...) |
+| `identity_tier` | Cờ | identified, pending, unidentified |
+| `price_flag` | Cờ Tầng 3 | none, price\_outlier, suspected\_total, no\_group |
+
+Cờ `price_flag` được tính sau khi nạp (mục Tầng 3), vì nó cần trung vị của cả nhóm sản phẩm.
+
+## Các bảng chiều
+
+Tám bảng chiều, mỗi bảng có một dòng "Không xác định" (khóa -1) để fact không bao giờ có khóa ngoại trống. Tên hiển thị lấy giá trị gốc phổ biến nhất của mỗi khóa, vì khóa chuẩn hóa chỉ dùng nội bộ.
+
+| Bảng | Khóa tự nhiên | Thuộc tính chính | Số dòng (run cuối) |
+| --- | --- | --- | --- |
+| `dim_thoi_gian` | Ngày đăng kết quả | Ngày, tháng, quý, năm, năm-tháng | 2023-01-31 → 2026-10-17 |
+| `dim_don_vi_mua` | `maCdt` | Tên đơn vị mua | 1.890 |
+| `dim_san_pham` | `comparison_key` | Hãng, `model_loose`, `unit_compare`, tên thiết bị phổ biến nhất, model gốc phổ biến nhất, cờ `is_generic_model` | 222.665 |
+| `dim_hang` | `manufacturer_key` | Tên hiển thị, số cách ghi gốc, có alias hay không | 21.431 |
+| `dim_nhom_hang` | (`product_group_l1`, `product_group_l2`) | Nhóm cấp 1, cấp 2, mã nhóm Phụ lục 01 (N01–N09) nếu có | Khoảng 20 |
+| `dim_xuat_xu` | `origin_standard` | Tên nước chuẩn, trạng thái (đã chuẩn hóa hay chưa) | Chưa đo |
+| `dim_nha_thau` | `winningCode` | Tên nhà thầu phổ biến nhất | 2.711 |
+| `dim_tinh` | `provCode` | Tên tỉnh theo 34 tỉnh sau sáp nhập 2025; loại (tỉnh, Toàn quốc, Ngoài lãnh thổ Việt Nam). Mã cũ 3 chữ số ánh xạ sang tỉnh mới qua bảng tỉnh cũ → mới | 34 + 2 dòng đặc biệt |
+
+`dim_san_pham` chỉ chứa dòng identified; mọi dòng khác trỏ tới khóa -1. Cờ `is_generic_model` = model\_loose xuất hiện với từ 3 hãng trở lên.
+
+`dim_san_pham` có thêm cột `base_key` = hãng | `model_loose` | `base_unit` (D7). Cột này gom các quy cách khác nhau của cùng model (ví dụ "hộp 96 test" và "hộp 48 test") để so `gia_don_vi_goc` trên trang tra cứu giá. Dòng không quy đổi được (ví dụ "hộp" không ghi số lượng bên trong) có `base_key` rỗng.
+
+## Bảng cầu nối: không dùng (D3)
+
+Đo trên Silver ngày 8/11 (`reports/gold_prep/`): 100% dòng có đúng 1 mã nhà thầu; chỉ 844 dòng (0,08% dòng, 0,02% giá trị ước tính) có từ 2 tỉnh. Vì vậy fact nối thẳng `dim_nha_thau` và `dim_tinh`; dòng nhiều tỉnh lưu tỉnh đầu tiên kèm cờ `nhieu_tinh` (YAGNI).
+
+- 61.058 dòng là liên danh nhưng nguồn chỉ có 1 mã, nên liên danh được tính như một nhà thầu khi đo mức tập trung.
+- Nguồn có hai hệ mã tỉnh: 65 mã 3 chữ số (719.123 dòng) và 34 mã 2 chữ số (282.166 dòng, khớp số tỉnh sau sáp nhập 2025). Mọi phân tích theo khu vực dùng 34 tỉnh mới qua bảng ánh xạ tỉnh cũ → mới.
+- "Toàn quốc" (239 dòng) và "Ngoài lãnh thổ Việt Nam" (232 dòng) là hai dòng đặc biệt trong `dim_tinh`; 417 dòng thiếu địa điểm trỏ tới khóa -1.
+
+## Tầng 3: kiểm tra nhóm bằng SQL
+
+Tầng 3 chỉ gắn cờ, không sửa giá và không xóa dòng. Dòng gắn cờ bị loại khỏi thống kê giá mặc định và hiện trên trang chất lượng dữ liệu.
+
+| Cờ | Điều kiện (đã duyệt 31/10) | Mục đích |
+| --- | --- | --- |
+| `price_outlier` | Nhóm `product_key` có ≥ 3 dòng; giá / trung vị nhóm ≥ 10 hoặc ≤ 0,1 | Giá lệch bất thường |
+| `suspected_total` | Như trên, thêm `so_luong` ≥ 3 và \|giá / trung vị ÷ so\_luong − 1\| ≤ 0,1 | Nghi nhập thành tiền vào ô đơn giá |
+| `no_group` | Nhóm dưới 3 dòng | Không đủ hàng xóm để so |
+| `is_generic_model` (trên dim\_san\_pham) | `model_loose` có ≥ 3 hãng | Mã dùng chung giữa nhiều hãng |
+| `nhom_phan_tan` (trên dim\_san\_pham) | P75 / P25 giá trong nhóm vượt ngưỡng; ngưỡng chọn sau khi đo phân bố | Bắt "model là dòng sản phẩm" trong cùng hãng (ECO, Hwato), lỗi thứ 4 của mẫu soát tay |
+
+```sql
+-- Trung vị giá mỗi sản phẩm (chỉ dòng identified có giá)
+CREATE MATERIALIZED VIEW mv_gia_san_pham AS
+SELECT product_key,
+       COUNT(*) AS so_dong,
+       percentile_cont(0.25) WITHIN GROUP (ORDER BY don_gia) AS p25,
+       percentile_cont(0.5)  WITHIN GROUP (ORDER BY don_gia) AS trung_vi,
+       percentile_cont(0.75) WITHIN GROUP (ORDER BY don_gia) AS p75
+FROM fact_trung_thau
+WHERE identity_tier = 'identified' AND don_gia > 0
+GROUP BY product_key;
+
+-- Gắn cờ giá
+UPDATE fact_trung_thau f
+SET price_flag = CASE
+  WHEN m.so_dong < 3 THEN 'no_group'
+  WHEN f.so_luong >= 3
+   AND abs(f.don_gia / m.trung_vi / f.so_luong - 1) <= 0.1 THEN 'suspected_total'
+  WHEN f.don_gia / m.trung_vi >= 10 OR f.don_gia / m.trung_vi <= 0.1 THEN 'price_outlier'
+  ELSE 'none' END
+FROM mv_gia_san_pham m
+WHERE f.product_key = m.product_key AND f.don_gia > 0;
+```
+
+Khảo sát 31/10 trên key cũ cho 166 dòng `suspected_total` và 260 dòng `price_outlier`; số này sẽ đo lại trên key mới (`model_loose`).
+
+## Nạp dữ liệu Silver sang PostgreSQL
+
+Mỗi lần nạp xóa và dựng lại toàn bộ Gold (full reload): với khoảng 1 triệu dòng, cách này đơn giản và luôn khớp Silver (KISS).
+
+1. **Đọc Silver** bằng DuckDB, chọn cột cần cho Gold.
+2. **Nạp vào bảng tạm** (schema `staging`) trong PostgreSQL.
+3. **Dựng bảng chiều**: lấy giá trị phân biệt, cấp khóa thay thế, thêm dòng khóa -1.
+4. **Dựng fact**: tra khóa ngoại từ bảng chiều, tính `gia_tri_uoc_tinh`.
+5. **Lấy nhà thầu và tỉnh**: mã nhà thầu từ `winningCode`, tỉnh đầu tiên từ `diaDiem` ánh xạ sang 34 tỉnh mới, gắn cờ `nhieu_tinh`.
+6. **Tầng 3**: refresh `mv_gia_san_pham`, gắn cờ.
+7. **Đối chiếu** (dừng lại nếu sai một điều):
+   - Số dòng fact = số dòng Silver (1.001.706); mỗi `source_id` đúng một lần.
+   - Tổng `don_gia` và tổng `so_luong` khớp Silver.
+   - Không có khóa ngoại trống.
+   - Mọi mã tỉnh trong Silver ánh xạ được sang `dim_tinh`; chỉ dòng thiếu địa điểm (417 dòng) trỏ tới khóa -1.
+   - Số dòng `dim_san_pham` = số `comparison_key` (222.665).
+
+Ràng buộc và chỉ mục: khóa chính mọi bảng, khóa ngoại fact → chiều, `UNIQUE (source_id)`, chỉ mục trên các cột khóa ngoại của fact.
+
+Cách chuyển dữ liệu từ DuckDB sang PostgreSQL cần chọn (xem mục Quyết định cần duyệt).
+
+## Vận hành định kỳ (đã duyệt D8–D10 ngày 8/11)
+
+Pipeline chạy tự động theo chu kỳ. Mỗi lượt đi hết chuỗi crawl → Silver → Gold → kiểm tra → làm mới Power BI. Bước nào không qua cổng kiểm tra thì dừng ở đó, Gold của lượt trước vẫn phục vụ dashboard.
+
+| Bước | Làm gì | Cổng kiểm tra |
+| --- | --- | --- |
+| 1. Crawl | Các chunk mới và 2 chunk cuối (lookback, vì kết quả có thể đăng muộn) | Số dòng mỗi chunk = docCount của API |
+| 2. Silver | Dựng lại toàn bộ (lượt 31/10: 183 file trong khoảng 7 phút) | Số dòng = checkpoint; tổng identity\_tier = tổng dòng |
+| 3. Gold | Nạp vào schema `gold_staging`, qua hết đối chiếu ở mục trên mới đổi tên thành `gold` trong một giao dịch | Các điều kiện ở bước Đối chiếu |
+| 4. Nhật ký | Ghi bảng `etl_run_log`: run\_id, giờ chạy, số dòng từng bước, trạng thái, ngày dữ liệu mới nhất | — |
+| 5. Power BI | Làm mới dữ liệu (D10) | Trang tổng quan hiện "dữ liệu đến ngày …, cập nhật lần cuối …" |
+
+**Vì sao chạy định kỳ vẫn dựng lại toàn bộ (D6 = A):**
+
+- Silver vốn dựng lại toàn bộ mỗi lượt (bước gán nhóm theo đa số và alias hãng đều tính trên toàn tập), nên dữ liệu cũ cũng có thể đổi.
+- Cờ giá dựa trên trung vị của cả nhóm; thêm dòng mới là trung vị đổi, đằng nào cũng phải tính lại toàn bộ.
+- Lookback ghi lại 2 chunk cuối; nạp tăng dần sẽ phải xóa và chèn lại theo chunk, thêm phức tạp mà chỉ tiết kiệm vài phút (khoảng 300.000 dòng mỗi năm).
+
+**Ví dụ đời thường:** tòa soạn in nguyên một số báo mới mỗi sáng thay vì dán bản đính chính lên số hôm qua. Người đọc luôn cầm một số báo hoàn chỉnh; nếu sáng nay máy in hỏng thì số hôm qua vẫn nằm trên sạp.
+
+**Chống lỗi khi không có người trông:** file khóa chặn hai lượt chạy chồng nhau; mỗi bước là một lệnh riêng trả mã lỗi; Gold mới chỉ thay Gold cũ khi qua hết cổng.
+
+**Điều kiện còn phải kiểm tra:**
+
+- Máy phải bật mới chạy được. Cron không chạy bù, nên lúc container `pipeline` khởi động sẽ kiểm tra: quá 7 ngày chưa có lượt thành công thì chạy ngay (đã duyệt 8/11). Khi bảo vệ, nêu rõ môi trường thật sẽ chạy trên máy chủ.
+- Crawler: sửa lỗi so sánh đường dẫn Windows trong checkpoint (dùng lại `resolve_checkpoint_path()`, lưu đường dẫn tương đối), rồi chạy thử trên bản sao checkpoint vào thư mục tạm trước khi chạy thật (đã duyệt 8/11).
+- Power BI làm mới bằng tay trong Desktop (D10), nên không cần Power BI Service hay gateway.
+
+**Hạ tầng (đã duyệt 8/11).** File compose trong repo gồm hai service: `postgres` (named volume, cổng `127.0.0.1:5432` cho Power BI Desktop, mật khẩu trong `.env`) và `pipeline` (môi trường Python của dự án, chứa cron, múi giờ `Asia/Ho_Chi_Minh`). Sandbox của Hermes không chứa PostgreSQL hay cron; Hermes kết nối PostgreSQL qua `host.docker.internal:5432`. Extension `postgres` của DuckDB 2.0.0 đã cài và nạp được; ghi dữ liệu thật và ánh xạ kiểu DECIMAL chưa kiểm.
+
+## Truy vấn mẫu
+
+Ba truy vấn dưới đây là khung; tên cột sẽ chỉnh theo bảng thật khi dựng.
+
+**Câu 1: chênh lệch giá cùng sản phẩm, năm 2025**
+
+```sql
+SELECT p.ten_hien_thi, h.ten_hien_thi AS hang, p.unit_compare,
+       COUNT(*) AS so_dong,
+       COUNT(DISTINCT f.buyer_key) AS so_don_vi_mua,
+       percentile_cont(0.5) WITHIN GROUP (ORDER BY f.don_gia) AS trung_vi,
+       MIN(f.don_gia) AS thap_nhat, MAX(f.don_gia) AS cao_nhat,
+       MAX(f.don_gia) / MIN(f.don_gia) AS he_so_chenh
+FROM fact_trung_thau f
+JOIN dim_san_pham p ON p.product_key = f.product_key
+JOIN dim_hang h ON h.manufacturer_id = f.manufacturer_id
+JOIN dim_thoi_gian t ON t.date_key = f.date_key
+WHERE f.identity_tier = 'identified' AND f.price_flag = 'none' AND t.nam = 2025
+GROUP BY p.product_key, p.ten_hien_thi, h.ten_hien_thi, p.unit_compare
+HAVING COUNT(DISTINCT f.buyer_key) >= 3
+ORDER BY he_so_chenh DESC;
+```
+
+**Câu 2: cơ cấu nhóm hàng theo năm**
+
+```sql
+SELECT t.nam, g.product_group_l1, g.product_group_l2,
+       COUNT(*) AS so_dong,
+       COUNT(DISTINCT f.ma_tbmt) AS so_goi_thau,
+       SUM(f.gia_tri_uoc_tinh) AS gia_tri_uoc_tinh
+FROM fact_trung_thau f
+JOIN dim_nhom_hang g ON g.group_key = f.group_key
+JOIN dim_thoi_gian t ON t.date_key = f.date_key
+GROUP BY t.nam, g.product_group_l1, g.product_group_l2
+ORDER BY t.nam, gia_tri_uoc_tinh DESC;
+```
+
+**Câu 3: mức tập trung nhà cung cấp (HHI) theo nhóm hàng cấp 2**
+
+```sql
+WITH theo_nha_thau AS (
+  SELECT g.product_group_l2, f.contractor_key,
+         SUM(f.gia_tri_uoc_tinh) AS gia_tri
+  FROM fact_trung_thau f
+  JOIN dim_nhom_hang g ON g.group_key = f.group_key
+  WHERE f.gia_tri_uoc_tinh IS NOT NULL
+  GROUP BY g.product_group_l2, f.contractor_key
+), ty_trong AS (
+  SELECT product_group_l2,
+         gia_tri / SUM(gia_tri) OVER (PARTITION BY product_group_l2) AS share
+  FROM theo_nha_thau
+)
+SELECT product_group_l2,
+       ROUND(SUM(share * share) * 10000) AS hhi,
+       MAX(share) AS ty_trong_top1
+FROM ty_trong
+GROUP BY product_group_l2
+ORDER BY hhi DESC;
+```
+
+HHI từ 0 đến 10.000: càng cao thì càng phụ thuộc vào ít nhà thầu. Cùng cách tính áp cho hãng (`manufacturer_id`), xuất xứ (`origin_key`) và theo tỉnh (`province_key`).
+
+## Phác thảo dashboard Power BI
+
+Năm trang: mỗi câu hỏi một trang, một trang hỗ trợ lập giá gói thầu, cộng một trang chất lượng dữ liệu để người xem biết số liệu tin được đến đâu.
+
+| Trang | Câu hỏi | Nội dung chính | Bộ lọc |
+| --- | --- | --- | --- |
+| Tổng quan và chất lượng dữ liệu | Phạm vi | Số dòng, đơn vị mua, % identified theo năm, độ phủ đơn vị và xuất xứ, độ chính xác từ mẫu soát tay, số dòng gắn cờ giá | Năm |
+| Tra cứu giá sản phẩm | 1 | Tìm theo tên, hãng, model; bảng giá theo từng đơn vị mua; trung vị và khoảng P25–P75; giá theo thời gian | Năm, nhóm hàng, tỉnh, xuất xứ |
+| Cơ cấu nhóm hàng | 2 | Giá trị ước tính và số gói thầu theo nhóm cấp 1, cấp 2; thay đổi theo năm | Năm, tỉnh, đơn vị mua |
+| Phụ thuộc nhà cung cấp | 3 | HHI theo nhóm hàng; top 5 nhà thầu, top 5 hãng mỗi nhóm; tỷ trọng xuất xứ | Năm, nhóm hàng |
+| Hỗ trợ lập giá gói thầu | Mở rộng (D5) | Chọn mặt hàng và ngày lập kế hoạch: giá tham khảo 12 tháng, danh sách kết quả xuất được, nhà cung cấp toàn quốc và theo tỉnh, so giữa quy cách, hậu kiểm giá đã mua | Mặt hàng, ngày lập kế hoạch, tỉnh, đơn vị mua |
+
+Trang tra cứu giá và trang hỗ trợ lập giá gói thầu trả lời trực tiếp bài toán của bệnh viện, nên ưu tiên làm kỹ nhất. So với mức thanh toán BHYT không đưa lên dashboard, vì khớp mặt hàng với mục Phụ lục chỉ tin được ở khoảng 8 mục (khảo sát 8/11).
+
+## Trang hỗ trợ lập giá gói thầu (phần mở rộng, D5)
+
+**Căn cứ.** NĐ 214/2025/NĐ-CP, Điều 18 khoản 2 điểm c: giá gói thầu được lập căn cứ kết quả lựa chọn nhà thầu đối với hàng hóa tương tự trong tối đa 12 tháng trước ngày trình kế hoạch lựa chọn nhà thầu; không có thì dùng kết quả các năm trước; hồ sơ đính kèm danh sách kết quả trích xuất từ Hệ thống mạng đấu thầu quốc gia. NĐ 98/2021/NĐ-CP, Điều 44 khoản 3: giá trúng thầu thiết bị y tế của cơ sở y tế công lập được công khai. QĐ 1589/QĐ-BYT (3/6/2026, Sổ tay quy trình đấu thầu thuốc, hóa chất, vật tư xét nghiệm, thiết bị y tế): giá gói thầu được lập căn cứ một trong các thông tin, trong đó có "kết quả lựa chọn nhà thầu đối với hàng hóa tương tự trong thời gian tối đa 12 tháng trước ngày trình kế hoạch lựa chọn nhà thầu"; trước khi lập kế hoạch cần khảo sát năng lực cung cấp của nhà thầu trên toàn quốc và trong khu vực. TT 43/2026/TT-BYT (dự án mua sắm thiết bị y tế): không có kết quả trong 12 tháng thì được tham khảo các năm trước; hồ sơ đính kèm danh sách kết quả trích xuất từ Hệ thống mạng đấu thầu quốc gia; đơn vị mua chịu trách nhiệm đánh giá mức độ tương tự.
+
+**Người dùng chọn** mặt hàng (tìm theo tên, hãng, model) và ngày lập kế hoạch; trang trả về:
+
+| # | Thành phần | Cách tính |
+| --- | --- | --- |
+| ① | Giá tham khảo | Kết quả trong 12 tháng trước ngày lập kế hoạch, bỏ dòng gắn cờ giá: số kết quả, số đơn vị mua, P25, trung vị, P75, cao nhất. Dưới 3 kết quả thì mở rộng 24 rồi 36 tháng và ghi rõ cửa sổ đã dùng |
+| ② | Danh sách kết quả | Mã TBMT, đơn vị mua, ngày đăng, đơn giá, nhà thầu, hãng, xuất xứ; xuất được ra Excel để đính kèm hồ sơ |
+| ④ | Nhà cung cấp | Số nhà thầu, hãng, xuất xứ từng trúng mặt hàng; lọc theo tỉnh để xem nhà thầu trong khu vực |
+| ⑤ | So giữa quy cách | Giá theo đơn vị gốc của cùng hãng và model ở các quy cách khác nhau (`base_key`, D7) |
+| ⑥ | Hậu kiểm | Giá đơn vị mua đã trúng so với trung vị cùng kỳ (%) |
+
+**Mức gom và ngưỡng.** Mức chính là `comparison_key` (cùng sản phẩm); ngưỡng 3 kết quả; luôn hiện số kết quả. Đo 8/11 (cửa sổ 12 tháng đến 17/10/2026): 17,85% sản phẩm có từ 3 kết quả nhưng chiếm 58,28% dòng, tức mặt hàng mua thường xuyên phần lớn có giá tham khảo, mặt hàng hiếm thì không. Độ phủ khi mở rộng 24 và 36 tháng chưa đo.
+
+**Dựng.** Một view trên fact (lọc identified, `price_flag = 'none'`); Power BI dùng tham số ngày lập kế hoạch để tính cửa sổ. Không cần bảng mới ngoài `base_key` (D7) và `dim_tinh`.
+
+**Giới hạn.** Quy định nói "hàng hóa tương tự" (cùng mục đích sử dụng, công nghệ, cấu hình, thông số kỹ thuật chủ yếu…), còn trang chỉ gom cùng sản phẩm hoặc cùng sản phẩm khác quy cách. Việc đánh giá tương tự và quyết định giá gói thầu vẫn thuộc đơn vị mua; trang là công cụ hỗ trợ, không thay báo giá hay thẩm định giá.
+
+## Kế hoạch triển khai và quyết định cần duyệt
+
+Lịch dời một tuần (cập nhật 8/11, tuần 9 dành cho khảo sát và chốt thiết kế): Gold, tự động hóa và dashboard xong trước 29/11, trang lập giá gói thầu xong trước 6/12, đóng băng code 13/12.
+
+&#91;embedded content: lộ trình tuần 9–15 · cổng kiểm tra cuối tuần 10\]
+
+Tuần 10 là cổng: chưa khớp Silver hoặc Power BI chưa kết nối được thì chưa làm tiếp.
+
+**Quyết định cần chủ dự án duyệt trước khi dựng:**
+
+| # | Quyết định | Phương án | Đề xuất |
+| --- | --- | --- | --- |
+| D1 | Cách chuyển dữ liệu sang PostgreSQL | A. DuckDB ghi thẳng sang PostgreSQL qua extension `postgres`; B. Python đọc bằng DuckDB rồi `COPY` qua psycopg | Đã duyệt 8/11: A, nếu cài được extension trong container (ít code hơn); không được thì B |
+| D2 | Dòng chưa định danh trong fact | A. Giữ toàn bộ, `product_key` = -1; B. Tách fact riêng | Đã duyệt 8/11: A, câu 2, 3 cần mọi dòng |
+| D3 | Địa điểm | A. Cầu nối có trọng số từ `diaDiem`; B. Không dùng địa điểm | Đã duyệt 8/11: không dùng cầu nối (100% dòng 1 nhà thầu, 0,08% dòng nhiều tỉnh); fact lưu tỉnh đầu tiên + cờ nhieu\_tinh; chuẩn hóa về 34 tỉnh mới |
+| D4 | Nơi lưu cờ giá | A. Cột `price_flag` trong fact; B. View tính khi truy vấn | Đã duyệt 8/11: A, Power BI lọc nhanh, dễ giải thích |
+| D5 | Phần mở rộng | A. So với mức thanh toán BHYT; B. Tiến độ hợp đồng (câu 4 cũ) | Đã duyệt 8/11: A mở rộng thành trang hỗ trợ lập giá gói thầu (①②④⑤⑥); so với mức BHYT chỉ làm ví dụ trong báo cáo nếu còn thời gian |
+| D6 | Cách nạp lại | A. Xóa và dựng lại toàn bộ; B. Nạp tăng dần | Đã duyệt 8/11: A (KISS), giữ nguyên khi chạy định kỳ: xem mục Vận hành định kỳ |
+| D7 | So giá giữa các quy cách đóng gói | A. Chỉ so trong cùng quy cách (comparison\_key); B. Thêm khóa phụ base\_key = hãng \| model\_loose \| base\_unit, xem thêm giá theo đơn vị gốc | B (đã duyệt 1/11): comparison\_key vẫn là khóa chính và là nhóm tính cờ giá; base\_key chỉ là chế độ xem phụ |
+| D8 | Công cụ lập lịch | A. Script điều phối run\_pipeline.py + cron trong container hoặc Task Scheduler của Windows; B. Airflow | Đã duyệt 8/11: A, dùng cron. Mỗi bước là một lệnh riêng nên bọc vào Airflow sau này chỉ là một DAG mỏng, nếu còn thời gian |
+| D9 | Chu kỳ chạy | A. Hằng tuần; B. Hằng ngày | Đã duyệt 8/11: A, khớp chunk khoảng 8 ngày; giá trúng thầu không cần cập nhật theo ngày |
+| D10 | Làm mới Power BI | A. Power BI Service + gateway, làm mới theo lịch; B. Power BI Desktop, bấm Refresh khi mở | Đã duyệt 8/11: B, bấm Refresh khi mở Power BI Desktop; Gold vẫn tự cập nhật theo lịch |
+
+## Rủi ro và giới hạn
+
+| Rủi ro / giới hạn | Ảnh hưởng | Cách xử lý |
+| --- | --- | --- |
+| Hai hệ mã tỉnh (trước và sau sáp nhập 2025) | Cùng một địa bàn bị tách thành hai tỉnh khi phân tích theo khu vực | Bảng ánh xạ tỉnh cũ → mới; kiểm khi nạp rằng mọi mã đều ánh xạ được |
+| Chỉ 17,85% sản phẩm có từ 3 kết quả trong 12 tháng (58,28% dòng) | Mặt hàng hiếm không có giá tham khảo trên trang lập giá gói thầu | Luôn hiện số kết quả; mở rộng 24, 36 tháng có gắn nhãn; ghi rõ đây là căn cứ hỗ trợ |
+| Model là dòng sản phẩm trong cùng hãng (ECO, Hwato) | Nhóm so giá lẫn nhiều sản phẩm | Cờ `nhom_phan_tan`, chỉ cảnh báo |
+| Năm 2023 không có hãng và model ở nguồn | Câu 1 không phân tích được 2023 | Ghi rõ phạm vi trên dashboard |
+| 19,21% dòng chưa phân loại nhóm hàng | Câu 2, 3 thiếu một phần | Hiện nhóm "Chưa phân loại" riêng, không ẩn |
+| 54,8% dòng identified có cùng hãng-model nhưng nhiều đơn vị | Khó so giá giữa "hộp" và "test" | So theo `gia_don_vi_goc` khi quy đổi được; quy cách trong `cauHinh` để v2 |
+| Giá trị ước tính không phải giá trị hợp đồng | Dễ bị hiểu nhầm | Ghi chú tên chỉ số trên mọi biểu đồ |
+| Power BI trên Windows kết nối PostgreSQL trong Docker | Có thể không kết nối được | Thử kết nối ngay tuần 10, trước khi làm tiếp |

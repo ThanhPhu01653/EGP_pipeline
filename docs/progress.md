@@ -4,21 +4,40 @@ Chỉ giữ các mục từ 23/10/2026. Các mục trước đó: [`docs/archive
 
 ## Trạng thái hiện tại (cập nhật 2026-10-31)
 
-- **Bronze**: thiết bị 183 file / 1.001.706 dòng (2023-01 → published_date lớn nhất 2026-10-17); hợp đồng, nhà đầu tư: xem mục các ngày trước.
-- **Silver thiết bị: ĐÃ XONG VÀ ĐÓNG** — run `20261031_222552_210629` (1.001.706 dòng; bản sao lần chạy trước: `data/silver/equipments_backup_20261031_pre_final/`). Thêm: sửa lỗi 1a–1e, `model_loose` (comparison_key 238.761 → 222.665), giá quy đổi đơn vị gốc, nhóm hàng 2 cấp. Không tinh chỉnh quy tắc Silver nữa.
-- **Test**: 148 test OK (`PYTHONPATH=src .venv-docker/bin/python -m unittest discover -s tests`).
-- **Tài liệu**: `docs/report_facts.md` tự sinh bằng `reports/silver_final/build_report_facts.py` (chạy lại sau mỗi lần chạy Silver).
-- **Chưa xác minh**: độ chính xác Tầng 4 và nhóm hàng — đã rút `reports/accuracy_sample_v1/sample_to_review.csv` (150 dòng) và `product_group_sample.csv` (60 dòng), chờ chủ dự án soát rồi chạy `evaluate_accuracy.py`.
-- **Hạn chế đã ghi**: xem `docs/data_rules.md` ("Hạn chế còn lại của Silver"); chưa phân loại nhóm hàng 19,21%.
-- **Chưa bắt đầu**: Gold (PostgreSQL; cờ model quá chung theo `model_loose`, cờ giá `price_outlier`/`suspected_total`, so sánh giá theo `price_per_base_unit`), Contracts Silver, OLAP, dashboard.
-- **Việc tiếp theo [đề xuất, chờ duyệt]**: soát mẫu; thiết kế Gold.
+- **Bronze**: thiết bị 183 file / 1.001.706 dòng (2023-01 → published_date lớn nhất 2026-10-17); hợp đồng, nhà đầu tư: xem các mục trước.
+- **Silver thiết bị: ĐÃ ĐÓNG** — run `20261031_222552_210629` (1.001.706 dòng; bản sao lần chạy trước: `data/silver/equipments_backup_20261031_pre_final/`). Không tinh chỉnh quy tắc Silver nữa.
+- **Test**: 148 test OK. **Script**: không ghi cứng `/project`, dùng `project_root()` (chưa kiểm trên Windows).
+- **Số liệu báo cáo**: `docs/report_facts.md` tự sinh (`reports/silver_final/build_report_facts.py`), gồm mục "Độ chính xác (soát tay)" với khoảng tin cậy Wilson 95%.
+- **Độ chính xác đã đo** (mẫu rút từ run 20261031_112520_812384, AI điền trước, chủ dự án soát lại toàn bộ 210 dòng ngày 31/10 — cột `nguon_danh_gia` = `claude+user`; dòng `?` loại khỏi mẫu số): tầng A (60 identified): hãng 95,0%, đơn vị 100%, xuất xứ 100%, nhóm đồng nhất 94,9%. Nhóm hàng (mẫu 60 dòng trên run mới, theo nguồn gán): hs 100% (19/19), keyword 92,0% (23/25), key_majority 92,9% (13/14); cả mẫu 94,8% (55/58) chỉ mô tả mẫu, không suy rộng (chưa gia quyền theo nguồn). 3 trong 4 lỗi có hệ thống đã sửa ở run mới; lỗi "model là dòng sản phẩm" kiểm ở Gold. Chưa đo lại độ chính xác trên Silver mới.
+- **Alias hãng**: chủ dự án đã soát cả 115 cụm, kể cả 45 cụm gắn cờ, đều đúng (25/10).
+- **Hạn chế đã ghi**: `docs/data_rules.md` ("Hạn chế còn lại của Silver"); nhóm hàng chưa phân loại 19,21%.
+- **Bước tiếp theo**: chốt thiết kế Gold (PostgreSQL). Bản nháp thiết kế Gold (D1–D6 chờ duyệt) đang ở Claude Doc: https://claude.ai/artifact/FjzUG7aw3VNcyKKvERZffR — sẽ xuất vào docs/gold_design.md khi chốt. Gold gồm cờ model quá chung theo `model_loose`, cờ giá `price_outlier`/`suspected_total`, so sánh giá theo `price_per_base_unit`. Chưa bắt đầu: Gold, Contracts Silver, OLAP, dashboard.
 
+## Mức thanh toán BHYT, hạ tầng Gold, độ phủ giá 12 tháng — 2026-11-08 **[chỉ đọc Silver run 20261031_222552_210629; không sửa config/src/dữ liệu; không chạy Silver]**
+
+- `reports/gold_prep/`: `BHYT_PAYMENT.md` (+`bhyt_payment.py`, csv), `GOLD_INFRA.md`, `REFERENCE_PRICE_COVERAGE.md` (+`reference_price_coverage.py`, json); tóm tắt ở cuối `REPORT.md`.
+- BHYT: 20 mục có mức thanh toán, 12.277 dòng gán / 14.544 dòng khớp chồng; mẫu cho thấy khớp lẫn ở khớp vai/gối, stent thường, máy tạo nhịp (xem file). Khớp cấp mục là bước thêm của khảo sát, chưa có trong pipeline; độ chính xác chưa đo.
+- Hạ tầng: repo không có Dockerfile/compose; container hiện tại là sandbox Hermes. `INSTALL postgres; LOAD postgres;` trong DuckDB 2.0.0 thành công (extension ghi vào `/root/.duckdb`, ngoài dự án). Chưa kiểm ghi thật vào PostgreSQL.
+- Độ phủ 12 tháng (mốc 2026-10-17): 260.610 dòng; (a) `comparison_key` ≥3 kết quả = 58,28% dòng, ≥5 = 45,23%.
+- Đề xuất, chờ chủ dự án duyệt: các mục trong từng file; chưa làm.
+
+## Đo bảng cầu nối Gold (nhà thầu, địa điểm) và đọc crawler thiết bị — 2026-11-08 **[chỉ đọc Silver run 20261031_222552_210629; không sửa config/src/dữ liệu; chưa chạy crawler]**
+
+- `reports/gold_prep/` (`measure_bridges.py`, `REPORT.md`, `summary.json`; chạy bằng DuckDB, exit 0). Nhà thầu: 1.001.705/1.001.706 dòng có đúng 1 mã (1 dòng NULL); 0 dòng ≥ 2 mã, 0 dòng mã≠tên, 0 dòng mã lặp; 2.711 mã phân biệt; 61.058 dòng liên danh chỉ có 1 mã. Địa điểm: 1 tỉnh 99,87%, ≥ 2 tỉnh 844 dòng (0,08%; 0,02% giá trị ước tính), 0 tỉnh 417 dòng; 99 provCode nhưng 2 hệ mã (3 chữ số 65 mã / 2 chữ số 34 mã, không dòng nào trộn) → 67 tên chuẩn hóa.
+- Đề xuất (chưa duyệt): bỏ bridge_supplier và bridge_location cấp tỉnh; xem REPORT.md mục 4. Chủ dự án quyết.
+- Đọc `src/equipments_crawl.py`: checkpoint lưu đường dẫn Windows `D:\...` nên crawler chạy trong Docker sẽ báo `ValueError` ở chunk đầu đã đóng; chi tiết trong phản hồi phiên, chưa sửa code.
 
 ## Bỏ đường dẫn cứng `/project` trong script — 2026-10-31 **[không đổi logic, không chạy Silver]**
 
 - Thêm `src/project_paths.py` (`project_root()` từ vị trí file); 34 script trong `reports/` dùng hàm này (đầu file thêm 4 dòng đặt `src` vào `sys.path`). Đường dẫn truyền DuckDB dùng `.as_posix()`; thư mục tạm dùng `tempfile.gettempdir()`; `build_report_facts.py` chạy script con bằng `sys.executable` thay vì `.venv-docker/bin/python`.
 - Không đụng checkpoint và `resolve_checkpoint_path()`; `tests/test_checkpoint_path.py` còn chuỗi `/project/...` và `D:\...` là dữ liệu test của hàm đó, giữ nguyên.
 - Đã chạy trong Docker: 148 test OK; `build_report_facts.py` chạy từ cwd `/` không cần PYTHONPATH. **Chưa kiểm trên Windows.**
+
+## Kết quả soát mẫu độ chính xác và sửa dòng "Kiểm tra thủ công" — 2026-10-31 **[không sửa pipeline, không chạy Silver]**
+
+- Chạy `evaluate_accuracy.py` trên `sample_to_review.csv` (150 dòng, run 20261031_112520_812384) và `product_group_sample.csv` (60 dòng, run mới): `accuracy_result.csv`, `accuracy_result_product_group.csv`.
+- `build_report_facts.py` sửa ở nguồn: alias 115 cụm đã soát đủ (kể cả 45 gắn cờ); mục "Độ chính xác" có số, mã run mẫu, số dòng `?` loại khỏi mẫu số, Wilson 95%, chỉ tầng A (và từng nguồn gán của mẫu nhóm hàng) được suy rộng.
+- Cập nhật sau khi chủ dự án soát lại toàn bộ 210 dòng (31/10): cột `nguon_danh_gia` của cả hai file = `claude+user`; kết luận tầng 4 (150 dòng) không đổi; nhóm hàng đổi: hs 18/18 → 19/19, key_majority 12/12 (100%) → 13/14 (92,9%), keyword 21/23 (91,3%) → 23/25 (92,0%), cả mẫu 51/53 (96,2%) → 55/58 (94,8%).
 
 ## Lần chạy Silver cuối — 2026-10-31 (run `20261031_222552_210629`)
 

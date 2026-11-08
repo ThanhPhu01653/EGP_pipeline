@@ -96,7 +96,7 @@ Quy tắc kỹ thuật ĐÃ áp (theo `reports/identity_profile/union_find_alias
 - Cụm = thành phần liên thông (Union-Find). Đích = key nhiều dòng nhất; mọi key khác trỏ thẳng về đích (alias áp một lần, không dây chuyền); giữ 2 alias cũ về "nhựa y tế việt nam". Cụm >5 member hoặc có member khác từ đầu so với đích được gắn cờ (không loại).
 - Kết quả duyệt 228 cặp: 161 cạnh, 46 đã gộp bởi quy tắc, 21 không gộp, 0 thiếu key → 115 cụm, 136 alias cụm + 5 alias tay (biến thể chính tả Nhựa y tế Việt Nam) + 2 alias cũ = 143 (`alias_clusters.csv`).
 - Gợi ý fuzzy SAI (giữ không gộp): rank 73 'vital healthcare sdn bhd' vs 'ideal healthcare sdn bhd' (91,67%), rank 78 'asanus medizintechnik' vs 'signus medizintechnik' (90,48%), rank 128 'venusa de mexico…' vs 'npa de mexico…' (91,8%) — giống nhau về hậu tố/chuỗi chung nhưng là công ty khác. Rank 211 'biolabo' vs 'biolab' và 89 'af medical' vs 'rf medical' cũng không gộp.
-- Hạn chế: alias chỉ đúng khi key cuối trùng key lúc duyệt; 45/115 cụm gắn cờ giữ nguyên, chưa duyệt lại; cặp canterbury "niu di lân" nay trùng key nhờ alias xuất xứ.
+- Hạn chế: alias chỉ đúng khi key cuối trùng key lúc duyệt; 45/115 cụm gắn cờ đã được chủ dự án soát lại (25/10) và xác nhận đúng; cặp canterbury "niu di lân" nay trùng key nhờ alias xuất xứ.
 
 ## Định danh sản phẩm (hãng, model, identity_tier, comparison_key) — NGUỒN CHUẨN **[verified code + chạy toàn bộ 31/10]**
 
@@ -178,7 +178,7 @@ Số liệu chuẩn: `docs/report_facts.md` (tự sinh). Silver đóng sau lần
 
 - **Ký tự `|` trong model**: 16 dòng `identified` có `|` trong `model_match_key`, nên chuỗi `comparison_key` (nối bằng `|`) có thể mơ hồ khi tách ngược. Gold sẽ **nhóm theo 3 cột riêng** (`manufacturer_key`, `model_match_key`, `unit_standard`) thay vì tách chuỗi `comparison_key`.
 - `comparison_key` gồm quy cách tách được từ `donViTinh` (`unit_compare`, từ 31/10) nhưng chưa gồm quy cách nằm trong `cauHinh`/`brand` (văn bản tự do); không gồm xuất xứ (xuất xứ là chiều phân tích). Nhóm lẫn quy cách sẽ được phát hiện qua độ phân tán giá ở Tầng 3.
-- Độ chính xác của key và của 45/115 cụm alias gắn cờ chưa lấy mẫu (tầng 4).
+- Độ chính xác của key: đã lấy mẫu tầng 4 (150 dòng, run 20261031_112520_812384) — kết quả ở `docs/report_facts.md`, mục "Độ chính xác (soát tay)"; cả 115 cụm alias đã được chủ dự án soát và xác nhận đúng (25/10).
 
 ## Giới hạn nguồn dữ liệu
 

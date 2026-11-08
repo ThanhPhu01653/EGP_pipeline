@@ -1,61 +1,61 @@
 ﻿id,tenThietBi,maHs,product_group_l1,product_group_l2,product_group_source,nhom_dung,ghi_chu,nguon_danh_gia
-0e361cd3-b1ca-43ff-a6c2-ec9b8bb7a505,"khung giá đỡ động mạch vành phủ thuốc sirolimus và polymer ổn định sinh học, khung cocr l605, thiết kế mắt mở open cell, công nghệ phủ nano",9021,Vật tư y tế,N06,hs,Đ,,claude
-11ca157c-c99c-4ff9-8ded-af8a476cfa4d,hóa chất chính cho xét nghiệm fibrin monomer,38221900,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-1f91f6c8-dd20-4984-ad96-23f9e4b74a8c,hóa chất định lượng hba1c,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-225a52ea-211f-4c40-a0dd-9108945fae41,cahi,3821,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,?,"[Claude] Tên ""cahi"" không rõ là gì; HS 3821 (môi trường nuôi cấy) nên có thể đúng",claude
-2ed3c5a3-13e5-4028-9550-e3da7a661e66,bông gạc 10cmx20cm,3005,Vật tư y tế,N01,hs,?,"[Claude] ""Bông gạc"" lai giữa bông (N01) và gạc (N02); Phụ lục xếp gạc ở N02",claude
-44a31a2f-30e9-40fa-89b5-32c5059f0551,giấy in nhiệt,4823,"Vật tư, vật phẩm khác","Phim, giấy in",hs,Đ,,claude
-5a55b4ed-beac-45fc-84da-56b10149cd3d,etest doxycycline,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-5fa973a4-7709-4645-848f-b93b9c6f9067,thanh định danh nấm candida (api candida),3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-62f4c5cd-c0fb-4089-8901-0da0c903bf0e,hóa chất định lượng ca 15-3,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-631cab52-a619-4003-aacd-12e9fc1b6686,chất hiệu chuẩn dùng cho máy xét nghiệm ck-mb,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-68c4d8b6-23b0-4494-b817-568c9b8f4869,alt/gpt,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-6b10c24d-7797-4a3e-8ea7-45a55b7e1edc,định tính hbeag ctl,38229090,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-750d504c-a0d7-45bf-8863-aaba31ef52de,chỉ không tan tự nhiên đa sợi,30061090,Vật tư y tế,N05,hs,Đ,,claude
-83fa1350-d170-4e79-b5b8-b0d039259da9,lưới vá sọ (miếng vá khuyết sọ titan 150 x 150 mm),9021,Vật tư y tế,N06,hs,Đ,,claude
-a25ae0fc-e31e-47d5-9507-e4710d6dd0b1,môi trường thạch ống mannitol salt agar đổ sẵn,3821,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-cd8d40bd-6d42-419d-b117-d4ca4d8a60ec,blood transfusion laboratory practice (btlp 4 exercises),3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-dd501cd7-a9a3-4771-a145-e972c7b7f92e,hoá chất hiệu chuẩn xét nghiệm định lượng thyroglobulin,38229090,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-f3768ba2-6de1-4da4-9bbb-0be998acae1b,hóa chất kiểm tra cho xét nghiệm anti-tg,38229090,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-f7cd029b-cbe8-480b-8a4e-f3b37e9b2a09,chất kiểm chuẩn cho xét nghiệm ebv igm,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-fda6c261-5f13-432a-9685-8b16482920d4,hóa chất chuẩn cho xét nghiệm ca125,38229090,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude
-0c9a80da-8924-4bdf-8d57-a9cb16d9cd46,ống (dây) thông tiểu tiểu 2 nhánh (sonde foley 2 nhánh) (số 10),,Vật tư y tế,N04,keyword,Đ,,claude
-1ff4bed4-7888-4b74-b18c-6ac0629d37fb,lamen,,"Vật tư, vật phẩm khác",Vật tư phòng xét nghiệm,keyword,Đ,,claude
-2ff90030-12ea-4a82-80f9-5f41d2b6c18f,"dung dịch ly giải dùng đếm các bạch cầu trung tính, lympho, mono và ưa axit",,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude
-36ebc0e6-9aec-4088-b0f4-11d810237f0b,máy đo điện não video 64 kênh,90181900,"Máy, thiết bị y tế","Máy, thiết bị y tế",keyword,Đ,,claude
-47f518b4-6b30-404b-b102-e50d698db203,cóng đo cho máy xét nghiệm đông máu,,"Vật tư, vật phẩm khác",Vật tư phòng xét nghiệm,keyword,Đ,,claude
-63be2c05-af51-4171-948e-2ebb80f4df0f,nẹp khóa đầu dưới xương cánh tay mặt trong,,Vật tư y tế,N07,keyword,Đ,,claude
-6c399164-7230-46a6-be21-8b11b0581732,"nẹp mắt xích thẳng (tái tạo) các cỡ, vít 3,5mm",,Vật tư y tế,N07,keyword,Đ,,claude
-6d6c676f-0eaa-4e78-8b50-f8d3f701deaf,hoá chất xét nghiệm biochemistry control serum (human) ii,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude
-6eaa01b7-0045-4453-b623-cc279afb0775,hóa chất kiểm soát định tính xét nghiệm định danh nhóm máu 6,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude
-705feb56-60ee-411a-9a09-f05a940da826,kim luồn ngắn dạng bút các số,9018,Vật tư y tế,N03,keyword,Đ,,claude
-71bae5e8-94bb-440c-aba2-3b0dad7b7bf0,hóa chất xét nghiệm bilirubin trực tiếp,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude
-748bbeda-bb0c-4925-ba4d-a7fdf8c10fc1,chất chuẩn nước tiểu mức thấp/cao cho xét nghiệm điện giải,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude
-76b9e7c8-e7d6-4425-a99f-af17b952e54c,đầu côn vàng,,"Vật tư, vật phẩm khác",Vật tư phòng xét nghiệm,keyword,Đ,,claude
-7cc67603-d47a-4a77-818f-e526aa9038ae,bộ hóa chất xét nghiệm định lượng triglycerides trên hệ thống xét nghiệm sinh hóa miễn dịch tích hợp,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude
-7f58edb1-fa22-4513-b241-369f90a2cd3c,ống thông can thiệp mạch chi dưới các cỡ,9018,Vật tư y tế,N04,keyword,?,"[Claude] Ống thông can thiệp mạch: Phụ lục có thể xếp ở N07 (7.1 tim mạch, X-quang can thiệp) thay vì N04",claude
-88e0bd23-d409-4f52-bf32-e40edc5d069f,đầu đọc kỹ thuật số + máy in phim khô,,"Vật tư, vật phẩm khác","Phim, giấy in",keyword,S,"[Claude] Đầu đọc kỹ thuật số + máy in phim khô là thiết bị -> Máy, thiết bị y tế, không phải Phim, giấy in",claude
-8edcbb8f-35ad-46a3-8d11-7cac50970e27,điện cực máy điện tim,,"Vật tư, vật phẩm khác","Linh kiện, phụ kiện máy",keyword,Đ,,claude
-9326e01d-1dcb-4acb-851c-6d85ed01108f,"dung dịch thẩm phân máu đậm đặc (acid), tiêu chuẩn ec",3004,Vật tư y tế,N07,keyword,Đ,,claude
-a1637a06-5703-4163-ac2b-c73b9dc20c42,lam kính mờ,,"Vật tư, vật phẩm khác",Vật tư phòng xét nghiệm,keyword,Đ,,claude
-b8be2066-2cc3-47c7-b2a1-26a528e369fa,dụng cụ mở đường vào động mạch đùi,9018,"Vật tư, vật phẩm khác","Dụng cụ phẫu thuật, thủ thuật",keyword,S,"[Claude] Dụng cụ mở đường vào động mạch (introducer) là vật tư can thiệp tim mạch -> N07, không phải dụng cụ phẫu thuật dùng nhiều lần",claude
-be797923-51cf-49a2-a237-a313fdd7bc7c,băng cuộn,,Vật tư y tế,N02,keyword,Đ,,claude
-c3537ea8-e8d8-4a5d-9468-154b9b316391,ống thông can thiệp mạch vành,90183990,Vật tư y tế,N04,keyword,?,[Claude] Như dòng 35: ống thông can thiệp mạch vành có thể thuộc N07 (7.1),claude
-ca3738e3-465e-4c72-969a-20582ae91772,"khớp háng toàn phần không xi măng chỏm sứ, lót đệm sứ",,Vật tư y tế,N06,keyword,Đ,,claude
-e8dce22c-8bcb-4bd0-b24b-e8f14436495c,bộ hoá chất đo tải lượng virus viêm gan b (hbv),,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude
-f21e05a8-1676-4669-a086-3842b2f4904d,hóa chất định lượng asat (got),,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude
-0d97e7e1-5797-4907-8f20-1cbb2f4514bf,huyết áp đồng hồ,,"Máy, thiết bị y tế","Máy, thiết bị y tế",key_majority,Đ,,claude
-176e34ce-bf5c-42f6-8d6f-fdfe7c72dc94,got/ast,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude
-23d7483f-4cff-422a-811e-5a4c779eefd5,st aia-pack bnp,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude
-24281958-15ed-48a2-a9db-186956ac32b5,que hiệu chuẩn cho máy phân tích nước tiểu,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude
-3a5fa296-9e15-411e-acc6-c222593b54e5,bộ dây lọc,,Vật tư y tế,N03,key_majority,?,"[Claude] ""Bộ dây lọc"" có thể là dây lọc máu (N07, 7.2 lọc máu) thay vì N03",claude
-4bcdde86-1961-4d4f-965c-caff74a7dd20,xn check l3,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude
-4fe23b08-d0e0-418e-8f5f-5e26ea7c32e4,acid uric,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude
-5ada8394-2e1c-41ee-ad02-039fdffa5abc,xét nghiệm nhanh chẩn đoán nhiễm hiv 1/2,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude
-77056c39-ae64-4f97-9a6f-120b2774ff2b,ống tưới hút,90189084,Vật tư y tế,N04,key_majority,Đ,,claude
-88a89d4b-07c8-429b-9dc4-9f93698c906d,hộp an toàn đựng chất thải sắc nhọn (5 lít),,Vật tư y tế,N03,key_majority,?,"[Claude] Hộp an toàn đựng chất thải sắc nhọn: N03 (3.7 túi, lọ, vật tư bao gói) hợp lý nhưng chưa chắc có trong Phụ lục",claude
-adb82b58-422c-46f5-96f0-b4a687541bda,dung dịch định chuẩn - ca 72-4,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude
-c0f3c754-813d-4f0f-acdb-42dafa7dd576,ivd làm sạch và bảo trì máy phân tích huyết học,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,?,"[Claude] Dung dịch làm sạch máy huyết học: theo khung có thể thuộc ""Dung dịch rửa máy, khử khuẩn dụng cụ"" thay vì Hóa chất xét nghiệm",claude
-caa01f77-3da6-4898-b2c1-cd8a3cad7f32,thẻ định danh vi khuẩn gram dương,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude
-cf6fb087-3a77-4684-8e1d-c16f38524079,khay thử xét nghiệm định tính kháng nguyên ns1 vi rút dengue,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude
-f9631504-e167-4584-8f6c-073999bc13fa,que lấy bệnh phẩm,,Vật tư y tế,N01,key_majority,Đ,,claude
+0e361cd3-b1ca-43ff-a6c2-ec9b8bb7a505,"khung giá đỡ động mạch vành phủ thuốc sirolimus và polymer ổn định sinh học, khung cocr l605, thiết kế mắt mở open cell, công nghệ phủ nano",9021,Vật tư y tế,N06,hs,Đ,,claude+user
+11ca157c-c99c-4ff9-8ded-af8a476cfa4d,hóa chất chính cho xét nghiệm fibrin monomer,38221900,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+1f91f6c8-dd20-4984-ad96-23f9e4b74a8c,hóa chất định lượng hba1c,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+225a52ea-211f-4c40-a0dd-9108945fae41,cahi,3821,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,"[Claude] Tên ""cahi"" không rõ là gì; HS 3821 (môi trường nuôi cấy) nên có thể đúng",claude+user
+2ed3c5a3-13e5-4028-9550-e3da7a661e66,bông gạc 10cmx20cm,3005,Vật tư y tế,N01,hs,?,"[Claude] ""Bông gạc"" lai giữa bông (N01) và gạc (N02); Phụ lục xếp gạc ở N02",claude+user
+44a31a2f-30e9-40fa-89b5-32c5059f0551,giấy in nhiệt,4823,"Vật tư, vật phẩm khác","Phim, giấy in",hs,Đ,,claude+user
+5a55b4ed-beac-45fc-84da-56b10149cd3d,etest doxycycline,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+5fa973a4-7709-4645-848f-b93b9c6f9067,thanh định danh nấm candida (api candida),3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+62f4c5cd-c0fb-4089-8901-0da0c903bf0e,hóa chất định lượng ca 15-3,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+631cab52-a619-4003-aacd-12e9fc1b6686,chất hiệu chuẩn dùng cho máy xét nghiệm ck-mb,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+68c4d8b6-23b0-4494-b817-568c9b8f4869,alt/gpt,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+6b10c24d-7797-4a3e-8ea7-45a55b7e1edc,định tính hbeag ctl,38229090,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+750d504c-a0d7-45bf-8863-aaba31ef52de,chỉ không tan tự nhiên đa sợi,30061090,Vật tư y tế,N05,hs,Đ,,claude+user
+83fa1350-d170-4e79-b5b8-b0d039259da9,lưới vá sọ (miếng vá khuyết sọ titan 150 x 150 mm),9021,Vật tư y tế,N06,hs,Đ,,claude+user
+a25ae0fc-e31e-47d5-9507-e4710d6dd0b1,môi trường thạch ống mannitol salt agar đổ sẵn,3821,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+cd8d40bd-6d42-419d-b117-d4ca4d8a60ec,blood transfusion laboratory practice (btlp 4 exercises),3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+dd501cd7-a9a3-4771-a145-e972c7b7f92e,hoá chất hiệu chuẩn xét nghiệm định lượng thyroglobulin,38229090,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+f3768ba2-6de1-4da4-9bbb-0be998acae1b,hóa chất kiểm tra cho xét nghiệm anti-tg,38229090,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+f7cd029b-cbe8-480b-8a4e-f3b37e9b2a09,chất kiểm chuẩn cho xét nghiệm ebv igm,3822,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+fda6c261-5f13-432a-9685-8b16482920d4,hóa chất chuẩn cho xét nghiệm ca125,38229090,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",hs,Đ,,claude+user
+0c9a80da-8924-4bdf-8d57-a9cb16d9cd46,ống (dây) thông tiểu tiểu 2 nhánh (sonde foley 2 nhánh) (số 10),,Vật tư y tế,N04,keyword,Đ,,claude+user
+1ff4bed4-7888-4b74-b18c-6ac0629d37fb,lamen,,"Vật tư, vật phẩm khác",Vật tư phòng xét nghiệm,keyword,Đ,,claude+user
+2ff90030-12ea-4a82-80f9-5f41d2b6c18f,"dung dịch ly giải dùng đếm các bạch cầu trung tính, lympho, mono và ưa axit",,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude+user
+36ebc0e6-9aec-4088-b0f4-11d810237f0b,máy đo điện não video 64 kênh,90181900,"Máy, thiết bị y tế","Máy, thiết bị y tế",keyword,Đ,,claude+user
+47f518b4-6b30-404b-b102-e50d698db203,cóng đo cho máy xét nghiệm đông máu,,"Vật tư, vật phẩm khác",Vật tư phòng xét nghiệm,keyword,Đ,,claude+user
+63be2c05-af51-4171-948e-2ebb80f4df0f,nẹp khóa đầu dưới xương cánh tay mặt trong,,Vật tư y tế,N07,keyword,Đ,,claude+user
+6c399164-7230-46a6-be21-8b11b0581732,"nẹp mắt xích thẳng (tái tạo) các cỡ, vít 3,5mm",,Vật tư y tế,N07,keyword,Đ,,claude+user
+6d6c676f-0eaa-4e78-8b50-f8d3f701deaf,hoá chất xét nghiệm biochemistry control serum (human) ii,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude+user
+6eaa01b7-0045-4453-b623-cc279afb0775,hóa chất kiểm soát định tính xét nghiệm định danh nhóm máu 6,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude+user
+705feb56-60ee-411a-9a09-f05a940da826,kim luồn ngắn dạng bút các số,9018,Vật tư y tế,N03,keyword,Đ,,claude+user
+71bae5e8-94bb-440c-aba2-3b0dad7b7bf0,hóa chất xét nghiệm bilirubin trực tiếp,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude+user
+748bbeda-bb0c-4925-ba4d-a7fdf8c10fc1,chất chuẩn nước tiểu mức thấp/cao cho xét nghiệm điện giải,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude+user
+76b9e7c8-e7d6-4425-a99f-af17b952e54c,đầu côn vàng,,"Vật tư, vật phẩm khác",Vật tư phòng xét nghiệm,keyword,Đ,,claude+user
+7cc67603-d47a-4a77-818f-e526aa9038ae,bộ hóa chất xét nghiệm định lượng triglycerides trên hệ thống xét nghiệm sinh hóa miễn dịch tích hợp,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude+user
+7f58edb1-fa22-4513-b241-369f90a2cd3c,ống thông can thiệp mạch chi dưới các cỡ,9018,Vật tư y tế,N04,keyword,Đ,"[Claude] Ống thông can thiệp mạch: Phụ lục có thể xếp ở N07 (7.1 tim mạch, X-quang can thiệp) thay vì N04",claude+user
+88e0bd23-d409-4f52-bf32-e40edc5d069f,đầu đọc kỹ thuật số + máy in phim khô,,"Vật tư, vật phẩm khác","Phim, giấy in",keyword,S,"[Claude] Đầu đọc kỹ thuật số + máy in phim khô là thiết bị -> Máy, thiết bị y tế, không phải Phim, giấy in",claude+user
+8edcbb8f-35ad-46a3-8d11-7cac50970e27,điện cực máy điện tim,,"Vật tư, vật phẩm khác","Linh kiện, phụ kiện máy",keyword,Đ,,claude+user
+9326e01d-1dcb-4acb-851c-6d85ed01108f,"dung dịch thẩm phân máu đậm đặc (acid), tiêu chuẩn ec",3004,Vật tư y tế,N07,keyword,Đ,,claude+user
+a1637a06-5703-4163-ac2b-c73b9dc20c42,lam kính mờ,,"Vật tư, vật phẩm khác",Vật tư phòng xét nghiệm,keyword,Đ,,claude+user
+b8be2066-2cc3-47c7-b2a1-26a528e369fa,dụng cụ mở đường vào động mạch đùi,9018,"Vật tư, vật phẩm khác","Dụng cụ phẫu thuật, thủ thuật",keyword,S,"[Claude] Dụng cụ mở đường vào động mạch (introducer) là vật tư can thiệp tim mạch -> N07, không phải dụng cụ phẫu thuật dùng nhiều lần",claude+user
+be797923-51cf-49a2-a237-a313fdd7bc7c,băng cuộn,,Vật tư y tế,N02,keyword,Đ,,claude+user
+c3537ea8-e8d8-4a5d-9468-154b9b316391,ống thông can thiệp mạch vành,90183990,Vật tư y tế,N04,keyword,Đ,[Claude] Như dòng 35: ống thông can thiệp mạch vành có thể thuộc N07 (7.1),claude+user
+ca3738e3-465e-4c72-969a-20582ae91772,"khớp háng toàn phần không xi măng chỏm sứ, lót đệm sứ",,Vật tư y tế,N06,keyword,Đ,,claude+user
+e8dce22c-8bcb-4bd0-b24b-e8f14436495c,bộ hoá chất đo tải lượng virus viêm gan b (hbv),,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude+user
+f21e05a8-1676-4669-a086-3842b2f4904d,hóa chất định lượng asat (got),,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",keyword,Đ,,claude+user
+0d97e7e1-5797-4907-8f20-1cbb2f4514bf,huyết áp đồng hồ,,"Máy, thiết bị y tế","Máy, thiết bị y tế",key_majority,Đ,,claude+user
+176e34ce-bf5c-42f6-8d6f-fdfe7c72dc94,got/ast,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude+user
+23d7483f-4cff-422a-811e-5a4c779eefd5,st aia-pack bnp,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude+user
+24281958-15ed-48a2-a9db-186956ac32b5,que hiệu chuẩn cho máy phân tích nước tiểu,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude+user
+3a5fa296-9e15-411e-acc6-c222593b54e5,bộ dây lọc,,Vật tư y tế,N03,key_majority,?,"[Claude] ""Bộ dây lọc"" có thể là dây lọc máu (N07, 7.2 lọc máu) thay vì N03",claude+user
+4bcdde86-1961-4d4f-965c-caff74a7dd20,xn check l3,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude+user
+4fe23b08-d0e0-418e-8f5f-5e26ea7c32e4,acid uric,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude+user
+5ada8394-2e1c-41ee-ad02-039fdffa5abc,xét nghiệm nhanh chẩn đoán nhiễm hiv 1/2,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude+user
+77056c39-ae64-4f97-9a6f-120b2774ff2b,ống tưới hút,90189084,Vật tư y tế,N04,key_majority,Đ,,claude+user
+88a89d4b-07c8-429b-9dc4-9f93698c906d,hộp an toàn đựng chất thải sắc nhọn (5 lít),,Vật tư y tế,N03,key_majority,Đ,"[Claude] Hộp an toàn đựng chất thải sắc nhọn: N03 (3.7 túi, lọ, vật tư bao gói) hợp lý nhưng chưa chắc có trong Phụ lục",claude+user
+adb82b58-422c-46f5-96f0-b4a687541bda,dung dịch định chuẩn - ca 72-4,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude+user
+c0f3c754-813d-4f0f-acdb-42dafa7dd576,ivd làm sạch và bảo trì máy phân tích huyết học,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,S,"[Claude] Dung dịch làm sạch máy huyết học: theo khung có thể thuộc ""Dung dịch rửa máy, khử khuẩn dụng cụ"" thay vì Hóa chất xét nghiệm",claude+user
+caa01f77-3da6-4898-b2c1-cd8a3cad7f32,thẻ định danh vi khuẩn gram dương,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude+user
+cf6fb087-3a77-4684-8e1d-c16f38524079,khay thử xét nghiệm định tính kháng nguyên ns1 vi rút dengue,,"Hóa chất, sinh phẩm xét nghiệm","Hóa chất, sinh phẩm xét nghiệm",key_majority,Đ,,claude+user
+f9631504-e167-4584-8f6c-073999bc13fa,que lấy bệnh phẩm,,Vật tư y tế,N01,key_majority,Đ,,claude+user

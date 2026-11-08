@@ -42,14 +42,14 @@ Ví dụ đời thường cho cả luồng: kho hàng siêu thị. Xe tải ch�
 | Tầng 2 comparison_key (identity_tier) | **Đã làm** (chạy toàn bộ 26/10; dùng `unit_compare` từ 31/10) | Mục 2.3 | `reports/silver_identity_integration/reconcile.json`, `reports/silver_rules_tuning_v2/reconcile.json` |
 | Tầng 3 kiểm tra nhóm (cờ model quá chung) | Đo được 5.898 model theo tiêu chí >= 3 key; cờ chính thức tính ở Gold — kế hoạch | Mục 2.3 | `reports/identity_profile/generic_models.csv` |
 | Nhóm hàng 2 cấp | Đã làm, đã chạy Silver (31/10) | Mục 2.4 | `config/product_group_rules.json`, `docs/report_facts.md` |
-| Tầng 4 độ chính xác | Đã rút mẫu 150 dòng + 60 dòng nhóm hàng; chờ soát tay | Mục 2.3 | `reports/accuracy_sample_v1/` | Mục 2.3 | — |
+| Tầng 4 độ chính xác | Đã đo trên mẫu 150 dòng + 60 dòng nhóm hàng (AI điền trước, chủ dự án soát) | Mục 2.3 | `reports/accuracy_sample_v1/` | Mục 2.3 | — |
 | Phân tích hợp đồng (khám phá chỉ đọc) | Đã làm | Mục 4 | `reports/contracts_progress/`, `reports/contracts_equipment_coverage/` |
 | Contracts Silver, Gold (PostgreSQL), OLAP, dashboard (Power BI) | Kế hoạch; hạn nộp cuối 12/2026 | Mục 3 | `docs/project_context.md` |
 
 ### Chưa có bằng chứng / biết là hạn chế
 
 - Đường dẫn checkpoint vẫn lưu kiểu Windows (`D:\...`); từ 26/10 `resolve_checkpoint_path()` ánh xạ sang `/project/data/...` nên Silver chạy được trong Docker (đã chạy toàn bộ). Chủ dự án đã duyệt giữ hàm này; có `tests/test_checkpoint_path.py` (23/10 từng hoàn tác một resolver khác chưa duyệt).
-- Độ bao phủ (coverage) ≠ độ chính xác: `extracted_single`/`auto_corrected` của origins và units (quy tắc nhãn O1 mới chỉ xem 20 dòng mẫu), cụm alias gắn cờ (45/115) và `comparison_key` chưa được soát mẫu; kết quả đo identity là deterministic chứ chưa kiểm chứng nghiệp vụ.
+- Độ bao phủ (coverage) ≠ độ chính xác: `extracted_single`/`auto_corrected` của origins và units (quy tắc nhãn O1 mới chỉ xem 20 dòng mẫu), và độ chính xác của `comparison_key` chỉ mới đo trên mẫu 150 dòng (xem `docs/report_facts.md`); cả 115 cụm alias (kể cả 45 cụm gắn cờ) đã được chủ dự án soát và xác nhận đúng; kết quả đo identity là deterministic chứ chưa kiểm chứng nghiệp vụ.
 - Chưa làm (hướng phát triển): quy đổi ml/lít, g/kg; ~100.000 dòng xuất xứ cấu trúc dài; ghép `soLuuHanh` với dữ liệu Bộ Y tế; cờ giá ở Gold.
 - Nguyên nhân thiếu hãng/model ở ~30% dòng (tập trung 8/2023–1/2024): chủ dự án xác định do nguồn chứ không do crawler, nhưng phương pháp kiểm tra chưa ghi trong repo (xem `docs/data_rules.md`, "Giới hạn nguồn dữ liệu").
 - Quy tắc "đơn vị đã chuẩn hóa" (accepted/mapped/package_parsed, loại auto_corrected) cho `identity_tier` đã được chủ dự án xác nhận.
@@ -241,7 +241,7 @@ Tầng 4: đánh giá (độ phủ; độ chính xác qua lấy mẫu)          
 
 **Ví dụ đời thường**: (1) danh bạ — bỏ "công ty/corp" để gom "Minh", nhưng không tự đoán hai "Minh" là một người (không fuzzy, alias phải duyệt); (2) tên đăng nhập — "An.Nguyen" và "an nguyen" là một người, "an-nguyen" là người khác (model_match_key giữ dấu câu); (3) phong bì — "Nguyễn Văn A, Hà Nội" (Hà Nội là địa chỉ, cắt được) vs "Công ty Sữa Hà Nội" (Hà Nội là tên, không cắt) — hành vi v1.4 chỉ cắt quốc gia khi có dấu phân cách ngay trước tên nước.
 
-**Hạn chế**: deterministic ≠ đúng nghiệp vụ; tên quốc gia ngắn ("anh") đứng sau dấu phân cách vẫn bị cắt (941 dòng ở mô phỏng mode B); 45/115 cụm alias gắn cờ chưa duyệt lại; `comparison_key` chưa gồm quy cách đóng gói; chưa lấy mẫu độ chính xác (tầng 4); script `simulate_country_cut.py` là lưu trữ v1.3, không chạy được.
+**Hạn chế**: deterministic ≠ đúng nghiệp vụ; tên quốc gia ngắn ("anh") đứng sau dấu phân cách vẫn bị cắt (941 dòng ở mô phỏng mode B); `comparison_key` chưa gồm quy cách đóng gói; độ chính xác tầng 4 đã lấy mẫu (xem `docs/report_facts.md`); script `simulate_country_cut.py` là lưu trữ v1.3, không chạy được.
 
 **Gộp alias bằng Union-Find (v1.5)** — liên kết bằng chứng: `docs/progress.md` mục "Identity v1.5".
 - Bài toán: người duyệt chấm từng CẶP (A~B, B~C) nhưng cần CỤM (A,B,C cùng một hãng) và mỗi key trỏ thẳng về một đích. Đầu vào: `alias_candidates_reviewed_v1.csv`; đầu ra: `alias_clusters.csv` + `config/manufacturer_aliases.json`.
