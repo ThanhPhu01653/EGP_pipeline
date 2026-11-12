@@ -40,7 +40,7 @@ Fact nối thẳng tám bảng chiều, không cần bảng cầu nối: mỗi d
 | `date_key`, `buyer_key`, `product_key`, `manufacturer_id`, `group_key`, `origin_key` | Khóa ngoại | Trỏ tới các bảng chiều; thiếu thì trỏ tới dòng "Không xác định" (khóa -1), không để trống |
 | `contractor_key, province_key` | Khóa ngoại | Nhà thầu trúng (nguồn chỉ có 1 mã mỗi dòng) và tỉnh đầu tiên trong diaDiem, đã quy về 34 tỉnh mới |
 | `nhieu_tinh` | Cờ | true khi diaDiem có từ 2 tỉnh (844 dòng) |
-| `ma_tbmt`, `so_quyet_dinh`, `hinh_thuc` | Chiều suy biến | Mã thông báo mời thầu, số quyết định, hình thức lựa chọn; không cần bảng riêng |
+| `ma_tbmt`, `decision_date` | Chiều suy biến | Mã thông báo mời thầu và ngày ban hành quyết định; không cần bảng riêng. Số quyết định và hình thức lựa chọn không có trong Silver nên không đưa vào (YAGNI) |
 | `so_luong` | Measure, không cộng qua đơn vị | Khối lượng theo đơn vị tính gốc |
 | `don_gia` | Measure, không cộng | Đơn giá trúng thầu (VND), từ `donGia` |
 | `gia_tri_uoc_tinh` | Measure, cộng được | `so_luong × don_gia` (VND), null khi đơn vị chưa chuẩn hóa hoặc thiếu giá |
@@ -160,11 +160,11 @@ Pipeline chạy tự động theo chu kỳ. Mỗi lượt đi hết chuỗi craw
 
 **Điều kiện còn phải kiểm tra:**
 
-- Máy phải bật mới chạy được. Cron không chạy bù, nên lúc container `pipeline` khởi động sẽ kiểm tra: quá 7 ngày chưa có lượt thành công thì chạy ngay (đã duyệt 8/11). Khi bảo vệ, nêu rõ môi trường thật sẽ chạy trên máy chủ.
-- Crawler: sửa lỗi so sánh đường dẫn Windows trong checkpoint (dùng lại `resolve_checkpoint_path()`, lưu đường dẫn tương đối), rồi chạy thử trên bản sao checkpoint vào thư mục tạm trước khi chạy thật (đã duyệt 8/11).
+- Máy phải bật mới chạy được. Task Scheduler bật tùy chọn "chạy ngay khi lỡ lịch" để lượt bị lỡ được chạy bù khi máy mở lại. Khi bảo vệ, nêu rõ môi trường thật sẽ chạy trên máy chủ.
+- Silver chưa chạy toàn bộ trên Windows lần nào (các lượt trước chạy trong sandbox của Hermes); cần một lượt chạy thử trên Windows trước khi bật lịch. Crawler vốn chạy trên Windows nên không cần sửa.
 - Power BI làm mới bằng tay trong Desktop (D10), nên không cần Power BI Service hay gateway.
 
-**Hạ tầng (đã duyệt 8/11).** File compose trong repo gồm hai service: `postgres` (named volume, cổng `127.0.0.1:5432` cho Power BI Desktop, mật khẩu trong `.env`) và `pipeline` (môi trường Python của dự án, chứa cron, múi giờ `Asia/Ho_Chi_Minh`). Sandbox của Hermes không chứa PostgreSQL hay cron; Hermes kết nối PostgreSQL qua `host.docker.internal:5432`. Extension `postgres` của DuckDB 2.0.0 đã cài và nạp được; ghi dữ liệu thật và ánh xạ kiểu DECIMAL chưa kiểm.
+**Hạ tầng (đã duyệt 8/11, sửa cùng ngày).** Pipeline chạy trên Windows bằng `.venv` trong repo (Task Scheduler gọi thẳng .venv\\Scripts\\python.exe, Python 3.13.5); Docker chỉ dùng để cô lập công cụ AI hỗ trợ lập trình (Hermes), không phải môi trường chạy dự án. Gold dùng PostgreSQL 18.6 cài sẵn trên Windows (cổng 5432; database `egp_gold`, user `egp`, mật khẩu trong `.env`). Lập lịch bằng Windows Task Scheduler gọi `run_pipeline.py`. Hermes thử code với database qua `host.docker.internal:5432`. Phiên bản PostgreSQL và các bước tạo database ghi trong `docs/gold_setup.md`; schema là file SQL trong repo. Extension `postgres` của DuckDB 2.0.0 đã thử ghi và đọc lại đúng kiểu DECIMAL(38,15) trên một PostgreSQL thử; chưa thử với bản trên Windows.
 
 ## Truy vấn mẫu
 
@@ -274,14 +274,14 @@ Tuần 10 là cổng: chưa khớp Silver hoặc Power BI chưa kết nối đư
 
 | # | Quyết định | Phương án | Đề xuất |
 | --- | --- | --- | --- |
-| D1 | Cách chuyển dữ liệu sang PostgreSQL | A. DuckDB ghi thẳng sang PostgreSQL qua extension `postgres`; B. Python đọc bằng DuckDB rồi `COPY` qua psycopg | Đã duyệt 8/11: A, nếu cài được extension trong container (ít code hơn); không được thì B |
+| D1 | Cách chuyển dữ liệu sang PostgreSQL | A. DuckDB ghi thẳng sang PostgreSQL qua extension `postgres`; B. Python đọc bằng DuckDB rồi `COPY` qua psycopg | Đã duyệt 8/11: A (extension đã cài và ghi thử được); không được thì B |
 | D2 | Dòng chưa định danh trong fact | A. Giữ toàn bộ, `product_key` = -1; B. Tách fact riêng | Đã duyệt 8/11: A, câu 2, 3 cần mọi dòng |
 | D3 | Địa điểm | A. Cầu nối có trọng số từ `diaDiem`; B. Không dùng địa điểm | Đã duyệt 8/11: không dùng cầu nối (100% dòng 1 nhà thầu, 0,08% dòng nhiều tỉnh); fact lưu tỉnh đầu tiên + cờ nhieu\_tinh; chuẩn hóa về 34 tỉnh mới |
 | D4 | Nơi lưu cờ giá | A. Cột `price_flag` trong fact; B. View tính khi truy vấn | Đã duyệt 8/11: A, Power BI lọc nhanh, dễ giải thích |
 | D5 | Phần mở rộng | A. So với mức thanh toán BHYT; B. Tiến độ hợp đồng (câu 4 cũ) | Đã duyệt 8/11: A mở rộng thành trang hỗ trợ lập giá gói thầu (①②④⑤⑥); so với mức BHYT chỉ làm ví dụ trong báo cáo nếu còn thời gian |
 | D6 | Cách nạp lại | A. Xóa và dựng lại toàn bộ; B. Nạp tăng dần | Đã duyệt 8/11: A (KISS), giữ nguyên khi chạy định kỳ: xem mục Vận hành định kỳ |
 | D7 | So giá giữa các quy cách đóng gói | A. Chỉ so trong cùng quy cách (comparison\_key); B. Thêm khóa phụ base\_key = hãng \| model\_loose \| base\_unit, xem thêm giá theo đơn vị gốc | B (đã duyệt 1/11): comparison\_key vẫn là khóa chính và là nhóm tính cờ giá; base\_key chỉ là chế độ xem phụ |
-| D8 | Công cụ lập lịch | A. Script điều phối run\_pipeline.py + cron trong container hoặc Task Scheduler của Windows; B. Airflow | Đã duyệt 8/11: A, dùng cron. Mỗi bước là một lệnh riêng nên bọc vào Airflow sau này chỉ là một DAG mỏng, nếu còn thời gian |
+| D8 | Công cụ lập lịch | A. Script điều phối run\_pipeline.py + bộ lập lịch của hệ điều hành (Windows Task Scheduler); B. Airflow | Đã duyệt 8/11: A, dùng Windows Task Scheduler (thay cron vì dự án chạy trên Windows; có sẵn chạy bù khi lỡ lịch). Mỗi bước là một lệnh riêng nên bọc vào Airflow sau này chỉ là một DAG mỏng, nếu còn thời gian |
 | D9 | Chu kỳ chạy | A. Hằng tuần; B. Hằng ngày | Đã duyệt 8/11: A, khớp chunk khoảng 8 ngày; giá trúng thầu không cần cập nhật theo ngày |
 | D10 | Làm mới Power BI | A. Power BI Service + gateway, làm mới theo lịch; B. Power BI Desktop, bấm Refresh khi mở | Đã duyệt 8/11: B, bấm Refresh khi mở Power BI Desktop; Gold vẫn tự cập nhật theo lịch |
 
@@ -296,4 +296,4 @@ Tuần 10 là cổng: chưa khớp Silver hoặc Power BI chưa kết nối đư
 | 19,21% dòng chưa phân loại nhóm hàng | Câu 2, 3 thiếu một phần | Hiện nhóm "Chưa phân loại" riêng, không ẩn |
 | 54,8% dòng identified có cùng hãng-model nhưng nhiều đơn vị | Khó so giá giữa "hộp" và "test" | So theo `gia_don_vi_goc` khi quy đổi được; quy cách trong `cauHinh` để v2 |
 | Giá trị ước tính không phải giá trị hợp đồng | Dễ bị hiểu nhầm | Ghi chú tên chỉ số trên mọi biểu đồ |
-| Power BI trên Windows kết nối PostgreSQL trong Docker | Có thể không kết nối được | Thử kết nối ngay tuần 10, trước khi làm tiếp |
+| Sandbox của Hermes không tới được PostgreSQL trên Windows, hoặc Power BI không kết nối được | Có thể không kết nối được | Thử kết nối ngay tuần 10, trước khi làm tiếp |

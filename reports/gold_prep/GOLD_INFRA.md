@@ -1,5 +1,7 @@
 # Hạ tầng cho Gold: PostgreSQL, nạp từ DuckDB, cron hằng tuần
 
+> **Đã lỗi thời một phần (08/11, cùng ngày)**: chủ dự án đổi hướng — PostgreSQL 18.6 cài sẵn trên Windows, lập lịch bằng Windows Task Scheduler, không dùng compose. Các mục b (đề xuất compose) và d (cron trong container) không còn áp dụng; mục a (mô tả sandbox) và c (kết quả `INSTALL postgres`) vẫn đúng. Hướng hiện hành: `docs/gold_setup.md`.
+
 Chỉ đọc và đề xuất (2026-11-08). Không sửa Dockerfile/compose (repo không có file nào), không cài gì vào `.venv-docker`. Phân biệt: **[đã kiểm]** = chạy/đọc trong container này; **[đề xuất]** = chưa làm; **[chưa kiểm]** = kiến thức chung hoặc không kiểm được từ trong container.
 
 ## a. Container hiện tại được định nghĩa thế nào

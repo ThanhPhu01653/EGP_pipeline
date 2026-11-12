@@ -11,7 +11,7 @@ Mục tiêu: **hỗ trợ bệnh viện tra cứu, đối chiếu giá, thông t
 
 ## Câu hỏi phân tích **[reported]**
 
-1. **Chênh lệch giá của sản phẩm so sánh được.** "So sánh được" = cùng `comparison_key` (hãng chuẩn hóa | model | đơn vị so sánh `unit_compare`); chỉ dùng dòng `identity_tier = identified` (643.152 dòng ở run 31/10 — xem `docs/data_rules.md`, mục "Giới hạn nguồn dữ liệu"; các số báo cáo ở `docs/report_facts.md`).
+1. **Chênh lệch giá của sản phẩm so sánh được.** "So sánh được" = cùng `comparison_key` (hãng chuẩn hóa | model | đơn vị so sánh `unit_compare`); chỉ dùng dòng `identity_tier = identified` (642.858 dòng ở run cuối `20261031_222552_210629`; run trước 643.152 — xem `docs/data_rules.md`, mục "Giới hạn nguồn dữ liệu"; các số báo cáo ở `docs/report_facts.md`).
 2. **Cơ cấu nhóm hàng.** Mẫu số (số dòng, số gói thầu, số lượng tương thích, giá trị) phải định nghĩa rõ; không cộng số lượng giữa các đơn vị khác nhau. Dùng toàn bộ giai đoạn. Chưa có trường nhóm hàng tin cậy (`chungLoai` không phải phân loại chuẩn) — quy tắc gom nhóm chưa xây dựng.
 3. **Phụ thuộc nhà cung cấp** theo nhóm sản phẩm. Dùng toàn bộ giai đoạn.
 4. **(PHẦN MỞ RỘNG) Rủi ro tiến độ hợp đồng.** Là phần mở rộng vì liên kết thiết bị–hợp đồng yếu: chỉ **345/1.890 = 18,2540%** nhà đầu tư thiết bị khớp chặt (cùng `maCdt`/`investorCode` và `maTbmt`/`notifyNo`) với hợp đồng; 735/1.890 (38,8889%) khớp lỏng. Khớp không chứng minh join hợp đồng duy nhất (`reports/contracts_equipment_coverage/`). **[verified]**
@@ -20,7 +20,7 @@ Quy ước: `quantity × unit_price` là giá trị suy ra, chỉ hợp lệ khi
 
 ## Công nghệ đã chốt **[reported]**
 
-- **Gold**: PostgreSQL (star schema + bridge table; **[proposed]** — chưa có schema/code).
+- **Gold**: PostgreSQL 18.6 trên Windows, star schema **không dùng bảng cầu nối** (D3, đo 8/11). Schema `sql/gold/01_schema.sql` và `src/gold_load.py` **[verified: đã viết, chạy mẫu `--sample 5` và `--sample 24`; chưa nạp đầy đủ, tạm hoãn từ 11/11]**.
 - **Khảo sát**: DuckDB (`duckdb==2.0.0` trong `requirements.txt`; đang dùng đọc Parquet Silver).
 - **Dashboard**: Power BI.
 - **Airflow**: chỉ thêm nếu còn thời gian.
@@ -47,9 +47,9 @@ Quy ước: `quantity × unit_price` là giá trị suy ra, chỉ hợp lệ khi
 - Lượt chạy hiện tại: run `20261031_112520_812384` (đợt áp quy tắc 31/10), 183 file (176 có dữ liệu), 1.001.706 dòng (`reports/silver/equipment_run_20261031_112520_812384.json`, log `logs/equipments_silver_20261031_112520_812384.log`). Bản sao lưu lượt trước (run `20261026_001547_109203`): `data/silver/equipments_backup_20261031/` (+ `.csv`); lượt 25/10 nằm ở `data/silver/equipments_backup_20261025/`. Đối chiếu: `reports/silver_rules_tuning_v2/reconcile.json`.
 - Quy tắc định danh và số liệu: `docs/data_rules.md` (nguồn chuẩn). Đối chiếu sau chạy: `reports/silver_identity_integration/reconcile.json`.
 
-## Gold / OLAP / dashboard — **[proposed]**
+## Gold / OLAP / dashboard — **[verified: schema + code nạp, chạy mẫu; proposed: Tầng 3 giá, lập lịch, dashboard]**
 
-Chưa có schema DIM–FACT, grain join hay dashboard trong repo. Khóa join ứng cử: thiết bị `maTbmt` ↔ hợp đồng `notifyNo` (cấp thông báo); `soQuyetDinh` **không** phải khóa join đã chứng minh; danh sách nhà cung cấp trúng thầu cần explode với kiểm tra cardinality. Cờ "model quá chung" và cờ giá (`price_outlier`, `suspected_total`; quy tắc ở bảng Quyết định đã chốt 31/10 và `data_rules.md`) sẽ tính ở Gold bằng SQL. Checkpoint Silver (hash input + hash rules) là kế hoạch cho giai đoạn tự động hóa, chưa triển khai.
+Thiết kế chi tiết: `docs/gold_design.md` (quyết định D1–D10 ở bảng "Quyết định đã chốt"); hạ tầng PostgreSQL: PostgreSQL 18.6 cài sẵn trên Windows, hướng dẫn `docs/gold_setup.md` (sandbox đã nối được ngày 08/11). Đã có schema DIM–FACT (`sql/gold/01_schema.sql`) và script nạp `src/gold_load.py` (điểm vào: `python src/gold_load.py [--sample N] [--memory-limit X --threads N]`, đọc `.env` biến `PG*`); đã chạy mẫu, **chưa nạp đầy đủ** (tạm hoãn chờ chẩn đoán `comparison_key`, `reports/key_fragmentation/REPORT.md`); chưa có dashboard, `etl_run_log`, `run_pipeline.py`, Task Scheduler. Bảng ánh xạ tỉnh: `config/reference/tinh_cu_moi.csv`. Khóa join ứng cử: thiết bị `maTbmt` ↔ hợp đồng `notifyNo` (cấp thông báo); `soQuyetDinh` **không** phải khóa join đã chứng minh; danh sách nhà cung cấp trúng thầu cần explode với kiểm tra cardinality. Cờ "model quá chung" và cờ giá (`price_outlier`, `suspected_total`; quy tắc ở bảng Quyết định đã chốt 31/10 và `data_rules.md`) sẽ tính ở Gold bằng SQL. Checkpoint Silver (hash input + hash rules) là kế hoạch cho giai đoạn tự động hóa, chưa triển khai.
 
 ## Quyết định đã chốt
 
@@ -84,6 +84,19 @@ Ghi các quyết định có bằng chứng trong `docs/progress.md` hoặc `doc
 | 2026-10-31 | Nhóm hàng 2 cấp theo Phụ lục 01 TT 04/2017/TT-BYT (hợp nhất 14/VBHN-BYT 2025); HS quyết cấp 1, Phụ lục quyết cấp 2 trong Vật tư y tế | `reports/product_group_sim`; 19/20 mục có mức thanh toán BHYT khớp dữ liệu (14.544 dòng) — ứng viên cho phần mở rộng |
 | 2026-10-31 | Sửa lỗi từ soát tay 1a–1e: bỏ BOM/ký tự độ rộng 0, chữ İ, nhãn đầu giá trị hãng, alias poly medicure, xuất xứ "nước/nước khác" | `reports/accuracy_sample_v1`, `reports/silver_final/` |
 | 2026-10-31 | Silver đóng sau lần chạy `20261031_222552_210629`; không tinh chỉnh quy tắc Silver nữa | Quyết định chủ dự án |
+| 2026-11-01 | **D7** So giá giữa quy cách đóng gói: `comparison_key` vẫn là khóa chính và là nhóm tính cờ giá; thêm khóa phụ `base_key` = hãng \| model_loose \| base_unit chỉ làm chế độ xem phụ (giá theo đơn vị gốc) | Cho xem giá theo đơn vị gốc mà không đổi nhóm tính cờ | Chỉ so trong cùng quy cách | `docs/gold_design.md` (bảng quyết định D1–D10) |
+| 2026-11-08 | **D1** Chuyển Silver sang PostgreSQL: DuckDB ghi thẳng qua extension `postgres`; nếu không dùng được thì Python + `COPY` qua psycopg | Ít code hơn; `INSTALL/LOAD postgres` đã chạy được trên DuckDB 2.0.0 (08/11) | B (Python + COPY) giữ làm dự phòng | `docs/gold_design.md` (bảng quyết định D1–D10); `reports/gold_prep/GOLD_INFRA.md` |
+| 2026-11-08 | **D2** Dòng chưa định danh: giữ toàn bộ trong fact, `product_key` = -1 | Câu phân tích 2, 3 cần mọi dòng | Tách fact riêng | `docs/gold_design.md` (bảng quyết định D1–D10) |
+| 2026-11-08 | **D3** Địa điểm: không dùng bảng cầu nối; fact lưu tỉnh đầu tiên + cờ `nhieu_tinh`; chuẩn hóa về 34 tỉnh mới | 100% dòng có đúng 1 nhà thầu, 0,08% dòng nhiều tỉnh, hai hệ mã tỉnh cần ánh xạ | Cầu nối có trọng số từ `diaDiem` | `docs/gold_design.md` (bảng quyết định D1–D10); `reports/gold_prep/REPORT.md` |
+| 2026-11-08 | **D4** Cờ giá lưu thành cột `price_flag` trong fact | Power BI lọc nhanh, dễ giải thích | View tính khi truy vấn | `docs/gold_design.md` (bảng quyết định D1–D10) |
+| 2026-11-08 | **D5** Phần mở rộng: trang hỗ trợ lập giá gói thầu; so với mức thanh toán BHYT chỉ làm ví dụ trong báo cáo nếu còn thời gian | Phục vụ mục tiêu tra cứu giá để mua sắm | Tiến độ hợp đồng (câu 4 cũ) | `docs/gold_design.md` (bảng quyết định D1–D10); `reports/gold_prep/BHYT_PAYMENT.md` |
+| 2026-11-08 | **D6** Mỗi lượt nạp xóa và dựng lại toàn bộ Gold (kể cả khi chạy định kỳ) | Silver vốn dựng lại toàn bộ, cờ giá dựa trên trung vị cả nhóm; KISS | Nạp tăng dần | `docs/gold_design.md` (bảng quyết định D1–D10) |
+| 2026-11-08 | **D8** Lập lịch bằng script điều phối + **Windows Task Scheduler**; mỗi bước là một lệnh riêng. **Đổi cùng ngày 8/11**: sáng 8/11 đã duyệt cron trong container, chiều cùng ngày thay bằng Task Scheduler | Chủ dự án (8/11): dự án chạy trên Windows, Docker chỉ để cô lập Hermes nên không có container `pipeline`/cron. Bọc vào Airflow sau này vẫn chỉ là một DAG mỏng nếu còn thời gian | Cron trong container `pipeline` (duyệt sáng 8/11, bị thay); Airflow ngay từ đầu | CDA xác nhận 8/11; `docs/gold_design.md` (bảng D8 và mục Vận hành định kỳ còn ghi cron/compose, chưa cập nhật) |
+| 2026-11-08 | **D9** Chạy hằng tuần | Khớp chunk khoảng 8 ngày; giá trúng thầu không cần theo ngày | Hằng ngày | `docs/gold_design.md` (bảng quyết định D1–D10) |
+| 2026-11-08 | **D10** Làm mới Power BI bằng tay trong Desktop (Refresh khi mở); Gold vẫn tự cập nhật theo lịch | Không cần Power BI Service và gateway | Power BI Service + gateway | `docs/gold_design.md` (bảng quyết định D1–D10) |
+| 2026-11-08 | Hạ tầng Gold: **PostgreSQL 18.6 cài sẵn trên Windows** (cổng 5432, database `egp_gold`, user `egp`); Power BI Desktop nối `localhost:5432`; kết nối cấu hình bằng biến libpq `PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD` trong `.env` (bị .gitignore chặn); sandbox Hermes ghi đè `PGHOST=host.docker.internal`. Docker chỉ để cô lập Hermes. **Đổi cùng ngày 8/11**: bản sáng dùng compose (container `postgres` + `pipeline`), đã xóa `compose.yaml` | Chủ dự án (8/11): dự án chạy trên Windows, PostgreSQL 18.6 đã cài sẵn; không dựng thêm lớp Docker | PostgreSQL và cron trong container qua compose; đặt trong sandbox Hermes | CDA xác nhận 8/11; `docs/gold_setup.md`; `check_pg_connection.py` chạy từ sandbox thành công (`progress.md` 08/11) |
+| 2026-11-09 | Mã tỉnh `411` "Tỉnh Thừa Thiên Huế" ánh xạ sang cùng tỉnh mới với mã `46` ("Thành phố Huế"); thực hiện bằng danh sách ghi đè có duyệt `DUYET_GHI_DE` trong `reports/gold_prep/build_tinh_cu_moi.py`, không sửa tay CSV | CDA xác nhận: Nghị quyết 175/2024/QH15 thành lập thành phố Huế trên cơ sở toàn bộ tỉnh Thừa Thiên Huế, hiệu lực 01/01/2025 | Để trống mã 411 (lượt đầy đủ sẽ không đạt đối chiếu); sửa tay CSV (mất khi sinh lại) | `data_rules.md` (mục Ánh xạ tỉnh); `--sample 24` đạt đối chiếu, 163 dòng mã 411 vào "Thành phố Huế"; văn bản NQ 175 chưa có trong `docs/references/` |
+| 2026-11-11 | Lượt nạp đầy đủ vào schema `gold` **tạm hoãn**; chỉ chạy `gold_load.py --sample` trong `gold_staging`. Crawl cũng tạm dừng (theo chủ dự án, trang nguồn đã yêu cầu đăng nhập; chưa kiểm). Giảng viên đồng ý `comparison_key` phải có hãng (hãng + model + đơn vị) | CDA xác nhận: sau buổi báo cáo 11/11, giảng viên nhận xét sản phẩm so sánh được có quá ít lần trùng (thường 2–3), `comparison_key` có thể phải chỉnh trước khi nạp Gold thật | Nạp đầy đủ ngay rồi nạp lại sau khi đổi key | `reports/key_fragmentation/REPORT.md` (chẩn đoán, chưa đề xuất sửa quy tắc); `docs/gold_setup.md` |
 
 ## Bố cục repo (đã xác minh 31/10)
 
@@ -101,6 +114,7 @@ Ghi các quyết định có bằng chứng trong `docs/progress.md` hoặc `doc
 - Chạy script từ `src/` cần `PYTHONPATH=src` (dự án không được cài thành package).
 - **Đồng hồ container là UTC**, code/log dùng giờ Việt Nam (+07); tên file sao lưu theo đồng hồ container (`..._20261025` ứng với 26/10 +07). Chuyển đổi trước khi so sánh timestamp.
 - Không dùng/sửa môi trường ảo Windows.
+- **PostgreSQL cho Gold** [đã kiểm từ sandbox 08/11]: PostgreSQL 18.6 (x86_64-windows) trên Windows, cổng 5432, database `egp_gold` (UTF8), user `egp`. Cấu hình kết nối: `.env` theo `.env.example` (biến libpq). Trên Windows `PGHOST=localhost`; trong sandbox chạy với `PGHOST=host.docker.internal`. Kiểm: `reports/gold_prep/check_pg_connection.py`. Docker chỉ dùng để cô lập Hermes; không có compose.
 
 ## Liên kết
 

@@ -1,0 +1,173 @@
+# Thiết lập PostgreSQL cho Gold (PostgreSQL 18.6 trên Windows)
+
+Dự án chạy trên Windows; Docker chỉ dùng để cô lập Hermes (sandbox). Gold dùng **PostgreSQL 18.6 cài sẵn trên Windows** (cổng 5432, database `egp_gold`, user `egp`). Lập lịch dùng Windows Task Scheduler (làm sau). Phạm vi tài liệu này: tạo role/database, điền `.env`, kiểm tra kết nối, nối Power BI. Chưa nạp dữ liệu Gold. Thiết kế: [`gold_design.md`](gold_design.md); quyết định: bảng "Quyết định đã chốt" trong `project_context.md`.
+
+Hai nơi chạy script, cùng một `.env`:
+
+| Nơi chạy | PGHOST | Lệnh |
+| --- | --- | --- |
+| Windows (PowerShell, `.venv`) | `localhost` (trong `.env`) | `.\.venv\Scripts\python.exe reports\gold_prep\check_pg_connection.py` |
+| Sandbox Hermes (Docker) | `host.docker.internal` (ghi đè bằng biến môi trường, **không sửa `.env`**) | `PGHOST=host.docker.internal .venv-docker/bin/python reports/gold_prep/check_pg_connection.py` |
+
+## 1. Tạo role và database (bỏ qua nếu đã có)
+
+`psql` không nằm trong PATH nên gọi bằng đường dẫn đầy đủ (PowerShell cần dấu `&` trước đường dẫn có ngoặc kép). Chạy trong thư mục bất kỳ; hỏi mật khẩu của role `postgres` (mật khẩu bạn đặt lúc cài PostgreSQL):
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -h localhost
+```
+
+Trong dấu nhắc `postgres=#`:
+
+```sql
+CREATE ROLE egp LOGIN;
+\password egp
+CREATE DATABASE egp_gold OWNER egp ENCODING 'UTF8' TEMPLATE template0;
+ALTER DATABASE egp_gold SET timezone = 'Asia/Ho_Chi_Minh';
+\du egp
+\l egp_gold
+\q
+```
+
+- `\password egp` hỏi mật khẩu hai lần và không hiện ra màn hình, nên mật khẩu không nằm trong lịch sử lệnh. Dùng mật khẩu riêng cho `egp`, khác mật khẩu `postgres`.
+- Báo `role "egp" already exists` / `database "egp_gold" already exists` là bình thường nếu đã tạo; chỉ cần `\du egp` và `\l egp_gold` hiện ra, cột Encoding của `egp_gold` là `UTF8`.
+- Lỗi kiểu `encoding "UTF8" does not match locale "...1258"` khi tạo database *(chưa gặp, chưa kiểm)*: báo lại để chọn locale/collation phù hợp, đừng bỏ `ENCODING 'UTF8'`.
+- Tùy chọn, chỉ cho cửa sổ PowerShell hiện tại (không đổi PATH hệ thống): `$env:Path += ";C:\Program Files\PostgreSQL\18\bin"` rồi gõ `psql` ngắn gọn.
+
+## 2. Điền `.env`
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Điền `PGPASSWORD` là mật khẩu của role `egp`; giữ `PGHOST=localhost`, `PGPORT=5432`, `PGDATABASE=egp_gold`, `PGUSER=egp`. Tên biến theo chuẩn libpq nên `psql`, DuckDB, psycopg đều hiểu. `.env` bị `.gitignore` chặn (`git check-ignore -v .env` phải in một dòng); không commit, không dán mật khẩu vào chat hay tài liệu.
+
+## 3. Chạy script kiểm tra
+
+Script nạp extension `postgres` của DuckDB, `ATTACH`, in `SELECT version()`, kiểm tra múi giờ (+7h) và bảng mã database (`UTF8`), tạo schema tạm `gold_test`, ghi 5 dòng `DECIMAL(38,15)` (lớn nhất, nhỏ nhất, cỡ 1,7e21, 1e-15, NULL) kèm chữ tiếng Việt, đọc lại so khớp tuyệt đối, rồi xóa `gold_test`. Chỉ đụng `gold_test`; không in mật khẩu.
+
+**Trên Windows** (thư mục gốc repo, môi trường `.venv` đã cài `requirements.txt`, gồm `duckdb==2.0.0`; lần đầu `INSTALL postgres` cần Internet):
+
+```powershell
+.venv\Scripts\python.exe reports\gold_prep\check_pg_connection.py
+```
+
+**Trong sandbox Hermes:**
+
+```bash
+cd /project && PGHOST=host.docker.internal .venv-docker/bin/python reports/gold_prep/check_pg_connection.py
+```
+
+Đạt khi dòng cuối là `KẾT QUẢ: THÀNH CÔNG` (mã thoát 0). Múi giờ chỉ cần lệch UTC +7h: Windows có thể ghi tên `Asia/Bangkok` (cùng độ lệch) thay vì `Asia/Ho_Chi_Minh`; nếu muốn tên Việt Nam thì chạy lại lệnh `ALTER DATABASE` ở mục 1 rồi mở kết nối mới. Mỗi dòng `[LỖI]` nêu bước hỏng; xem mục 5.
+
+## 3b. Dựng bảng chiều và fact Gold (`src/gold_load.py`)
+
+Đọc Silver (`data/silver/equipments/`, **mọi** file phải chỉ có đúng run `20261031_222552_210629`, sai thì dừng), dựng 8 bảng chiều + `fact_trung_thau` trong schema `gold_staging` (DDL: `sql/gold/01_schema.sql`), đối chiếu, rồi **chỉ khi đạt hết** mới xóa `gold` cũ và đổi tên `gold_staging` thành `gold` trong một giao dịch. Không đạt thì dừng, `gold` cũ giữ nguyên và `gold_staging` được giữ lại để xem. Dùng đúng `.env` ở mục 2. Không chạy crawler hay Silver. Cột `price_flag` để NULL (Tầng 3 làm sau).
+
+### Lệnh chạy đầy đủ (chủ dự án, trên Windows)
+
+**Lượt đầy đủ đang TẠM HOÃN** (từ 11/11): sau buổi báo cáo, giảng viên nhận xét sản phẩm so sánh được có quá ít lần trùng, nên `comparison_key` có thể phải chỉnh trước khi nạp Gold thật. Chờ kết quả chẩn đoán `reports/key_fragmentation/REPORT.md`; trong thời gian này chỉ chạy `--sample N` (chỉ dựng `gold_staging`). Khi nào chạy đầy đủ:
+
+Trước khi chạy: **tắt Docker Desktop và Power BI** (máy 14 GB RAM; PostgreSQL vẫn chạy). Bảng ánh xạ tỉnh hiện không còn mã để trống (mã `411` đã ghi đè có duyệt, xem "Bảng ánh xạ tỉnh" bên dưới).
+
+```powershell
+cd <thư mục gốc repo>
+.\.venv\Scripts\python.exe src\gold_load.py --memory-limit 4GB --threads 4
+```
+
+Mặc định của script là cấu hình an toàn cho sandbox (`1GB`, 2 luồng, lô fact 20 file Parquet), nên lượt đầy đủ trên Windows cần nêu `--memory-limit 4GB --threads 4` như trên. Có thể đặt bằng biến môi trường thay cho tham số (tham số thắng nếu cả hai cùng có):
+
+```powershell
+# chỉ cho cửa sổ PowerShell hiện tại
+$env:GOLD_MEMORY_LIMIT = "4GB"; $env:GOLD_THREADS = "4"; $env:GOLD_BATCH_FILES = "20"
+.\.venv\Scripts\python.exe src\gold_load.py
+```
+
+- `memory_limit` chỉ giới hạn DuckDB; PostgreSQL có RAM riêng. Vượt giới hạn thì DuckDB tràn ra đĩa (thư mục tạm, tự xóa khi xong) nên chậm hơn chứ không hết bộ nhớ. Nếu máy vẫn bị nghẽn: `--memory-limit 2GB --threads 2 --batch-files 10`.
+- Silver **không** được nạp vào RAM Python: bảng chiều dựng bằng truy vấn gộp trực tiếp trên Parquet; fact nạp theo từng lô `--batch-files` file Parquet (khoảng 110.000 dòng/lô với mặc định 20).
+- Cuối mỗi bước script in thời gian và **RAM đỉnh** của tiến trình (MB); cả hai được lưu trong file reconcile. Trên Windows, RAM đỉnh lấy từ `PeakWorkingSetSize` (**chưa kiểm trên Windows thật**; không đo được thì in `?`).
+- **Thời gian ước tính: khoảng 2–5 phút** (ngoại suy, **chưa đo trên toàn bộ dữ liệu**). Cơ sở: lượt đầy đủ trước khi tách lô (`reports/gold_load/reconcile_20261108_224204.json`, dừng ở lỗi `fact_id` đã sửa) đo được đọc Silver 6,2 giây, bảng tra 2,1 giây, 8 bảng chiều 6,7 giây, dựng fact 2,0 giây, nạp `dim_san_pham` 2,5 giây, nạp fact 4,9 giây (dừng giữa chừng); chạy mẫu 41.361 dòng cho thấy chỉ mục và đối chiếu mất dưới 1 giây. Phần chưa biết là nạp 1 triệu dòng fact qua mạng sang PostgreSQL và tạo 8 chỉ mục trên bảng đầy đủ. Báo lại thời gian thật (trường `timings` trong file reconcile) để cập nhật dòng này.
+
+### Cách đọc file đối chiếu
+
+Mỗi lượt ghi `reports/gold_load/reconcile_<yyyymmdd_hhmmss>.json` (giờ Việt Nam; bản chạy thử có hậu tố `_sample`). Exit code `0` = đạt, `1` = không đạt hoặc lỗi. Các khóa chính:
+
+| Khóa | Ý nghĩa |
+| --- | --- |
+| `status` | `passed_swapped` (đạt, đã thay `gold`); `reconcile_failed` (có điều kiện không đạt, `gold` cũ giữ nguyên); `reconcile_passed_not_swapped` (đạt nhưng chạy `--no-swap`); `stopped`/`error` (dừng vì lỗi, xem `error`); `sample_reconcile_passed`/`sample_reconcile_failed` (chạy thử) |
+| `swapped` | `true` chỉ khi `gold` đã được thay |
+| `checks[]` | từng điều kiện: `name`, `expected`, `actual`, `ok` (`false` là điều kiện hỏng); `failed_checks` liệt kê tên các điều kiện hỏng |
+| `info.rows_per_dimension` | số dòng mỗi bảng chiều (đã tính dòng khóa -1) |
+| `info.fact_rows_with_key_minus_one` | số dòng fact trỏ tới khóa -1 theo từng chiều (dòng chưa định danh, thiếu địa điểm…) |
+| `info.locations` | mã tỉnh chưa ánh xạ (`unmapped_codes_rows`), số dòng thiếu địa điểm, số dòng `nhieu_tinh` |
+| `timings[]` | thời gian (giây) và RAM đỉnh tích lũy của từng bước; `batch_log` số dòng từng lô fact; `peak_rss_mb` RAM đỉnh cả lượt |
+| `silver_rows`, `silver_files_read`, `mode` | Silver đã đọc (`full` hoặc `sample_N_files`) |
+
+Điều kiện đối chiếu (chế độ đầy đủ): số dòng fact = số dòng Silver (và = 1.001.706 của run đã đóng); mỗi `source_id` đúng một lần; tổng `so_luong`, `don_gia` khớp Silver chính xác (so bằng Decimal); không có khóa ngoại NULL; `dim_san_pham` = số `comparison_key` identified (= 222.665); `dim_don_vi_mua`, `dim_hang`, `dim_nha_thau` khớp số khóa phân biệt trong Silver; mọi mã tỉnh trong Silver ánh xạ được (dòng thiếu địa điểm → khóa -1); số dòng `nhieu_tinh` và `gia_tri_uoc_tinh` khớp tính từ Silver; `price_flag` còn NULL.
+
+**Bảng ánh xạ tỉnh**: `config/reference/tinh_cu_moi.csv` do `reports/gold_prep/build_tinh_cu_moi.py` sinh (căn cứ NQ 202/2025/QH15 và danh sách ghi đè có duyệt `DUYET_GHI_DE`; hiện có một ghi đè: mã `411` -> "Thành phố Huế", NQ 175/2024/QH15, chủ dự án duyệt 9/11). Không còn mã để trống. Đừng sửa tay file CSV (sinh lại sẽ mất): quyết định mới thêm vào `DUYET_GHI_DE` rồi chạy lại script. Mã nào để trống thì điều kiện "mọi mã tỉnh ánh xạ được" không đạt và lượt đầy đủ không đổi tên sang `gold`; danh sách mã trống nằm ở `reports/gold_prep/tinh_chua_xac_dinh.md`.
+
+### Chạy thử trong sandbox Hermes (chỉ một phần dữ liệu)
+
+```bash
+cd /project && PGHOST=host.docker.internal .venv-docker/bin/python src/gold_load.py --sample 5
+```
+
+`--sample N` chỉ đọc N file Parquet đầu tiên (theo thứ tự chunk, đọc từ ngày trong tên file, không theo tên thư mục), đối chiếu với đúng phần đã đọc, **chỉ dựng `gold_staging`, không bao giờ đổi tên sang `gold`**. Hạn chế của mẫu đầu: các chunk đầu kỳ gần như rỗng (đã đo: `--sample 5` chỉ 80 dòng, `--sample 24` là 25.041 dòng, đều chưa có dòng `identified` nên `dim_san_pham` chỉ có dòng -1). Muốn mẫu cỡ 25.000 dòng phải dùng `--sample 24`. Mỗi lượt `--sample` xóa và dựng lại `gold_staging`. Không chạy chế độ đầy đủ trong sandbox.
+
+### Test
+
+`PYTHONPATH=src .venv-docker/bin/python -m unittest tests.test_gold_load -v` (Windows: `$env:PYTHONPATH = "src"` rồi `.\.venv\Scripts\python.exe -m unittest tests.test_gold_load -v`). Toàn bộ test: `... -m unittest discover -s tests`.
+
+## 4. Kết nối Power BI Desktop
+
+1. **Home → Get data → More… → Database → PostgreSQL database → Connect**.
+2. **Server**: `localhost:5432`. **Database**: `egp_gold`. **Data Connectivity mode**: Import (D10: làm mới bằng tay).
+3. Tab **Database** (không phải Windows/Microsoft account): nhập user `egp` và mật khẩu → **Connect**.
+4. Nếu hiện hộp thoại về mã hóa (không kết nối được bằng SSL): chọn **OK** để kết nối không mã hóa. Power BI và PostgreSQL cùng một máy nên lưu lượng không rời máy.
+5. Chưa có bảng nào trong Navigator nếu Gold chưa nạp; đăng nhập được là đạt (cổng kiểm tra tuần 10).
+
+## 5. Xử lý lỗi
+
+Dòng *(chưa kiểm)* là điều chưa thử trên máy dự án.
+
+| Triệu chứng | Nguyên nhân thường gặp | Cách xử lý |
+| --- | --- | --- |
+| `password authentication failed for user "egp"` | `PGPASSWORD` trong `.env` khác mật khẩu role | Đặt lại: psql đăng nhập `postgres`, chạy `\password egp`, rồi sửa `.env` cho khớp. Script không tự thử mật khẩu khác |
+| `database "egp_gold" does not exist` | Chưa tạo database / sai `PGDATABASE` | Mục 1; kiểm `.env` |
+| Power BI: yêu cầu kết nối không mã hóa / lỗi SSL | Server không bật SSL (thường là mặc định) *(chưa kiểm)* | Chấp nhận kết nối không mã hóa (mục 4, bước 4) |
+| Power BI: "This connector requires one or more additional components to be installed" (Npgsql) | Thiếu thư viện Npgsql *(chưa kiểm)* | Cập nhật Power BI Desktop; nếu vẫn báo thì cài Npgsql 4.0.x (.msi) từ trang phát hành của dự án Npgsql, chọn **Npgsql GAC Installation**, khởi động lại Power BI |
+| Power BI/script: connection refused, timeout | Dịch vụ PostgreSQL chưa chạy; cổng khác 5432 | PowerShell: `Get-Service *postgres*` (tên dịch vụ thường là `postgresql-x64-18`) rồi `Start-Service`; kiểm `port` trong `postgresql.conf`. Thử `127.0.0.1:5432` thay `localhost` (tránh IPv6) *(chưa kiểm)* |
+| Console Windows hiện chữ vỡ | Bảng mã console | Script đã ép UTF-8; dùng Windows Terminal hoặc chạy `chcp 65001` trước |
+| Sandbox không kết nối được | Xem mục 5.1 | — |
+
+### 5.1. Sandbox Hermes không kết nối được tới PostgreSQL trên Windows
+
+Chỉ làm khi script trong sandbox báo lỗi. **Đã kiểm 08/11: sandbox kết nối được ngay vào PostgreSQL 18.6 trên máy dự án mà không phải sửa `pg_hba.conf`**, nên thường bỏ qua mục này. Nguyên tắc: **chỉ mở cho dải mạng của Docker, đúng database và user này; không dùng `0.0.0.0/0`, không dùng `all`.**
+
+**Trường hợp A — thông báo có `no pg_hba.conf entry for host "x.x.x.x", user "egp", database "egp_gold"`**: PostgreSQL thấy kết nối nhưng chưa có luật cho địa chỉ đó. `x.x.x.x` là địa chỉ nguồn thật mà PostgreSQL nhìn thấy.
+
+1. Mở bằng quyền Administrator: `notepad "C:\Program Files\PostgreSQL\18\data\pg_hba.conf"`.
+2. Thêm **một** dòng ở cuối, thay `x.x.x` bằng ba số đầu của địa chỉ trong thông báo lỗi (ví dụ lỗi báo `192.168.65.3` thì dải là `192.168.65.0/24`):
+
+   ```
+   # Sandbox Hermes (Docker Desktop) -> database Gold, chỉ user egp
+   host    egp_gold    egp    x.x.x.0/24    scram-sha-256
+   ```
+
+3. Nạp lại cấu hình (không cần khởi động lại): trong psql đăng nhập `postgres` chạy `SELECT pg_reload_conf();`.
+4. Chạy lại script trong sandbox. Địa chỉ nguồn có thể đổi sau khi Docker Desktop khởi động lại; nếu lại gặp lỗi tương tự với dải mới thì thêm dải đó, không mở rộng thành dải lớn.
+
+**Trường hợp B — không có thông báo `pg_hba`, chỉ `Connection refused`/timeout** *(chưa kiểm)*: hai nguyên nhân khác nhau.
+
+- `listen_addresses` trong `C:\Program Files\PostgreSQL\18\data\postgresql.conf` chỉ là `localhost` nên PostgreSQL không nhận kết nối từ ngoài máy. Đổi thành `listen_addresses = '*'` (nghe mọi giao diện) **chỉ khi** kèm hai lớp chặn: luật `pg_hba.conf` hẹp ở trên và luật tường lửa dưới đây; sau đó khởi động lại dịch vụ (`Restart-Service` với tên dịch vụ ở bảng trên; thay đổi `listen_addresses` cần khởi động lại, không chỉ reload).
+- Tường lửa Windows chặn cổng 5432 từ Docker. Tạo luật chỉ cho dải Docker (PowerShell chạy bằng Administrator; thay dải theo địa chỉ nguồn quan sát được):
+
+  ```powershell
+  New-NetFirewallRule -DisplayName "PostgreSQL 5432 (Docker, egp_gold)" -Direction Inbound -Protocol TCP -LocalPort 5432 -RemoteAddress 192.168.65.0/24 -Action Allow
+  ```
+
+  Không tạo luật cho mọi địa chỉ.
+
+Nếu vẫn không được, gửi nguyên văn thông báo lỗi (script đã che mật khẩu) để chọn cách khác.

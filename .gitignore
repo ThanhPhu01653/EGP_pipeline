@@ -38,4 +38,5 @@ docs/references/
 attach/
 GNG_ONLY/
 graphify-out/
-src/full2
+src/full2\
+!reports/gold_load/**

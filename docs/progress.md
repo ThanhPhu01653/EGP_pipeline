@@ -2,16 +2,72 @@
 
 Chỉ giữ các mục từ 23/10/2026. Các mục trước đó: [`docs/archive/progress_2026-10-19_to_22.md`](archive/progress_2026-10-19_to_22.md); sớm hơn: `docs/archive/2026-10-19_session_log.md`. Múi giờ: container UTC, log/code +07.
 
-## Trạng thái hiện tại (cập nhật 2026-10-31)
+## Trạng thái hiện tại (cập nhật 2026-11-12)
 
-- **Bronze**: thiết bị 183 file / 1.001.706 dòng (2023-01 → published_date lớn nhất 2026-10-17); hợp đồng, nhà đầu tư: xem các mục trước.
-- **Silver thiết bị: ĐÃ ĐÓNG** — run `20261031_222552_210629` (1.001.706 dòng; bản sao lần chạy trước: `data/silver/equipments_backup_20261031_pre_final/`). Không tinh chỉnh quy tắc Silver nữa.
-- **Test**: 148 test OK. **Script**: không ghi cứng `/project`, dùng `project_root()` (chưa kiểm trên Windows).
-- **Số liệu báo cáo**: `docs/report_facts.md` tự sinh (`reports/silver_final/build_report_facts.py`), gồm mục "Độ chính xác (soát tay)" với khoảng tin cậy Wilson 95%.
-- **Độ chính xác đã đo** (mẫu rút từ run 20261031_112520_812384, AI điền trước, chủ dự án soát lại toàn bộ 210 dòng ngày 31/10 — cột `nguon_danh_gia` = `claude+user`; dòng `?` loại khỏi mẫu số): tầng A (60 identified): hãng 95,0%, đơn vị 100%, xuất xứ 100%, nhóm đồng nhất 94,9%. Nhóm hàng (mẫu 60 dòng trên run mới, theo nguồn gán): hs 100% (19/19), keyword 92,0% (23/25), key_majority 92,9% (13/14); cả mẫu 94,8% (55/58) chỉ mô tả mẫu, không suy rộng (chưa gia quyền theo nguồn). 3 trong 4 lỗi có hệ thống đã sửa ở run mới; lỗi "model là dòng sản phẩm" kiểm ở Gold. Chưa đo lại độ chính xác trên Silver mới.
-- **Alias hãng**: chủ dự án đã soát cả 115 cụm, kể cả 45 cụm gắn cờ, đều đúng (25/10).
-- **Hạn chế đã ghi**: `docs/data_rules.md` ("Hạn chế còn lại của Silver"); nhóm hàng chưa phân loại 19,21%.
-- **Bước tiếp theo**: chốt thiết kế Gold (PostgreSQL). Bản nháp thiết kế Gold (D1–D6 chờ duyệt) đang ở Claude Doc: https://claude.ai/artifact/FjzUG7aw3VNcyKKvERZffR — sẽ xuất vào docs/gold_design.md khi chốt. Gold gồm cờ model quá chung theo `model_loose`, cờ giá `price_outlier`/`suspected_total`, so sánh giá theo `price_per_base_unit`. Chưa bắt đầu: Gold, Contracts Silver, OLAP, dashboard.
+- **Bronze**: thiết bị 183 file / 1.001.706 dòng (`published_date` đến 2026-10-17). **Crawl tạm dừng** (theo chủ dự án, trang nguồn yêu cầu đăng nhập; chưa kiểm).
+- **Silver thiết bị: ĐÃ ĐÓNG**: run `20261031_222552_210629`; identified 642.858 (64,18%), 222.665 `comparison_key`. Số báo cáo: `docs/report_facts.md`; độ chính xác đã đo và alias đã soát (31/10, 25/10) giữ ở các mục cũ bên dưới.
+- **Gold đã viết**: `sql/gold/01_schema.sql`, `src/gold_load.py` (31 test; toàn suite 179 OK), `config/reference/tinh_cu_moi.csv` (mã 411 → TP Huế, duyệt 9/11). Chạy mẫu `--sample 5` (80 dòng) và `--sample 24` (25.041 dòng): 18/18 điều kiện. `gold_staging` chứa kết quả mẫu; schema `gold` chưa tồn tại.
+- **Nạp Gold đầy đủ TẠM HOÃN** (giảng viên 11/11: sản phẩm ít trùng). Chẩn đoán `reports/key_fragmentation/REPORT.md`: 2,89 dòng/key, 64,98% key chỉ 1 dòng; bỏ đơn vị chỉ giảm 17,2% key; nguồn thiếu hãng/model suốt 2023 đến 2024-02 (`hang_model_by_month.csv`).
+- **Chưa làm**: Tầng 3 giá (`price_flag` để NULL), `etl_run_log`, `run_pipeline.py`, Task Scheduler, Power BI, trang lập giá gói thầu.
+- **Chưa kiểm**: nạp đầy đủ; `gold_load.py` và Silver trên Windows; bước đổi tên `gold_staging` → `gold` (không có test); Power BI nối PostgreSQL.
+- **Lệch số**: đã sửa 12/11 trong `data_rules.md` (dòng 140, 211) và `project_context.md` (dòng 14): số run cuối 642.858 / 222.665, số cũ ghi rõ thuộc run `20261031_112520_812384`.
+- **Graph** refresh 12/11 (374 node, 843 edge); chưa phản ánh sửa nhỏ nào sau đó.
+- **Bước tiếp theo (một)**: chủ dự án quyết hướng cho `comparison_key` sau chẩn đoán. Hoàn thành khi: quyết định ghi vào bảng "Quyết định đã chốt" (`project_context.md`); nếu key đổi ở Silver thì Silver chạy lại và `gold_load.py --sample 24` đạt 18/18 trước khi nạp đầy đủ.
+
+## Mô phỏng gộp hãng có bằng chứng model chung + tóm tắt cho giảng viên — 2026-11-12 **[chỉ đọc Silver run `20261031_222552_210629`; không sửa src/config/dữ liệu; Silver/crawler không chạy]**
+
+- File mới: `reports/manufacturer_merge_sim/` (`simulate.py`, `REPORT.md`, `clusters.csv`, `kept_pairs.csv`, `B0_before_after.csv`, `B0_top50_after_merge.csv`, `merge_review.csv`), `reports/key_fragmentation/for_supervisor.md`. Sửa tài liệu: `docs/data_rules.md` (số run cuối, số cũ ghi rõ run), `docs/project_context.md` (dòng 14), `docs/learning.md` (3.6b).
+- Chạy: `PYTHONPATH=src .venv-docker/bin/python reports/manufacturer_merge_sim/simulate.py` (~12 giây, exit 0, toàn bộ Silver). Kiểm tra trong script: Silver chỉ có đúng một run; số cặp ratio ≥90 = 9.671 (khớp B4); số key trước gộp = 222.665 (assert với `comparison_key`).
+- Kết quả (quan sát): 9.671 cặp → 2.999 cặp có model chung → **725 cặp** sau khi bỏ is_generic (≥3 hãng; 5.747 model) và model <4 ký tự; 1.333 hãng, 227.574 dòng Silver (221.963 identified). 609 cụm Union-Find (517 cụm 2 tên; lớn nhất 6 tên).
+- Mô phỏng gộp toàn bộ: 3.013 dòng đổi hãng (0,47%); key 222.665 → 221.148 (−0,68%); key ≥10 lượt 10.784 → 10.825 (dòng 42,07% → 42,22%); ≥100 lượt 216 → 216 (5,47% → 5,48%); top 50 giống nhau 50/50, chỉ 8 key tăng dòng. Nghĩa: gộp hãng có bằng chứng model chung **không** giải quyết đuôi dài.
+- Chưa kiểm: các cụm chưa được soát tay (`merge_review.csv`: cột `verdict`/`ghi_chu` để trống cho chủ dự án), tỷ lệ gộp đúng, tác động lên Gold. Ghi chú: yêu cầu nhắc "learning.md mục 5" nhưng file chỉ có mục 0–4; nội dung đặt ở mục 3.6b (chẩn đoán key) theo quy ước cấu trúc.
+- Bước tiếp theo: chủ dự án soát `merge_review.csv`; quyết hướng cho `comparison_key` (model danh sách/khoảng, đơn vị).
+
+## Kết thúc phiên — 2026-11-12 **[chỉ tài liệu và refresh graph; không sửa code pipeline/quy tắc/dữ liệu; Silver KHÔNG chạy lại; crawler không chạy]**
+
+- Phiên gồm: ánh xạ mã 411 + chẩn đoán key (mục 2026-11-11), cập nhật `learning.md` (mục 2026-11-12 bên dưới), và các việc dưới đây.
+- Tài liệu: `docs/project_context.md` (dòng quyết định 11/11 hoãn nạp Gold; cập nhật mô tả Gold: đã có schema/code, điểm vào `gold_load.py`); `docs/data_rules.md` (giới hạn nguồn: thiếu hãng/model theo tháng, đo lại 12/11); `docs/learning.md` (hai câu bổ sung về giới hạn nguồn).
+- Bằng chứng mới: `reports/key_fragmentation/hang_model_by_month.csv` (truy vấn chỉ đọc trên Silver). Phát hiện: tỷ lệ dòng có `manufacturer_raw` là 0% suốt 2023, 1,3% (2024-01), 1,8% (02), 7,9% (03), 92,3% (09), ≥98% từ 2024-10; giai đoạn thiếu dài hơn "2023-08 → 2024-01" đã ghi trước đó.
+- Graph: `graphify extract ./src --code-only --out ./graphify-out` (log `logs/graphify_refresh_20261112.log`): 337 → 374 node, 841 → 843 edge; thêm `gold_load.py` (66 node) và `project_paths.py`, bỏ 2 file bản sao không còn trong `src/` (`equipments_profile (1).py`, `equipments_silver (1).py`). Đối chiếu code: `split_supplier` (L88), `province_summary` (L117), `swap_schemas` (L647), `main` (L663) khớp. `GRAPH_REPORT.md` chưa tạo lại (`cluster-only` không chạy).
+- Test: toàn suite 179 OK (chạy trong phiên). Chưa xác minh: như mục "Chưa kiểm" ở đầu file.
+
+## Cập nhật `docs/learning.md` theo hiện trạng Gold — 2026-11-12 **[chỉ sửa tài liệu; không sửa src/config/dữ liệu; không chạy crawler/Silver/nạp Gold]**
+
+- File: `docs/learning.md` (mục 0: sơ đồ, bảng trạng thái, hạn chế; mục 1: dòng crawl tạm dừng; mục 2.3: số identified theo run cuối 642.858 và chỗ nói `comparison_key` chưa gồm quy cách; mục 3 viết lại từ "kế hoạch" thành 3.1–3.7 + câu hỏi hội đồng + gợi ý đáp án; mục "Trạng thái xác minh").
+- Đối chiếu thực tế: toàn suite 179 test OK (`PYTHONPATH=src .venv-docker/bin/python -m unittest discover -s tests`); đếm chỉ đọc trên Silver đủ bằng hàm của `gold_load.py` (1.890 đơn vị mua, 20 nhóm hàng, 77 xuất xứ chuẩn, 21.431 hãng accepted, 222.665 sản phẩm; nhà thầu 1.001.705 dòng `ok` + 1 dòng thiếu mã; 0 mã tỉnh chưa ánh xạ, 417 dòng thiếu địa điểm, 844 dòng nhiều tỉnh). Các số khác lấy từ `reports/gold_prep/summary.json`, `reports/gold_load/reconcile_*_sample.json`, `reports/key_fragmentation/`.
+- **Chưa kiểm / không ghi như đã chạy**: nạp Gold đầy đủ, `gold_load.py` và Silver trên Windows, bước đổi tên `gold_staging` → `gold` (chú thích trong code nói đã thử trên schema tạm nhưng không còn script/log trong repo), thời gian nạp đầy đủ, Power BI. "Crawl tạm dừng vì trang nguồn yêu cầu đăng nhập" là lời chủ dự án; trong `src/equipments_crawl.py` không có đoạn xử lý đăng nhập/token (grep), nhưng chưa kiểm trang nguồn.
+- **Còn lệch, chưa sửa (ngoài phạm vi)**: `docs/data_rules.md` (dòng ~140, ~210) và `docs/project_context.md` (dòng ~14) còn số run trước (643.152; 238.761 key); mục "Trạng thái hiện tại" đầu `docs/progress.md` còn ghi cập nhật 31/10 và "Gold chưa bắt đầu".
+
+## Ánh xạ tỉnh 411 + chẩn đoán vì sao sản phẩm ít trùng — 2026-11-11 **[Gold đầy đủ TẠM HOÃN; chỉ chạy --sample; không chạy crawler/Silver; Phần 2 chỉ đọc Silver và src/]**
+
+- **Bối cảnh**: sau buổi báo cáo 11/11, giảng viên nhận xét sản phẩm so sánh được có ít lần trùng (thường 2–3); `comparison_key` có thể phải chỉnh trước khi nạp Gold thật, nên lượt nạp đầy đủ vào `gold` hoãn (ghi ở `docs/gold_setup.md`). Giảng viên đồng ý key phải có hãng (hãng + model + đơn vị).
+- **Phần 1 (mã 411)**: chủ dự án quyết 9/11: `411` "Tỉnh Thừa Thiên Huế" -> "Thành phố Huế" (cùng chuỗi dòng mã `46`), căn cứ NQ 175/2024/QH15. Thực hiện bằng `DUYET_GHI_DE` trong `reports/gold_prep/build_tinh_cu_moi.py` (không sửa tay CSV). Chạy lại: 105 cặp, 0 cặp trống, chỉ dòng 411 đổi so với bản trước. `gold_load.py --sample 24` (25.041 dòng): 18/18 điều kiện đạt, kể cả "mọi mã tỉnh ánh xạ được"; 163 dòng mã 411 vào "Thành phố Huế" (`reports/gold_load/reconcile_20261111_200739_sample.json`). Ghi ở `docs/data_rules.md` (mục Ánh xạ tỉnh), `docs/project_context.md` (bảng Quyết định đã chốt), `docs/gold_setup.md` (lệnh Windows `--memory-limit 4GB --threads 4`, tắt Docker Desktop và Power BI, lượt đầy đủ đang tạm hoãn). Văn bản NQ 175/2024/QH15 chưa có trong `docs/references/`.
+- **Phần 2 (`reports/key_fragmentation/`: `REPORT.md`, `analyze.py`, `conclusions.md`, CSV)**, Silver run `20261031_222552_210629`:
+  - Không có thuốc theo nghĩa dược phẩm: crawler lọc `tab = THIET_BI_VAT_TU_Y_TE`; 811 dòng (0,08%) khớp từ khóa dạng bào chế, mẫu chủ yếu là viên khử khuẩn, hóa chất, vật tư; HS 3003/3004 chỉ 1.372 dòng (dịch lọc thận, gel...). Giới hạn: kiểm bằng từ khóa và mẫu, không soát toàn bộ.
+  - 642.858 dòng identified / 222.665 key = 2,89 dòng/key (khớp "2–3"), nhưng 64,98% key chỉ 1 dòng; 10.784 sản phẩm (≥10 lượt) chiếm 42,07% số dòng; 216 sản phẩm ≥100 lượt (5,47% dòng). Bỏ đơn vị (hãng, model_loose) chỉ giảm key 17,2% (184.449); đổi sang `base_unit` gần như không đổi.
+  - **Dòng identified chỉ từ 2024-01-17**: 2023 (175.880 dòng) không có hãng `accepted` và không có model `present`.
+  - Dấu hiệu phân mảnh (chỉ gợi ý): 15,14% dòng identified có model dạng danh sách/khoảng (heuristic); 23,32% model_loose có model gần giống cùng hãng (đa số chỉ khác chữ số, nhiều cặp là sản phẩm khác thật); 9.671 cặp hãng ratio ≥90 chưa gộp (đa số lỗi gõ).
+  - Không đề xuất sửa quy tắc (theo yêu cầu). Chưa kiểm: vì sao nguồn không có hãng/model năm 2023; tỷ lệ "khác thật" so với "cùng sản phẩm" của các cặp gần giống (cần soát tay mẫu).
+- **Số liệu lệch cần chú ý**: `docs/data_rules.md` ghi identified 643.152 / 238.761 key; đọc lại run `20261031_222552_210629` được 642.858 / 222.665 key (222.665 khớp `gold_design.md`). Chưa sửa `data_rules.md`.
+- `gold_staging` trong PostgreSQL hiện chứa kết quả `--sample 24`; schema `gold` vẫn chưa tồn tại.
+
+## Dựng bảng chiều và fact Gold từ Silver đã đóng — 2026-11-09 **[chỉ chạy thử một phần dữ liệu trong sandbox; lượt đầy đủ do chủ dự án chạy trên Windows; không sửa Silver/Bronze; không chạy crawler/Silver]**
+
+- File: `config/reference/tinh_cu_moi.csv` (+ `reports/gold_prep/build_tinh_cu_moi.py`, `tinh_chua_xac_dinh.md`), `sql/gold/01_schema.sql` (8 bảng chiều + `fact_trung_thau`, dòng khóa -1, PK/FK/UNIQUE(source_id), 8 chỉ mục FK, `price_flag` NULL), `src/gold_load.py`, `tests/test_gold_load.py` (31 test hàm thuần; toàn bộ 179 test OK), `docs/gold_setup.md` mục 3b, `check_pg_connection.py` đã bỏ nhánh `POSTGRES_*`.
+- `gold_load.py`: `--sample N` (N file đầu theo ngày trong tên file; đối chiếu với đúng phần đã đọc; không bao giờ đổi tên sang `gold`), `--memory-limit/--threads/--batch-files` (hoặc `GOLD_MEMORY_LIMIT/GOLD_THREADS/GOLD_BATCH_FILES`; mặc định 1GB/2/20; Windows đầy đủ: 4GB/4), Silver đọc qua view Parquet và nạp fact theo lô, in thời gian + RAM đỉnh từng bước, chế độ đầy đủ chỉ đổi tên `gold_staging`→`gold` trong một giao dịch khi mọi điều kiện đạt.
+- **Kết quả chạy thử trong sandbox** (`PGHOST=host.docker.internal`, 1GB/2 luồng): `--sample 5` = chỉ 80 dòng (5 chunk đầu gần rỗng, 0 dòng identified), đối chiếu đạt 18/18, RAM đỉnh 176 MB (`reports/gold_load/reconcile_20261109_125328_sample.json`). `--sample 24` (25.041 dòng) và mẫu 6 file giữa kỳ (41.361 dòng, 26.168 sản phẩm) khớp mọi điều kiện **trừ** "mọi mã tỉnh ánh xạ được" (mã `411`, xem dưới); RAM đỉnh 204 MB / 311 MB.
+- **[đã giải quyết 9/11, xem mục 2026-11-11 phía trên] Việc đang chờ chủ dự án**: mã tỉnh `411` "Tỉnh Thừa Thiên Huế" (9.566 dòng toàn Silver) để trống vì NQ 202/2025/QH15 không nêu tên này (chỉ có "thành phố Huế", mã `46`). Chừng nào còn trống, lượt đầy đủ không đạt đối chiếu và không đổi tên sang `gold` (chủ ý, không đoán).
+- Lỗi đã gặp và sửa trong lúc làm: (1) `fact_id` NULL khi đẩy sang PostgreSQL (nay cấp tường minh); (2) tổng `numeric` đọc về DuckDB thành DOUBLE làm sai lệch số lẻ (nay đọc `::text` rồi so bằng Decimal); (3) DuckDB DECIMAL(38,15) × DECIMAL(38,15) tràn nên `gia_tri_uoc_tinh` nhân ở phía PostgreSQL.
+- **Chưa kiểm**: lượt đầy đủ 1.001.706 dòng (số 1.001.706 / 222.665 chỉ là điều kiện trong code, chưa thấy đạt); thời gian đầy đủ (ước 2–5 phút, ngoại suy); RAM đỉnh trên Windows (`PeakWorkingSetSize`); chạy script trên Windows `.venv`. `gold_staging` trong PostgreSQL hiện chứa kết quả `--sample 5`; schema `gold` chưa tồn tại.
+- Chưa làm (theo phạm vi): Tầng 3 (`price_flag`), `etl_run_log`, `run_pipeline.py`, Task Scheduler.
+
+## Hạ tầng PostgreSQL cho Gold: đổi hướng sang PostgreSQL 18.6 trên Windows — 2026-11-08 **[không sửa src/config/Silver; chưa nạp dữ liệu Gold]**
+
+- **Thay đổi cùng ngày 8/11 và lý do**: buổi sáng đã dựng `compose.yaml` (container `postgres:18.6`, kế hoạch container `pipeline` + cron). Theo chủ dự án, dự án chạy trên Windows, Docker chỉ để cô lập Hermes, và PostgreSQL 18.6 đã cài sẵn trên Windows (cổng 5432, database `egp_gold`, user `egp`) → bỏ compose, lập lịch bằng Windows Task Scheduler thay cron (D8). Đã xóa `compose.yaml`; ghi vào `project_context.md` (D8 và dòng hạ tầng). `docs/gold_design.md` còn nội dung cron/compose chưa cập nhật.
+- File: `.env.example` (biến libpq `PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD`), `reports/gold_prep/check_pg_connection.py` (đọc biến PG*, `PGHOST` ghi đè được bằng biến môi trường, thêm kiểm tra bảng mã UTF8, múi giờ theo độ lệch +7h, chữ tiếng Việt đi qua nguyên vẹn; vẫn đọc được tên biến cũ `POSTGRES_*` kèm cảnh báo), `docs/gold_setup.md` viết lại cho Windows (không còn phần compose).
+- **Kết quả chạy từ sandbox** (`PGHOST=host.docker.internal .venv-docker/bin/python reports/gold_prep/check_pg_connection.py`, `.env` hiện có): `SELECT version()` = `PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit`; ATTACH, ghi/đọc 5 dòng DECIMAL(38,15) (max, min, cỡ 1,7e21, 1e-15, NULL) khớp tuyệt đối, cột là `numeric(38,15)`, bảng mã UTF8, schema `gold_test` đã xóa; mã thoát 0. Không cần sửa `pg_hba.conf`. Múi giờ phiên báo `Asia/Bangkok` (lệch +7h, đúng giờ Việt Nam).
+- Chưa kiểm: chạy script trên Windows (`.venv`), Power BI Desktop, tên biến PG* trong `.env` (file hiện vẫn dùng `POSTGRES_*`), Task Scheduler. Bản compose sáng nay cũng đã thử script trên PostgreSQL 17.11 tạm (đã gỡ), kết quả giống.
+- Bước tiếp theo: chủ dự án đổi tên biến trong `.env` và chạy script trên Windows; nối Power BI; sau đó schema Gold và Task Scheduler.
 
 ## Mức thanh toán BHYT, hạ tầng Gold, độ phủ giá 12 tháng — 2026-11-08 **[chỉ đọc Silver run 20261031_222552_210629; không sửa config/src/dữ liệu; không chạy Silver]**
 

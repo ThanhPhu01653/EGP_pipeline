@@ -1,0 +1,72 @@
+{
+  "silver_run": "20261031_222552_210629",
+  "started_at": "2026-11-08T22:42:04+07:00",
+  "status": "error",
+  "swapped": false,
+  "server_version": "PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "silver_rows": 1001706,
+  "error": "Error: Failed to copy data: ERROR:  null value in column \"fact_id\" of relation \"fact_trung_thau\" violates not-null constraint\nDETAIL:  Failing row contains (null, 000000d1-9da8-4c13-86a4-fcad19bf15dd, 20230602, 720, -1, -1, 12, -1, 2444, 15, f, IB2300058206, 2023-05-10, 199.000000000000000, 63000.000000000000000, null, sợi, 1, 63000.000000000000000, 199.000000000000000, unidentified, null).\nCONTEXT:  COPY fact_trung_thau, line 1\n",
+  "finished_at": "2026-11-08T22:42:30+07:00",
+  "timings": [
+    {
+      "step": "DuckDB: nạp extension postgres và ATTACH PostgreSQL",
+      "seconds": 0.67
+    },
+    {
+      "step": "Silver: đọc và kiểm tra run",
+      "seconds": 6.16
+    },
+    {
+      "step": "Dựng bảng tra nhà thầu và địa điểm (hàm split_supplier, province_summary)",
+      "seconds": 2.1
+    },
+    {
+      "step": "Dựng 8 bảng chiều trong DuckDB",
+      "seconds": 6.73
+    },
+    {
+      "step": "Dựng fact trong DuckDB (tra khóa ngoại)",
+      "seconds": 1.96
+    },
+    {
+      "step": "PostgreSQL: tạo schema gold_staging (DDL)",
+      "seconds": 0.15
+    },
+    {
+      "step": "PostgreSQL: nạp dim_thoi_gian",
+      "seconds": 0.07
+    },
+    {
+      "step": "PostgreSQL: nạp dim_don_vi_mua",
+      "seconds": 0.02
+    },
+    {
+      "step": "PostgreSQL: nạp dim_hang",
+      "seconds": 0.16
+    },
+    {
+      "step": "PostgreSQL: nạp dim_nhom_hang",
+      "seconds": 0.01
+    },
+    {
+      "step": "PostgreSQL: nạp dim_xuat_xu",
+      "seconds": 0.01
+    },
+    {
+      "step": "PostgreSQL: nạp dim_nha_thau",
+      "seconds": 0.02
+    },
+    {
+      "step": "PostgreSQL: nạp dim_tinh",
+      "seconds": 0.01
+    },
+    {
+      "step": "PostgreSQL: nạp dim_san_pham",
+      "seconds": 2.52
+    },
+    {
+      "step": "PostgreSQL: nạp fact_trung_thau",
+      "seconds": 4.93
+    }
+  ]
+}
