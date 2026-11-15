@@ -40,3 +40,9 @@ GNG_ONLY/
 graphify-out/
 src/full2\
 !reports/gold_load/**
+
+# DuckDB temporary files
+.tmp/
+
+# Local crawler state (recreated automatically when absent)
+config/*_checkpoint.json
