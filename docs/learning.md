@@ -2,7 +2,7 @@
 
 Tài liệu này viết bằng tiếng Việt để sinh viên MIS (MIS, HUST) học Python và dữ liệu hiểu luồng xử lý thực tế trong dự án. Giữ nguyên tên hàm, biến, file, số liệu và bằng chứng từ code/repo.
 
-Cấu trúc: mục 0 là bản đồ tổng quan; mục 1 Bronze; mục 2 Silver (gồm các tầng chuẩn hóa); mục 3 Gold (đã viết code và chạy mẫu, chưa nạp đầy đủ); mục 4 mở rộng hợp đồng. Mỗi mục có: bài toán, ví dụ đời thường, đầu vào → xử lý → đầu ra, quyết định quan trọng, hạn chế, câu hỏi hội đồng có thể gặp, và câu hỏi tự kiểm tra (gợi ý đáp án để riêng cuối mục).
+Cấu trúc: mục 0 là bản đồ tổng quan; mục 1 Bronze; mục 2 Silver (gồm các tầng chuẩn hóa); mục 3 Gold (đã viết code, đã nạp đầy đủ 15/11); mục 4 mở rộng hợp đồng. Mỗi mục có: bài toán, ví dụ đời thường, đầu vào → xử lý → đầu ra, quyết định quan trọng, hạn chế, câu hỏi hội đồng có thể gặp, và câu hỏi tự kiểm tra (gợi ý đáp án để riêng cuối mục).
 
 ---
 
@@ -17,7 +17,7 @@ EGP API (muasamcong.mof.gov.vn, POST search_prc)      [crawl TẠM DỪNG: theo 
 Bronze  data/bronze/<nguồn>/...  (JSONL thô, giữ nguyên payload; thiết bị đến published_date 2026-10-17)
    |  equipments_silver.py: FIELD_MAP, chuẩn hóa text/ ngày/ số
    v
-Silver  data/silver/equipments/  (Parquet theo chunk + CSV preview; ĐÃ ĐÓNG: run 20261031_222552_210629)
+Silver  data/silver/equipments/  (Parquet theo chunk + CSV preview; ĐÃ ĐÓNG: run 20261115_184419_043679 sau sửa định danh 15/11; trước đó 20261031_222552_210629)
    |  chuẩn hóa: units.py, origins.py, identity.py (identity_tier, comparison_key)
    |  src/gold_load.py: DuckDB đọc Parquet -> ghi PostgreSQL qua extension postgres
    v
@@ -37,7 +37,7 @@ Ví dụ đời thường cho cả luồng: kho hàng siêu thị. Xe tải ch�
 |---|---|---|---|
 | Crawl Bronze thiết bị | Đã làm (18/10), **đang tạm dừng**: theo chủ dự án, trang nguồn đã yêu cầu đăng nhập (**[reported]**, chưa có bằng chứng trong repo, chưa kiểm). Bronze thiết bị có `published_date` lớn nhất 2026-10-17 | Mục 1 | `logs/equipments_crawl_20261018_122623.log` ("Tổng số dòng đã có: 1001706"), `src/equipments_crawl.py` |
 | Bronze hợp đồng / nhà đầu tư | Đã làm (script + snapshot) | Mục 1 | `src/contracts_crawl.py`, `src/investors_crawl.py`, `docs/progress.md` (20/10) |
-| Silver thiết bị | **Đã xong, đã đóng** (run `20261031_222552_210629`, 1.001.706 dòng) | Mục 2 | `reports/silver/equipment_run_20261031_222552_210629.json`, `logs/equipments_silver_20261031_112520_812384.log`; số dùng cho báo cáo: `docs/report_facts.md` |
+| Silver thiết bị | **Đã xong, đã đóng** (run `20261115_145502_505214`, 1.001.706 dòng; chạy lại 15/11 cho sửa định danh, run trước `20261031_222552_210629`) | Mục 2, 5.4 | `reports/silver/equipment_run_20261031_222552_210629.json`, `logs/equipments_silver_20261031_112520_812384.log`; số dùng cho báo cáo: `docs/report_facts.md` |
 | Chuẩn hóa đơn vị (units) | Đã làm, đã chạy Silver (đợt tối ưu 31/10: quy cách, alias) | Mục 2.1 | `docs/data_rules.md`, `reports/silver_rules_tuning_v2/reconcile.json` |
 | Chuẩn hóa xuất xứ (origins) | Đã làm, đã chạy Silver (đợt tối ưu 31/10: quy tắc nhãn, lãnh thổ) | Mục 2.2 | `docs/data_rules.md`, `reports/silver_rules_tuning_v2/reconcile.json`, `reports/origin_divergence/` |
 | Định danh bước 1 (identity) | Đã làm, **đã tích hợp và chạy Silver** (26/10; thêm cụm tham chiếu 31/10) | Mục 2.3 | `reports/identity_profile/`, `tests/test_identity_rules.py`, `tests/test_silver_identity.py` |
@@ -48,9 +48,13 @@ Ví dụ đời thường cho cả luồng: kho hàng siêu thị. Xe tải ch�
 | Phân tích hợp đồng (khám phá chỉ đọc) | Đã làm | Mục 4 | `reports/contracts_progress/`, `reports/contracts_equipment_coverage/` |
 | Chẩn đoán vì sao `comparison_key` ít trùng (chỉ đọc, 11/11) | **Đã làm**: 2,89 dòng/key nhưng 64,98% key chỉ 1 dòng; không đề xuất sửa quy tắc | Mục 3.6 | `reports/key_fragmentation/REPORT.md` |
 | Mô phỏng gộp hãng có bằng chứng model chung (chỉ đọc, 12/11) | **Đã chạy mô phỏng**; chưa là quy tắc, cụm chờ chủ dự án soát | Mục 3.6b | `reports/manufacturer_merge_sim/REPORT.md`, `merge_review.csv` |
-| Schema Gold `sql/gold/01_schema.sql` (8 bảng chiều + fact) | **Đã viết; đã chạy** (DDL thực thi trong PostgreSQL 18.6 qua mọi lượt `--sample`); chưa chạy đầy đủ | Mục 3.1 | `docs/gold_design.md`, `reports/gold_load/` |
+| Xuất mẫu hãng/sản phẩm để soát tay (chỉ xuất, 12/11) | **Đã chạy**; chưa soát tay | Mục 3.6c | `reports/key_fragmentation/EXPORT_NOTES.md` |
+| Mô phỏng 3 sửa định danh: đơn vị đếm, hãng chứa nhau, model mô tả (chỉ đọc, 12/11) | **Đã chạy mô phỏng**; chưa soát tay, chưa là quy tắc | Mục 5 | `reports/identity_fix_sim/REPORT.md` |
+| Mô phỏng v3 (B siết, C chỉ cờ) + quyết định chốt 12/11 | **Đã chạy mô phỏng**; chưa soát tay, **chưa áp config** (hạn 18/11) | Mục 5.2 | `reports/identity_fix_sim/v3/REPORT.md`, `docs/project_context.md` |
+| Áp sửa định danh A/B/C vào Silver (15/11): alias, `identity_fixes.py`, `apply_unit_equivalence`, cột `model_mo_ta` | **Đã áp và chạy Silver** (run `20261115_184419_043679`); `--sample 24` 18/18; 237 test OK; luật tên đại diện cụm đã đổi 15/11; `base_unit` sửa theo bước A 15/11 | Mục 5.4, 5.5, 5.6 | `reports/identity_fix_sim/v4b/APPLY_RESULT.md`, `docs/data_rules.md` |
+| Schema Gold `sql/gold/01_schema.sql` (8 bảng chiều + fact) | **Đã viết; đã chạy đầy đủ** (DDL thực thi trong PostgreSQL 18.6; schema `gold` có 9 bảng sau lượt nạp 15/11) | Mục 3.1 | `docs/gold_design.md`, `reports/gold_load/` |
 | Bảng ánh xạ tỉnh cũ → mới (mã 411 duyệt 9/11) | **Đã làm** (105 cặp (mã, tên), 0 cặp trống); dùng trong mọi lượt mẫu | Mục 3.4 | `config/reference/tinh_cu_moi.csv`, `reports/gold_prep/build_tinh_cu_moi.py` |
-| Nạp Gold `src/gold_load.py` (gold_staging → đối chiếu → đổi tên) | **Đã viết, 31 test OK, chạy mẫu** (`--sample 5`: 80 dòng; `--sample 24`: 25.041 dòng; đều đạt 18/18 điều kiện). **Chưa nạp đầy đủ 1.001.706 dòng (tạm hoãn); chưa chạy trên Windows; schema `gold` chưa tồn tại** | Mục 3.3 | `reports/gold_load/reconcile_20261109_125328_sample.json`, `reconcile_20261111_200739_sample.json`, `tests/test_gold_load.py` |
+| Nạp Gold `src/gold_load.py` (gold_staging → đối chiếu → đổi tên) | **Đã viết, 31 test OK, chạy mẫu** (`--sample 5`: 80 dòng; `--sample 24`: 25.041 dòng; đều đạt 18/18 điều kiện). **Đã nạp đầy đủ 1.001.706 dòng trên Windows 15/11 (`reconcile_20261115_191641.json`, `passed_swapped`, 18/18, 83 s, RAM đỉnh 1.028,6 MB); schema `gold` đã tồn tại; test hiện 237 OK** | Mục 3.3, 5.7 | `reports/gold_load/reconcile_20261109_125328_sample.json`, `reconcile_20261111_200739_sample.json`, `tests/test_gold_load.py` |
 | Tầng 3 giá (`price_flag`, `mv_gia_san_pham`), `etl_run_log`, `run_pipeline.py`, Task Scheduler, dashboard Power BI, trang hỗ trợ lập giá gói thầu | **Chưa làm** (cột `price_flag` đã tạo, để NULL); hạn nộp cuối 12/2026 | Mục 3.7 | `docs/gold_design.md` |
 | Contracts Silver, OLAP | Kế hoạch | Mục 4 | `docs/project_context.md` |
 
@@ -61,8 +65,8 @@ Ví dụ đời thường cho cả luồng: kho hàng siêu thị. Xe tải ch�
 - Chưa làm (hướng phát triển): quy đổi ml/lít, g/kg; ~100.000 dòng xuất xứ cấu trúc dài; ghép `soLuuHanh` với dữ liệu Bộ Y tế; cờ giá ở Gold.
 - Nguyên nhân thiếu hãng/model ở ~30% dòng (tập trung 8/2023–1/2024): chủ dự án xác định do nguồn chứ không do crawler, nhưng phương pháp kiểm tra chưa ghi trong repo (xem `docs/data_rules.md`, "Giới hạn nguồn dữ liệu").
 - Quy tắc "đơn vị đã chuẩn hóa" (accepted/mapped/package_parsed, loại auto_corrected) cho `identity_tier` đã được chủ dự án xác nhận.
-- Gold: **chưa nạp đầy đủ lần nào**. Các con số "số dòng chiều" ở mục 3 là số **đếm từ Silver** bằng cùng điều kiện với code (đọc lại ngày 12/11, không ghi vào PostgreSQL), không phải số đã nạp. Chưa kiểm: `gold_load.py` trên Windows (đặc biệt cách đo RAM đỉnh bằng `PeakWorkingSetSize`), bước đổi tên schema trên `gold` thật, thời gian nạp đầy đủ (ước 2–5 phút là ngoại suy), Power BI Desktop nối PostgreSQL.
-- Lệch số cần biết: `docs/data_rules.md` còn ghi identified 643.152 và 238.761 `comparison_key` của run trước lần chạy cuối; run `20261031_222552_210629` cho 642.858 (64,18%) và 222.665 key (`docs/report_facts.md`, `docs/progress.md` mục "Lần chạy Silver cuối"). Học liệu này dùng số của run cuối, trừ chỗ ghi rõ là run trước.
+- Gold: **đã nạp đầy đủ 15/11** (mục 5.7). Các con số "số dòng chiều" ở mục 3 là số **đếm từ Silver ngày 12/11 (run `20261031_222552_210629`, 222.665 key)**, cũ hơn số đã nạp: chiều và fact thật ở mục 5.7 (`dim_san_pham` 206.206 từ Silver run `20261115_184419_043679`). Chưa kiểm: Power BI Desktop nối PostgreSQL, Tầng 3 giá (`price_flag` NULL).
+- Lệch số cần biết: từ 15/11 Silver là run `20261115_145502_505214` (identified 642.858, **206.205** `comparison_key`); các mục 2.3, 3 và 5.1–5.3 phía dưới còn trích số của run `20261031_222552_210629` (222.665 key) hoặc số mô phỏng, đó là số của run trước/mô phỏng và được ghi rõ ở từng chỗ. Số mới nhất: `docs/report_facts.md`, 5.4.
 - Đã có bằng chứng (không còn là hạn chế): số liệu donGia vs donGiaDuThau có script và output trong `reports/bronze_price_fields/` (26/10).
 
 ---
@@ -297,8 +301,8 @@ Mục này giải thích phần đã làm; thiết kế đầy đủ nằm ở [
 
 | Phần | Mức hiện tại | Ghi chú |
 |---|---|---|
-| `sql/gold/01_schema.sql` | Đã viết; đã chạy trong mọi lượt `--sample` | Chưa chạy đầy đủ |
-| `src/gold_load.py` | Đã viết; 31 test (hàm thuần) OK, toàn suite 179 test OK; chạy mẫu `--sample 5` (80 dòng) và `--sample 24` (25.041 dòng), cả hai đạt 18/18 điều kiện | Chưa nạp đầy đủ (tạm hoãn); chưa chạy trên Windows; chưa chạy bước đổi tên `gold_staging` → `gold` |
+| `sql/gold/01_schema.sql` | Đã viết; đã chạy trong mọi lượt `--sample` | Đã chạy đầy đủ 15/11 (xem 5.7) |
+| `src/gold_load.py` | Đã viết; 31 test (hàm thuần) OK, toàn suite 179 test OK; chạy mẫu `--sample 5` (80 dòng) và `--sample 24` (25.041 dòng), cả hai đạt 18/18 điều kiện | Đã nạp đầy đủ trên Windows 15/11 và đổi tên `gold_staging` → `gold` (xem 5.7); số test hiện 237 |
 | `config/reference/tinh_cu_moi.csv` | Đã sinh bằng script, 105 cặp (mã, tên), 0 cặp trống | Mã 411 do chủ dự án duyệt 9/11; các dòng còn lại khớp theo tên, chưa có ghi nhận soát toàn bộ |
 | Tầng 3 giá (`price_flag`, `mv_gia_san_pham`), `etl_run_log`, `run_pipeline.py`, Task Scheduler, Power BI, trang lập giá gói thầu | **Chưa làm** | Cột `price_flag` đã tạo, để NULL |
 
@@ -314,7 +318,7 @@ Mục này giải thích phần đã làm; thiết kế đầy đủ nằm ở [
 |---|---|---|
 | `dim_thoi_gian` | ngày đăng kết quả (`date_key` = yyyymmdd), lịch liên tục | 1.356 ngày (2023-01-31 → 2026-10-17) |
 | `dim_don_vi_mua` | `maCdt` | 1.890 |
-| `dim_san_pham` | `comparison_key` (chỉ dòng identified) | 222.665 |
+| `dim_san_pham` | `comparison_key` (chỉ dòng identified) | 206.205 (run 15/11; 222.665 ở run `20261031_222552_210629`) |
 | `dim_hang` | `manufacturer_key` (chỉ trạng thái accepted) | 21.431 |
 | `dim_nhom_hang` | (`product_group_l1`, `product_group_l2`) | 20 |
 | `dim_xuat_xu` | `origin_standard` | 77 (187.038 dòng, 18,67%, không có xuất xứ chuẩn → khóa -1) |
@@ -329,7 +333,7 @@ Hệ quả của D2: 358.848 dòng fact (pending 32.338 + unidentified 326.510, 
 
 **Ví dụ dữ liệu thật (đã chạy mẫu, không phải toàn tập)**: một lượt chạy thử riêng trên 6 file Parquet giữa kỳ (41.361 dòng, `reports/gold_load/reconcile_20261108_225834_sample.json`) dựng được `dim_san_pham` 26.168 sản phẩm (+ dòng -1), trong đó 1.081 sản phẩm gắn `is_generic_model` và 0 sản phẩm có `base_key` rỗng; 3.647 dòng fact (= 2.077 pending + 1.570 unidentified) trỏ tới `product_key = -1`. Lượt này chạy bằng script tạm chọn file giữa kỳ, **không** qua tham số `--sample`, và trước khi duyệt mã 411.
 
-**Hạn chế**: (1) `--sample N` lấy N file **đầu tiên** theo thứ tự chunk, mà các chunk đầu kỳ gần như rỗng (5 file = 80 dòng, 24 file = 25.041 dòng, đều **0 dòng identified**), nên đường dựng `dim_san_pham` chỉ được thử bằng lượt 6 file giữa kỳ nói trên; (2) tên hiển thị phổ biến nhất có thể không phải tên đúng; (3) `so_luong` không được cộng qua các đơn vị khác nhau; (4) hơn một phần ba dòng fact không có sản phẩm (khóa -1), nên mọi phân tích theo sản phẩm chỉ phủ 64,18% dòng.
+**Hạn chế**: (1) (đã sửa 15/11, xem 5.6) `--sample N` từng lấy N file **đầu tiên**, mà các chunk đầu kỳ không có dòng identified (5 file = 80 dòng, 24 file = 25.041 dòng, **0 dòng identified**) nên không kiểm được `dim_san_pham`; nay lấy N file trải đều theo thời gian gồm file gần nhất, và kiểm tra bất biến Silver luôn chạy trên toàn bộ file; (2) tên hiển thị phổ biến nhất có thể không phải tên đúng; (3) `so_luong` không được cộng qua các đơn vị khác nhau; (4) hơn một phần ba dòng fact không có sản phẩm (khóa -1), nên mọi phân tích theo sản phẩm chỉ phủ 64,18% dòng.
 
 **Tự kiểm tra**: (a) Grain của `fact_trung_thau` là gì và vì sao chọn mức đó? (b) Vì sao mọi bảng chiều đều có dòng khóa -1? (c) Khi nào "tên hiển thị = giá trị phổ biến nhất" gây hiểu nhầm?
 
@@ -367,7 +371,7 @@ Hệ quả của D2: 358.848 dòng fact (pending 32.338 + unidentified 326.510, 
 
 **Lỗi thật đã gặp và sửa trong lúc làm** (`docs/progress.md` mục 9/11): (1) `fact_id` NULL khi đẩy sang PostgreSQL (nay cấp tường minh rồi đặt lại bộ đếm); lượt đầy đủ thử ngày 8/11 theo kiến trúc cũ dừng đúng ở lỗi này, **không phải một lượt thành công** (`reconcile_20261108_224204.json`); (2) tổng `numeric` đọc về DuckDB thành DOUBLE làm lệch số lẻ, nay đọc dưới dạng chuỗi rồi so bằng `Decimal`; (3) nhân hai `DECIMAL(38,15)` trong DuckDB bị tràn, nên `gia_tri_uoc_tinh` được nhân phía PostgreSQL.
 
-**Hạn chế**: (1) chưa nạp đầy đủ, nên các điều kiện 1.001.706 và 222.665 mới chỉ nằm trong code; (2) bước đổi tên chưa chạy trên `gold` thật và không có test tự động; chú thích trong code nói đã thử trên schema tạm nhưng không còn script hay log kiểm trong repo; (3) 31 test chỉ phủ hàm thuần và đọc file (tách nhà thầu, tỉnh, `base_key`, `is_generic_model`, tách file DDL, chọn file Silver theo thứ tự chunk, kiểm `memory_limit`, đọc bảng ánh xạ tỉnh), không phủ luồng nạp vào PostgreSQL, `reconcile()` hay `swap_schemas()`; (4) "đối chiếu đạt" nghĩa là Gold **khớp Silver**, không phải Silver đúng nghiệp vụ; (5) RAM đỉnh trên Windows lấy từ `PeakWorkingSetSize`, chưa kiểm trên Windows thật; thời gian đầy đủ (ước 2–5 phút) là ngoại suy.
+**Hạn chế**: (1) (đã khác từ 15/11) điều kiện 1.001.706 đã đạt khi nạp đầy đủ, điều kiện số key nay là 206.205 (222.665 là của Silver cũ); (2) bước đổi tên đã chạy thật trên `gold` ngày 15/11 (`swapped` true) nhưng vẫn không có test tự động; chú thích trong code nói đã thử trên schema tạm nhưng không còn script hay log kiểm trong repo; (3) 31 test chỉ phủ hàm thuần và đọc file (tách nhà thầu, tỉnh, `base_key`, `is_generic_model`, tách file DDL, chọn file Silver theo thứ tự chunk, kiểm `memory_limit`, đọc bảng ánh xạ tỉnh), không phủ luồng nạp vào PostgreSQL, `reconcile()` hay `swap_schemas()`; (4) "đối chiếu đạt" nghĩa là Gold **khớp Silver**, không phải Silver đúng nghiệp vụ; (5) RAM đỉnh trên Windows lấy từ `PeakWorkingSetSize`: lượt đầy đủ 15/11 ghi 1.028,6 MB và 83 s (ước 2–5 phút trước đó là ngoại suy, cao hơn thực tế); chưa đối chiếu độc lập với bộ đo của Windows.
 
 **Ví dụ đời thường**: tòa soạn in nguyên một số báo mới mỗi sáng rồi mới đổi lên sạp, thay vì dán bản đính chính lên số hôm qua; máy in hỏng thì số hôm qua vẫn ở trên sạp. `gold_staging` là bản in thử; `gold` là sạp.
 
@@ -443,13 +447,25 @@ Bảng đầy đủ (phương án, đề xuất) ở [`docs/gold_design.md`](gol
 
 **Tự kiểm tra**: (a) Vì sao phải bỏ model `is_generic` và model quá ngắn khi tìm model chung? (b) Union-Find khác gì xét từng cặp riêng lẻ, và rủi ro của nó? (c) Số key chỉ giảm 0,68% thì nói gì về nguyên nhân đuôi dài?
 
+### 3.6c Xuất mẫu hãng và sản phẩm để soát tay (chỉ xuất dữ liệu)
+
+**Bài toán**: các số đo ở 3.6 và 3.6b chỉ nói "bao nhiêu", chưa cho thấy giá trị cụ thể. Để chủ dự án tự nhìn nguyên nhân phân mảnh, script `reports/key_fragmentation/export_manufacturer_samples.py` xuất bốn tập: 3.000 `manufacturer_raw` nhiều dòng nhất (kèm key, status, rule); mẫu theo 5 kiểu `manufacturer_raw` bất thường; 100 tên thiết bị phổ biến từ 2024-10 kèm các `comparison_key` của từng tên; 500 dòng identified ngẫu nhiên.
+
+**Luồng**: Silver (đọc một lần qua DuckDB) → gộp theo từng giá trị `manufacturer_raw` → phân loại bằng regex Python (a danh sách đánh số, b ≥2 nhãn như "hãng sản xuất"/"chủ sở hữu", c địa chỉ, d key số hoặc <3 ký tự, e từ đầu key có ≥5 key) → lấy 100 nhiều dòng nhất + 50 ngẫu nhiên cố định seed. Định nghĩa đầy đủ: `reports/key_fragmentation/EXPORT_NOTES.md`.
+
+**Số đo thật (đã chạy toàn Silver)**: kiểu e chiếm 498.201 dòng (49,74%) vì từ đầu như `roche` có nhiều key khác nhau (cùng hãng viết nhiều kiểu hoặc nhiều pháp nhân thật); kiểu a 716 dòng, b 3.921 dòng, c chỉ 90 dòng, d 2.782 dòng (phần lớn là hãng thật `3m`, `gc`). Mẫu a và b cho thấy `manufacturer_raw` có chứa danh sách nhiều hãng và nhãn "Hãng sản xuất … Chủ sở hữu …", và `manufacturer_key` của chúng vẫn là một chuỗi dài hoặc chỉ hãng đứng đầu.
+
+**Hạn chế**: regex là heuristic, chưa soát tay (kiểu c từng bắt nhầm "thành phố", "Mẫu số 21"); chưa nói mẫu nào là lỗi chuẩn hóa; không đề xuất sửa quy tắc.
+
+**Tự kiểm tra**: (a) Vì sao đếm theo giá trị raw và theo dòng cho hai bức tranh khác nhau? (b) Vì sao kiểu e không chứng minh được hãng bị chia nhỏ sai? (c) Regex nào dễ bắt nhầm và cách phát hiện?
+
 ### 3.7 Chưa làm (kế hoạch, không ghi như đã làm)
 
 Tầng 3 giá (`mv_gia_san_pham` và gắn `price_outlier`/`suspected_total`/`no_group`; khảo sát 31/10 trên key cũ cho 166 và 260 dòng, sẽ đo lại trên key mới), cờ `nhom_phan_tan`, bảng `etl_run_log`, `run_pipeline.py`, Windows Task Scheduler (D8–D9), Power BI Desktop (D10) và các trang dashboard (kể cả trang hỗ trợ lập giá gói thầu, D5), lượt chạy thử Silver và Gold trên Windows bằng `.venv`. Thiết kế của các phần này ở [`docs/gold_design.md`](gold_design.md) (mục "Tầng 3", "Vận hành định kỳ", "Phác thảo dashboard"); ở đây chỉ nêu để phân biệt với phần đã làm.
 
 ### Câu hỏi hội đồng có thể hỏi (mục 3, kèm gợi ý trả lời)
 
-1. **"Gold đã làm đến đâu?"** *Gợi ý*: schema và `gold_load.py` đã viết, test hàm thuần OK, đã chạy mẫu 5 và 24 file (đạt 18/18 điều kiện); chưa nạp đầy đủ vì đang chờ chẩn đoán `comparison_key`; Tầng 3 giá, lập lịch và dashboard chưa làm.
+1. **"Gold đã làm đến đâu?"** *Gợi ý*: schema và `gold_load.py` đã viết, test hàm thuần OK, đã chạy mẫu 5 và 24 file (đạt 18/18 điều kiện); đã nạp đầy đủ 15/11 (1.001.706 dòng fact, 18/18 điều kiện) sau khi chỉnh `comparison_key` và sửa `base_unit`; Tầng 3 giá (`price_flag`), lập lịch và dashboard chưa làm.
 2. **"Vì sao không có bảng cầu nối?"** *Gợi ý*: đo thấy mỗi dòng có 1 mã nhà thầu và chỉ 0,0843% dòng có từ 2 tỉnh; fan-out chỉ đáng lo khi nhiều dòng nhiều giá trị; có hàng rào: nếu xuất hiện dòng nhiều mã thì đối chiếu dừng.
 3. **"Làm sao biết Gold đúng?"** *Gợi ý*: đối chiếu số dòng, `source_id`, tổng `so_luong`/`don_gia` (Decimal), khóa ngoại và mã tỉnh với Silver; nhưng đó chỉ chứng minh Gold khớp Silver, độ đúng nghiệp vụ của key đo riêng ở Tầng 4 (mẫu 150 dòng).
 4. **"Vì sao dừng nạp Gold?"** *Gợi ý*: key ít trùng (64,98% key chỉ 1 dòng); đổi key sẽ đổi `dim_san_pham` và cờ giá, nên nạp thật sau khi chốt key.
@@ -486,6 +502,146 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 
 ---
 
+## Mục 5 — Sửa định danh: mô phỏng (5.1–5.3), áp vào Silver (5.4, 5.5), sự cố Gold (5.6) và nạp Gold đầy đủ (5.7)
+
+### Bài toán và vai trò trong đồ án
+`reports/key_fragmentation/product_split.csv` cho thấy cùng một sản phẩm bị tách thành nhiều `comparison_key` vì ba nguyên nhân: đơn vị đếm khác chữ (cái/bộ/ống...), tên hãng thừa mô tả ngành hoặc gõ sai token pháp nhân, và model viết dạng mô tả. Mục này ghi cách thử từng sửa **trong bộ nhớ** (không đụng Silver/config) để đo tác động trước khi chủ dự án quyết. Báo cáo: `reports/identity_fix_sim/REPORT.md`; nhật ký: `docs/progress.md` (mục 2026-11-12).
+
+### Đầu vào, đầu ra, luồng (script `reports/identity_fix_sim/simulate.py`, đã chạy toàn Silver run cuối)
+- **A. Đơn vị đếm tương đương theo giá**: trong cùng (hãng, `model_loose`), hai đơn vị trong {cái, chiếc, cây, sợi, bộ, ống} được coi là một nếu mỗi bên có ≥2 dòng giá > 0 và tỷ lệ giá trung vị trong [0,77; 1,3]; gộp bắc cầu bằng Union-Find. Lý do dùng giá: nếu "cái" và "bộ" cùng giá thì nhiều khả năng cùng một vật đếm; nếu bộ đắt gấp ~2 lần thì khác thật. Kết quả: 1.984 cặp đạt / 302 bị từ chối; 9.945 dòng đổi đơn vị.
+- **B. Hãng chứa nhau + model chung**: chuẩn hóa thử tên (bỏ cụm ngành, token pháp nhân, "việt nam" cuối), cặp ứng viên khi tập token của một bên nằm trong bên kia **và** có model chung (không generic, ≥4 ký tự). Kết quả: 1.350 cụm, 95.511 dòng đổi hãng; có cụm 41 tên nên cần soát tay.
+- **C. Model dạng mô tả**: đếm dòng `model_raw` có ≥3 từ có dấu, trùng phần lớn `equipment_name`, hoặc chứa "không có"/"theo"/"các cỡ": 30.624 dòng (4,76%). Chỉ đếm; loại khỏi identified chỉ là giả định ở kịch bản A+B+C.
+- **D. Tác động** (B0): key 222.665 → 220.786 (A) → 204.754 (A+B) → 185.033 (A+B+C); sản phẩm ≥100 lượt 216 → 234 → 292 → 291.
+
+### Ví dụ thật (đã chạy)
+`wenzhou jianda … | ak20811`: 65 dòng "cái" (giá trung vị 144.000) và 28 dòng "bộ" (253.375), tỷ lệ 1,76 → bị từ chối (không gộp). `nhựa y tế việt nam | btk3eco`: cái (171 dòng, 595) và ống (6 dòng, 646,5), tỷ lệ 1,09 → gộp.
+
+### Quyết định, giả định, hạn chế
+- Tỷ lệ giá lấy theo thứ tự đơn vị nhiều dòng làm mẫu số; bằng chứng ≥2 dòng giá mỗi bên là mỏng; hơn 4.000 cặp đơn vị không kiểm được nên không gộp.
+- B vẫn có thể nối hai pháp nhân khác nhau (công ty mẹ/con); chưa soát tay. C là heuristic.
+- Chưa chạy lại Silver; chưa kiểm tác động lên Gold và độ chính xác.
+
+### Câu hỏi tự kiểm tra
+(a) Vì sao dùng giá trung vị thay vì trung bình, và vì sao đòi ≥2 dòng giá mỗi bên? (b) Vì sao B đòi cả "tên chứa nhau" lẫn "model chung"? (c) Vì sao nói A+B+C giảm key nhưng chưa chứng minh sản phẩm đúng hơn?
+
+### Gợi ý đáp án
+(a) Trung vị ít bị ảnh hưởng giá lệch; 1 dòng không đủ để nói giá điển hình. (b) Tên chứa nhau một mình bắt cả công ty khác nhau; model chung là bằng chứng thêm cùng sản phẩm. (c) Giảm key chỉ là đếm lại; đúng/sai cần soát mẫu bằng tay (chưa làm).
+
+### 5.2 Bản v3: siết bằng chứng B, C chỉ gắn cờ, và quyết định đã chốt 12/11
+
+**Bài toán**: bản v2 gộp hãng có thể nối nhầm (cụm 41 tên, `nhựa y tế sài gòn` chung cụm với `nhựa y tế việt nam` nhờ model ngắn như `kr`). v3 siết để cụm tin cậy hơn trước khi chủ dự án soát. Báo cáo: `reports/identity_fix_sim/v3/REPORT.md`; quyết định: `docs/project_context.md` (bảng 12/11).
+
+**Luồng B v3** (`reports/identity_fix_sim/v3/simulate_v3.py`, đã chạy toàn Silver): (1) model chung chỉ tính khi `model_loose` có chữ số, ≥5 ký tự, không generic (≥3 hãng), và không thuộc tiêu chí C; (2) loại key hãng "rác" (chứa `làm từ`, `chất liệu`, số tờ khai/đăng ký, hoặc dài >80 ký tự); (3) cạnh Union-Find chỉ tạo khi hai key **chứa nhau trực tiếp và có model chung trực tiếp**; (4) sau Union-Find, cụm có hai thành viên không chứa nhau và không có model chung được in ra là "cụm nghi nối chuỗi" (A~B, B~C nhưng A và C không liên quan). C chỉ tính cờ `model_mo_ta`, không loại dòng.
+
+**Số đo thật**: 1.112 cụm, 89.177 dòng đổi hãng (v2: 1.350 cụm, 95.511 dòng); 170 cụm nghi nối chuỗi; `nhựa y tế sài gòn` không còn chung cụm với `nhựa y tế việt nam`; key 222.665 → 206.021 sau A+B (v2: 204.754): siết bằng chứng đổi lấy ít key hơn nhưng đáng tin hơn.
+
+**Quyết định liên quan (12/11, CDA duyệt)**: giữ cấu trúc hãng + model + đơn vị; áp A, B, C vào config sau khi soát `merge_review_v3.csv`, hạn 18/11. B thay quy tắc 25/10 "không gộp nhà máy ở nước khác" **cho mục đích so giá**: vì cần so giá theo thương hiệu, nên `roche diagnostic suzhou` được phép chung cụm với `roche diagnostic` nếu có model chung thật. Xuất xứ vẫn là chiều phân tích riêng (quyết định 23/10).
+
+**Hạn chế**: model hợp lệ vẫn chỉ là gợi ý; bỏ model ngắn/không có chữ số làm B bỏ sót cặp thật; cụm nghi nối chuỗi chỉ phát hiện cấu trúc, không chứng minh đúng chủ sở hữu; chưa áp vào config, chưa chạy lại Silver.
+
+**Tự kiểm tra**: (a) Chống nối chuỗi khác gì chỉ yêu cầu model chung? (b) Vì sao model `kr` không còn đủ làm bằng chứng? (c) Vì sao việc thay quy tắc 25/10 chỉ áp cho mục đích so giá và không đổi xuất xứ?
+
+**Gợi ý đáp án**: (a) Model chung giữa A-B và B-C không bảo đảm A-C liên quan; cạnh phải trực tiếp và cụm được kiểm lại. (b) Dưới 5 ký tự và không có chữ số nên dễ trùng giữa hãng khác nhau. (c) So giá cần gom thương hiệu; xuất xứ vẫn dùng để giải thích chênh lệch giá.
+
+### 5.3 Hai luật chung phòng nối nhầm (v4) và vì sao dừng trước khi ghi config
+
+**Bài toán**: chủ dự án chỉ soát tay một phần cụm gộp hãng; phần còn lại (~750 cụm) cần luật chung để không nối nhầm. (a) **Danh sách chặn**: key hãng chỉ gồm địa danh (tỉnh/thành Trung Quốc, Việt Nam) hoặc từ chung (`prime`, `suture`, `demo`...) không được làm bí danh hay cầu nối, vì cụm như `huaian helen` + `huaian angel` chỉ chung địa danh. (b) **Tên ghép**: key chứa hai hãng (dấu hiệu `csh`, `nsx`, `chủ sở hữu`, `oem`, `cho`, hoặc chứa trọn tên của hai cụm) chỉ được gắn vào một cụm, không được nối hai cụm, vì kiểu "A sản xuất cho B" sẽ kéo hai tập đoàn khác nhau vào cùng cụm. Báo cáo: `reports/identity_fix_sim/v4/REPORT.md`.
+
+**Luồng** (`reports/identity_fix_sim/v4/simulate_v4.py`, đã chạy toàn Silver): dựng lại cụm v3 (có assert khớp 1.112 cụm), rồi chạy bốn biến thể v3, v3+a, v3+b, v3+a+b và so từng cụm v3 với kết quả mới. Luật b làm hai bước: dựng cụm lõi không có tên ghép, rồi gắn mỗi tên ghép vào cụm có nhiều model chung nhất.
+
+**Số đo thật**: luật a đổi 27 cụm v3 (chặn 35 key trong cụm); luật b đổi 131 cụm; cả hai đổi 108 cụm; dòng đổi hãng 89.177 → 86.796; B0 gần như không đổi (206.021 → 206.560 key). Hai lỗi đã gặp: khớp địa danh theo token đơn chặn nhầm tên công ty (`an phú`, `bình an`); xem hai tên lồng nhau (`abbott`, `abbott ireland`) là hai hãng làm luật b cắt nhầm nhiều cụm. Cả hai đã sửa; tiêu chí "chứa tên hai cụm" vẫn nhiễu (`sharma ortho system`).
+
+**Quy trình và kỷ luật**: `verdict` là quyết định của chủ dự án; khi cột này trống (cả 363 dòng) thì không được thay bằng cột gợi ý và không ghi config. Quy ước đã chốt: cụm `verdict` trống mà gợi ý là `dong_y` coi là `dong_y` **sau khi** chủ dự án điền và xác nhận. Việc ghi config, chạy lại Silver, `gold_load.py --sample 24`, report_facts, test chưa làm (chờ `verdict`).
+
+**Hạn chế**: danh sách địa danh/từ chung do tôi soạn, có thể thiếu hoặc thừa; token `cho` có thể bắt nhầm; chưa soát tay 30 cụm đổi nhiều nhất.
+
+**Tự kiểm tra**: (a) Vì sao khớp địa danh theo cụm từ thay vì từng token? (b) Vì sao tên ghép chỉ được gắn vào một cụm? (c) Vì sao không dùng `goi_y_verdict` thay `verdict` khi cột `verdict` trống?
+
+**Gợi ý đáp án**: (a) Token như `an`, `phú`, `bình` là thành phần tên công ty; chỉ cụm nguyên tên tỉnh/thành mới là địa danh. (b) Nếu nối hai cụm thì mọi hãng của cụm này bị gộp sang cụm kia dù không liên quan (A~B, B~C). (c) Quyết định cuối là của chủ dự án; gợi ý chỉ tham khảo.
+
+### 5.4 Áp sửa định danh vào Silver (15/11): gộp hãng theo chủ sở hữu, đơn vị đếm theo giá, cờ model mô tả — **đã chạy Silver**
+
+**Bài toán**: giảng viên nhận xét sản phẩm so sánh được có ít lượt trùng (2–3). Chủ dự án giữ `comparison_key` = hãng | model | đơn vị nhưng sửa cách chuẩn hóa từng phần: gộp hãng cùng chủ sở hữu thương hiệu (B), coi đơn vị đếm tương đương khi giá gần nhau (A), gắn cờ model dạng mô tả (C). Đây là lần đầu các mô phỏng ở 5.1–5.3 được áp thật vào Silver.
+
+**Đầu vào, đầu ra, luồng**:
+- B: danh sách bí danh trong `config/manufacturer_aliases.json` (1.819 alias = 144 cũ + 1.675 mới), áp ở `identity.manufacturer_key` bằng đúng cơ chế alias cũ (tra một lần, không dây chuyền). Cụm gồm 363 cụm đã soát tay (verdict `dong_y`/`tach`/`loai_ten`, ưu tiên cao nhất) và ~750 cụm chưa soát (áp luật a: chặn tên trần; luật b: dấu hiệu tên ghép; luật gia công: tên ghép đứng riêng). Hàm thuần: `identity_fixes.build_alias_clusters`, `is_bare_name`, `is_compound_name`, `choose_representative`.
+- A: `equipments_silver.apply_unit_equivalence` chạy sau khi ghi xong mọi chunk, trước `apply_key_majority`; đọc từng file Parquet bằng pyarrow, gom giá theo (hãng, model_loose, đơn vị), quyết định bằng `identity_fixes.unit_equivalence_map` (trung vị giá trong [0,77; 1,3], >= 2 dòng giá mỗi bên), ghi lại `unit_compare` và `comparison_key`.
+- C: `identity_fixes.is_model_mo_ta` tính cột `model_mo_ta` ngay trong `transform_equipment`; không đổi `identity_tier`.
+
+**Quyết định quan trọng**: verdict tay ưu tiên hơn luật a, b; chặn tên trần chứ không chặn "ngành + địa danh" (`dược vật tư y tế hải dương` là công ty thật); tên ghép gia công "A sản xuất cho B" đứng riêng để không kéo hai tập đoàn vào một cụm; cổng dừng đặt trước khi áp (số cụm đổi, % dòng ở key >= 10, key lớn bị tác động) để biết lúc nào mô phỏng lệch.
+
+**Số đo thật (Silver chạy lại toàn bộ)**: `comparison_key` 222.665 → 206.205; % dòng identified ở key >= 10 dòng 42,07% → 46,08%; số key >= 100 dòng 216 → 289; `manufacturer_key` accepted 21.431 → 19.756. Mô phỏng dự đoán 206.542 / 45,98% / 288: lệch nhỏ vì mô phỏng tính A trước khi gộp hãng còn Silver tính A sau. Chi tiết: `reports/identity_fix_sim/v4b/APPLY_RESULT.md`.
+
+**Ví dụ thật**: `nhựa y tế việt nam|kr|bộ` (2 dòng) nay gộp vào `nhựa y tế việt nam|kr|cái` (giá trung vị gần nhau), còn `nhựa y tế sài gòn|kr|cái` (27 dòng) vẫn là hãng riêng. `Roche Diagnostics (Suzhou) Ltd` từ trước là `roche diagnostic suzhou` nay về `roche diagnostic` (đã chạy; test được sửa theo).
+
+**Hạn chế**: lúc đầu tên đại diện là key nhiều dòng nhất nên có đại diện kiểu `dược hậu giang chi nhánh nhà máy ...` (đã sửa ở 5.5); 325 cụm `dong_y` duyệt theo nhóm; A dựa trên >= 2 dòng giá mỗi bên (bằng chứng mỏng); chưa đo độ chính xác sau sửa.
+
+**Tự kiểm tra**: (a) Vì sao bước A phải chạy sau khi ghi mọi chunk và trước `apply_key_majority`? (b) Vì sao verdict tay ưu tiên hơn luật a, b và điều đó có thể gây gộp sai ở đâu? (c) Vì sao số key Silver (206.205) khác mô phỏng (206.542) dù cùng luật?
+
+**Gợi ý đáp án**: (a) A cần nhìn mọi dòng của (hãng, model) nên chỉ làm được sau khi có toàn bộ chunk; nhóm hàng (`key_majority`) dùng `comparison_key` nên phải đợi A xong. (b) Chủ dự án đã đọc cụm cụ thể; nhưng 325 cụm duyệt theo nhóm nên tên trần/tên ghép trong đó (35 key) vẫn gộp. (c) Mô phỏng tính A trên hãng gốc, Silver tính A trên hãng sau gộp nên có thêm nhóm đủ dòng giá để gộp.
+
+### 5.5 Đổi luật chọn tên đại diện cụm hãng và cho `gold_load.py` tự lấy run Silver (15/11) — **đã chạy Silver**
+
+**Bài toán**: sau 5.4, tên đại diện của cụm hãng là tên có nhiều dòng nhất, nên có cụm lấy tên nhà máy làm đại diện (`dược hậu giang chi nhánh nhà máy dược phẩm dhg tại hậu giang`, `ashitaka factory of terumo`). Tên này khó đọc trong báo cáo và làm test `dược phẩm dhg mtv` fail. Ngoài ra `gold_load.py` còn mặc định đúng run Silver cũ nên chạy lại Silver là nó dừng, phải truyền `--silver-run` bằng tay.
+
+**Luật mới (Phú Thanh, 15/11)**: đại diện = thành viên có nhiều dòng identified nhất, nhưng bỏ qua tên chứa từ chỉ địa điểm sản xuất (factory, plant, office, facility, division, operations, manufacturing, nhà máy, chi nhánh). Mọi tên trong cụm đều chứa các từ này thì giữ luật cũ; hòa thì theo thứ tự chữ. Danh sách từ nằm ở `config/alias_representative_rules.json`, không viết cứng trong code.
+
+**Luồng**: `identity_fixes.choose_representative` đọc config (`load_representative_rules`, `has_location_word` khớp theo token nguyên, nên `plantation` không bị tính là `plant`) → `reports/identity_fix_sim/v5_rep/regen_aliases.py` đọc cụm từ `v4b/B_clusters_v4b.csv`, dựng lại alias, assert luật cũ tái hiện đúng alias đang chạy rồi mới ghi `config/manufacturer_aliases.json` (alias chỉ tra một lần: đích là đại diện, không là khóa nguồn) → chạy lại Silver → so hai bộ Parquet.
+
+**Số đo thật**: 27/1.079 cụm đổi đại diện (22.078 dòng đổi nhãn `manufacturer_key`). Bất biến giữ đúng: `comparison_key` 206.205, 46,08% dòng identified ở key >= 10, 289 key >= 100 (trước và sau như nhau), 0 dòng đổi `identity_tier`, `unit_compare`, `model_loose`. `dược phẩm dhg mtv` → `dược phẩm dhg`, test cũ qua không sửa. Test 225 OK. `gold_load.py --sample 24` không truyền `--silver-run` tự lấy run `20261115_145502_505214` và đạt 18/18.
+
+**`gold_load.py`**: `--silver-run` mặc định rỗng; `resolve_silver_run` lấy run duy nhất trong mọi file Silver, dừng và liệt kê các run nếu có nhiều hơn một; truyền cờ thì Silver vẫn phải chỉ có đúng run đó.
+
+**Vì sao chọn cách này**: luật chỉ đổi nhãn nên số key không đổi và có thể dùng làm phép kiểm (lệch là có lỗi). Dừng khi có nhiều run chống nạp Gold từ Silver lẫn hai lần chạy (cùng `source_id` xuất hiện hai lần).
+
+**Hạn chế**: luật chỉ nhìn từ khóa, nên 79/106 cụm đáng ngờ vẫn giữ đại diện dài và vài đại diện mới là tên nhà máy không có từ khóa (`medtronic sofamor danek deggendorf`, `smiths medical asd`); 1 đại diện là biến thể gõ thiếu (`chi công ty tnhh dược phẩm quốc tế tại long an`). Danh sách ở `reports/identity_fix_sim/v5_rep/REPORT.md`. Nạp Gold đầy đủ trên Windows chưa chạy.
+
+**Tự kiểm tra**: (a) Vì sao số `comparison_key` phải giữ 206.205 sau khi đổi luật? (b) Vì sao `has_location_word` khớp theo token, không theo chuỗi con? (c) Vì sao `gold_load.py` dừng khi Silver có hai run thay vì lấy run mới nhất?
+
+**Gợi ý đáp án**: (a) Đại diện chỉ là nhãn của cả cụm; số nhóm (hãng, model, đơn vị) không đổi nên số key không đổi; lệch nghĩa là cụm bị tách hoặc gộp thêm. (b) Chuỗi con sẽ loại nhầm tên như `plantation` hay `officer`. (c) File của hai run lẫn nhau có thể chứa cùng dòng hai lần; lấy run mới nhất sẽ che lỗi Silver chưa dọn.
+
+### 5.6 Sự cố Gold đầy đủ: `comparison_key` có hai `base_unit` (15/11) — **đã chẩn đoán và đã sửa, chạy lại Silver**
+
+**Bài toán**: chạy `gold_load.py` đầy đủ trên Windows (Silver `20261115_175506_981847`) dừng ở bước dựng 8 bảng chiều: một `comparison_key` có hơn một `base_unit`. `--sample 24` trước đó đạt 18/18 vì 24 file đầu (đến 2023-06-30) không có dòng identified nào (nguồn chỉ có hãng từ 2024-10), nên không có sản phẩm nào để kiểm.
+
+**Cách chẩn đoán** (chỉ đọc, DuckDB 1GB): đếm số giá trị khác nhau của từng cột trong mỗi `comparison_key`, rồi đối chiếu `unit_compare` hiện tại với `unit_compare` của Silver trước bước A (bản sao 31/10) để biết dòng nào do A đổi. Mã: `reports/gold_key_uniqueness/diagnose*.py`.
+
+**Kết quả chẩn đoán**: 1.754/206.205 key vi phạm (51.427 dòng); chỉ `base_unit` (và `unit_standard`) lệch; 100% key vi phạm chứa dòng bị A đổi, 0 vi phạm ngoài A; 10.500 dòng bị A đổi đều có `base_factor` = 1 và giữ `base_unit` của đơn vị cũ. Nguyên nhân: `base_unit` tính từng dòng trong `transform_equipment` trước bước A, còn A là hậu xử lý nhiều dòng chạy sau và chỉ ghi lại `unit_compare` + `comparison_key`. Ví dụ thật: `abbott|1267305|cái` có 47 dòng `base_unit` = `cái` và 11 dòng `base_unit` = `bộ` (11 dòng này ban đầu là `bộ`, A gộp về `cái`).
+
+**Ví dụ đời thường (tự tạo)**: tiệm may đổi nhãn "áo" và "chiếc" thành một loại, nhưng cột "đơn vị đo" của vài phiếu vẫn ghi theo nhãn cũ; bảng tổng hợp theo loại thấy một loại có hai đơn vị đo và từ chối.
+
+**Cách sửa (Phú Thanh chọn phương án 1, 15/11)**: `apply_unit_equivalence` ghi thêm `base_unit` = `unit_compare` mới cho đúng các dòng nó đổi, qua hàm thuần `identity_fixes.rebase_unit_after_equivalence(base_unit, base_factor, đơn_vị_cũ, đơn_vị_mới)`; dòng bị đổi mà `base_factor` ≠ 1 hoặc `base_unit` ≠ đơn vị cũ thì dừng (ValueError), vì chỉ khi hệ số 1 thì đổi nhãn đơn vị mới không đổi giá quy đổi. D7 giữ nguyên (`lít` → `ml`, `kg` → `g` nhân 1000, hộp → đơn vị chứa; A không chạm các đơn vị này vì chỉ gộp nhóm đếm cái/chiếc/cây/sợi/bộ/ống). Silver chạy lại: run `20261115_184419_043679`.
+
+**Hai chốt chặn thêm trong `gold_load.py`**: (1) `--sample N` lấy N file trải đều theo thời gian, gồm file đầu và file gần nhất (hàm `spread_indices`), in danh sách file và số dòng identified trong mẫu; (2) `silver_invariant_checks` chạy các truy vấn gộp trên TOÀN BỘ Silver kể cả `--sample` (mỗi `comparison_key` một hãng/model/đơn vị/`base_unit`, `comparison_key` = hãng|model|đơn vị, dòng không identified không có key, identified có `base_unit` và `base_factor` > 0, `source_id` không trùng) và dừng trước khi dựng bảng nếu sai.
+
+**Số đo thật (sau sửa, Silver chạy lại trong sandbox)**: key vi phạm 1.754 → **0**; `base_key` phân biệt 206.149 → **204.284** (đúng dự đoán trước khi sửa); chỉ 10.500 dòng đổi `base_unit` và không cột nào khác đổi (`comparison_key`, `unit_compare`, `unit_standard`, `base_factor`, `price_per_base_unit`, nhóm hàng đều 0 dòng đổi). Bất biến giữ đúng: 1.001.706 dòng, 642.858 identified, 206.205 `comparison_key`, 46,08% dòng ở key >= 10, 289 key >= 100. `gold_load.py --sample 24` (mẫu mới: 117.100 dòng, 80.287 identified, 46.700 sản phẩm) 18/18; kiểm tra bất biến trên 183 file đạt; 237 test OK. Chi tiết: `reports/gold_key_uniqueness/REPORT.md`, `verify_after_fix_output.txt`.
+
+**Hạn chế**: `unit_standard` vẫn là đơn vị gốc của nguồn nên khác `unit_compare` ở 10.500 dòng (Gold không đọc cột này); bảng chiều và fact đầy đủ vẫn phải chạy trên Windows để xác nhận; kiểm tra bất biến chỉ bắt các lỗi đã nghĩ tới (key, base_unit, source_id), không thay thế lấy mẫu soát độ chính xác.
+
+**Tự kiểm tra**: (a) Vì sao `--sample 24` cũ đạt 18/18 mà bản đầy đủ dừng? (b) Vì sao chỉ cần đổi `base_unit` mà không đổi `base_factor` và `price_per_base_unit`? (c) Vì sao kiểm tra duy nhất phải chạy trên toàn Silver chứ không trên mẫu?
+
+**Gợi ý đáp án**: (a) 24 file đầu không có dòng identified nên `dim_san_pham` rỗng. (b) Các dòng bị A đổi đều có hệ số 1, nên giá chia 1 không đổi và chỉ nhãn đơn vị cần đổi; nếu hệ số khác 1 thì đổi nhãn sẽ làm sai giá quy đổi, vì vậy mã dừng. (c) Lỗi chỉ lộ khi hai dòng của cùng một key cùng nằm trong dữ liệu được kiểm; mẫu nhỏ có thể không chứa cả hai, còn truy vấn gộp trên toàn Silver chỉ tốn vài giây.
+
+### 5.7 Nạp Gold đầy đủ trên Windows (15/11) — **đạt, schema `gold` đã tồn tại**
+
+**Bài toán**: sau khi sửa `base_unit` (5.6) và chạy lại Silver (run `20261115_184419_043679`), chạy `gold_load.py` ở chế độ đầy đủ: dựng 8 bảng chiều + fact trong `gold_staging`, đối chiếu với Silver, rồi đổi tên thành `gold` trong một giao dịch. Chủ dự án chạy trên Windows (`--memory-limit 4GB --threads 4`, không truyền `--silver-run`); trợ lý đọc báo cáo và kiểm lại chỉ đọc từ sandbox.
+
+**Ví dụ đời thường (tự tạo)**: nhập kho một đợt hàng lớn: đếm phiếu nhập và cộng tiền đối chiếu với sổ gốc trước khi cho nhân viên dùng kho; nếu khớp mới đổi nhãn "kho tạm" thành "kho chính".
+
+**Kết quả** (`reports/gold_load/reconcile_20261115_191641.json`): `status` = `passed_swapped`; 18/18 điều kiện; bất biến Silver 9/9; 1.001.706 dòng fact; `dim_san_pham` 206.206 (206.205 key + dòng -1), `dim_hang` 19.757, `dim_nha_thau` 2.712, `dim_don_vi_mua` 1.891, `dim_thoi_gian` 1.357, `dim_tinh` 37, `dim_xuat_xu` 78, `dim_nhom_hang` 21; 83 giây; RAM đỉnh 1.028,6 MB. 358.848 dòng fact có `product_key` = -1 (= 326.510 unidentified + 32.338 pending); 642.858 dòng có sản phẩm. Số dòng chiều và fact khớp số đếm từ Silver; tổng `so_luong` và `don_gia` khớp từng chữ số.
+
+**Kiểm tra độc lập từ sandbox** (chỉ đọc, `ATTACH ... READ_ONLY`; `reports/gold_key_uniqueness/verify_gold_readonly.py`): schema `gold` có 9 bảng, `gold_staging` không còn; số dòng fact và `source_id` phân biệt khớp Silver đọc từ Parquet; 0 `comparison_key` có hai `base_unit`; 204.284 `base_key`; `price_flag` NULL ở mọi dòng (Tầng 3 chưa làm).
+
+**Lần chạy đầu thất bại**: 19:16:29 báo `OutOfMemoryException` sau 2 giây (`reconcile_20261115_191629.json`), chạy lại sau 12 giây thì đạt; nguyên nhân chưa xác định.
+
+**Vì sao bước kiểm bất biến ở 5.6 quan trọng**: lần chạy đầy đủ trước (18:12) dừng ngay ở bước dựng chiều vì lỗi `base_unit`, sau khi sửa và thêm kiểm tra trên toàn Silver thì lượt này qua; `--sample` mới (trải đều) cũng chứa dòng identified.
+
+**Hạn chế**: "đối chiếu đạt" là Gold khớp Silver, không phải Silver đúng nghiệp vụ; chưa kiểm Power BI nối `gold`; `price_flag` NULL; độ chính xác gộp hãng/A chưa lấy mẫu soát; nguyên nhân lần OOM đầu chưa rõ.
+
+**Tự kiểm tra**: (a) Vì sao `dim_san_pham` có 206.206 dòng mà Silver chỉ có 206.205 key? (b) Vì sao 358.848 dòng fact có `product_key` = -1? (c) Vì sao so tổng `so_luong` đủ chữ số quan trọng hơn so số dòng?
+
+**Gợi ý đáp án**: (a) Có thêm một dòng khóa -1 cho "không có sản phẩm". (b) Chỉ dòng identified (642.858) có `comparison_key`; 326.510 + 32.338 dòng còn lại không có sản phẩm. (c) Số dòng khớp vẫn có thể che việc đọc sai hoặc làm tròn giá trị; tổng khớp từng chữ số chứng tỏ số liệu không bị đổi khi nạp.
+
 ## Trạng thái xác minh của tài liệu này
 
 - Cập nhật 31/10: mục 0, 2.1, 2.2, 2.3 chỉnh theo đợt áp quy tắc (số liệu run `20261031_112520_812384`, bảng số tổng hợp ở `docs/report_facts.md`). Cập nhật 26/10: mục 0, 1, 2.3, 3, 4 được chỉnh theo hiện trạng; số liệu định danh từ run `20261026_001547_109203`; quy tắc định danh viện dẫn `docs/data_rules.md`.
@@ -493,6 +649,9 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 - Mục 2.1/2.2: số liệu từ log Silver 18/10 22:11 (units không đổi ở run 26/10; origins cập nhật trong `docs/data_rules.md`); hành vi từ code + test; divergence đã đối chiếu 20/10 (`reports/origin_divergence/`).
 - Mục 2.3: số liệu từ đo v1.5 (`reports/identity_profile/summary.json`) và run 26/10 (`reports/silver_identity_integration/reconcile.json`); hành vi từ `tests/test_identity_rules.py` và `tests/test_silver_identity.py`; toàn suite 82 test OK (26/10).
 - Cập nhật 12/11 (mục 0, 2.3 số identified, 3): đối chiếu với `src/gold_load.py`, `sql/gold/01_schema.sql`, `config/reference/tinh_cu_moi.csv`, `reports/gold_load/`, `reports/gold_prep/summary.json`, `reports/key_fragmentation/`, `docs/gold_design.md`, `docs/gold_setup.md`, `docs/progress.md`. Đã chạy lại trong lượt này (chỉ đọc): toàn suite test (179 OK) và đếm số dòng chiều/mã tỉnh trên Silver đủ bằng `select_silver_files`, `make_silver_view`, `build_lookups` của `gold_load.py` (không ghi PostgreSQL). **Không** chạy lại: các lượt `--sample`, `measure_bridges.py`, `analyze.py` (số lấy từ file kết quả đã có). Phần "crawl tạm dừng vì trang nguồn yêu cầu đăng nhập" là lời chủ dự án, chưa kiểm.
-- Mục 3: đã viết code và chạy mẫu, chưa nạp đầy đủ; ví dụ "đã chạy mẫu" đều ghi rõ nguồn là file `reconcile_*_sample.json`; ví dụ đời thường là minh họa, không phải dữ liệu.
+- Mục 3 (cập nhật 15/11): đã nạp đầy đủ, xem 5.7; phần số dòng chiều ở mục 3 là số cũ từ Silver 12/11. Trước đó: đã viết code và chạy mẫu; ví dụ "đã chạy mẫu" đều ghi rõ nguồn là file `reconcile_*_sample.json`; ví dụ đời thường là minh họa, không phải dữ liệu.
 - Mục 4: từ báo cáo 20/10 (`reports/contracts_progress/`).
+- Mục 5.6 (15/11): số đo từ `reports/gold_key_uniqueness/` (chẩn đoán trên Silver run `20261115_175506_981847`; kiểm tra sau sửa trên run `20261115_184419_043679`); `gold_load.py --sample 24` mẫu mới 18/18; Gold đầy đủ trên Windows chưa chạy lại.
+- Mục 5.7 (15/11): số từ `reports/gold_load/reconcile_20261115_191641.json` (chủ dự án chạy trên Windows) và `reports/gold_key_uniqueness/verify_gold_readonly_output.txt` (sandbox, chỉ đọc); thời gian và RAM lấy từ file, không đo lại.
+- Mục 5.4, 5.5 (15/11): số đo từ `reports/identity_fix_sim/v4b/APPLY_RESULT.md` và `reports/identity_fix_sim/v5_rep/` (`metrics_*.json`, `verify_label_only.txt`, `REPORT.md`), chạy thật trên Silver run `20261115_145502_505214`; test 225 OK; `gold_load.py --sample 24` 18/18. Ví dụ đời thường trong tự kiểm tra là minh họa. Chưa kiểm: nạp Gold đầy đủ, Windows, độ chính xác gộp hãng.
 - Các ví dụ "tự tạo" được ghi rõ trong từng mục; ví dụ kẹp rốn KR/TNT là dữ liệu thật từ `sample_kr_tnt_66300.csv` (lần đo 23/10).

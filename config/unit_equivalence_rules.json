@@ -1,0 +1,7 @@
+{
+  "description": "Đơn vị đếm tương đương theo bằng chứng giá (A). Chủ dự án duyệt 12/11/2026 (docs/project_context.md, bảng Quyết định đã chốt).",
+  "count_units": ["cái", "chiếc", "cây", "sợi", "bộ", "ống"],
+  "min_priced_rows_per_unit": 2,
+  "median_ratio_min": "0.77",
+  "median_ratio_max": "1.3"
+}

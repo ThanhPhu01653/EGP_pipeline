@@ -1,6 +1,6 @@
 # Thiết lập PostgreSQL cho Gold (PostgreSQL 18.6 trên Windows)
 
-Dự án chạy trên Windows; Docker chỉ dùng để cô lập Hermes (sandbox). Gold dùng **PostgreSQL 18.6 cài sẵn trên Windows** (cổng 5432, database `egp_gold`, user `egp`). Lập lịch dùng Windows Task Scheduler (làm sau). Phạm vi tài liệu này: tạo role/database, điền `.env`, kiểm tra kết nối, nối Power BI. Chưa nạp dữ liệu Gold. Thiết kế: [`gold_design.md`](gold_design.md); quyết định: bảng "Quyết định đã chốt" trong `project_context.md`.
+Dự án chạy trên Windows; Docker chỉ dùng để cô lập Hermes (sandbox). Gold dùng **PostgreSQL 18.6 cài sẵn trên Windows** (cổng 5432, database `egp_gold`, user `egp`). Lập lịch dùng Windows Task Scheduler (làm sau). Phạm vi tài liệu này: tạo role/database, điền `.env`, kiểm tra kết nối, nối Power BI. **Gold đã nạp đầy đủ ngày 15/11/2026** (schema `gold` có 8 bảng chiều + `fact_trung_thau`, 1.001.706 dòng fact, từ Silver run `20261115_184419_043679`; kết quả ở mục "Kết quả nạp đầy đủ 15/11" bên dưới). Thiết kế: [`gold_design.md`](gold_design.md); quyết định: bảng "Quyết định đã chốt" trong `project_context.md`.
 
 Hai nơi chạy script, cùng một `.env`:
 
@@ -63,7 +63,7 @@ cd /project && PGHOST=host.docker.internal .venv-docker/bin/python reports/gold_
 
 ## 3b. Dựng bảng chiều và fact Gold (`src/gold_load.py`)
 
-Đọc Silver (`data/silver/equipments/`, **mọi** file phải chỉ có đúng run `20261031_222552_210629`, sai thì dừng), dựng 8 bảng chiều + `fact_trung_thau` trong schema `gold_staging` (DDL: `sql/gold/01_schema.sql`), đối chiếu, rồi **chỉ khi đạt hết** mới xóa `gold` cũ và đổi tên `gold_staging` thành `gold` trong một giao dịch. Không đạt thì dừng, `gold` cũ giữ nguyên và `gold_staging` được giữ lại để xem. Dùng đúng `.env` ở mục 2. Không chạy crawler hay Silver. Cột `price_flag` để NULL (Tầng 3 làm sau).
+Đọc Silver (`data/silver/equipments/`, **mọi** file phải chỉ có đúng run `--silver-run`; không truyền `--silver-run` thì tự lấy run duy nhất trong Silver — hiện là `20261115_184419_043679` — và dừng nếu có nhiều hơn một run; truyền `--silver-run ID` thì Silver phải chỉ có đúng run đó, sai thì dừng), dựng 8 bảng chiều + `fact_trung_thau` trong schema `gold_staging` (DDL: `sql/gold/01_schema.sql`), đối chiếu, rồi **chỉ khi đạt hết** mới xóa `gold` cũ và đổi tên `gold_staging` thành `gold` trong một giao dịch. Không đạt thì dừng, `gold` cũ giữ nguyên và `gold_staging` được giữ lại để xem. Dùng đúng `.env` ở mục 2. Không chạy crawler hay Silver. Cột `price_flag` để NULL (Tầng 3 làm sau).
 
 ### Lệnh chạy đầy đủ (chủ dự án, trên Windows)
 
@@ -114,7 +114,12 @@ Mỗi lượt ghi `reports/gold_load/reconcile_<yyyymmdd_hhmmss>.json` (giờ Vi
 cd /project && PGHOST=host.docker.internal .venv-docker/bin/python src/gold_load.py --sample 5
 ```
 
-`--sample N` chỉ đọc N file Parquet đầu tiên (theo thứ tự chunk, đọc từ ngày trong tên file, không theo tên thư mục), đối chiếu với đúng phần đã đọc, **chỉ dựng `gold_staging`, không bao giờ đổi tên sang `gold`**. Hạn chế của mẫu đầu: các chunk đầu kỳ gần như rỗng (đã đo: `--sample 5` chỉ 80 dòng, `--sample 24` là 25.041 dòng, đều chưa có dòng `identified` nên `dim_san_pham` chỉ có dòng -1). Muốn mẫu cỡ 25.000 dòng phải dùng `--sample 24`. Mỗi lượt `--sample` xóa và dựng lại `gold_staging`. Không chạy chế độ đầy đủ trong sandbox.
+`--sample N` (đổi 15/11) chỉ đọc N file Parquet **trải đều theo thời gian**, gồm file đầu và file gần nhất (N = 1: file gần nhất; thứ tự chunk đọc từ ngày trong tên file, không theo tên thư mục), in danh sách file được chọn và số dòng `identified` trong mẫu (cảnh báo nếu bằng 0), đối chiếu với đúng phần đã đọc, **chỉ dựng `gold_staging`, không bao giờ đổi tên sang `gold`**. Lý do đổi: N file đầu (đến 2023-06-30) không có dòng `identified` nào vì nguồn chỉ có hãng từ 2024-10, nên `--sample 24` cũ không bắt được lỗi `base_unit` 15/11. `--sample 24` mới: 80.287 dòng identified trong 117.100 dòng. **Kiểm tra bất biến Silver luôn chạy trên TOÀN BỘ file, kể cả `--sample`** (truy vấn gộp: mỗi `comparison_key` đúng 1 hãng/`model_loose`/`unit_compare`/`base_unit`; `comparison_key` = hãng|model|đơn vị; dòng không identified không có key; identified có `base_unit` và `base_factor` > 0; `source_id` không trùng), sai thì dừng trước khi dựng bảng. Mỗi lượt `--sample` xóa và dựng lại `gold_staging`. Không chạy chế độ đầy đủ trong sandbox.
+
+### Kết quả nạp đầy đủ 15/11
+
+Chủ dự án chạy `gold_load.py --memory-limit 4GB --threads 4` trên Windows (không truyền `--silver-run`; tự lấy run `20261115_184419_043679`): `reports/gold_load/reconcile_20261115_191641.json` status `passed_swapped`, **18/18 điều kiện đạt**, bất biến Silver 9/9, 83 giây, RAM đỉnh 1.028,6 MB (DuckDB lúc cuối 79,8 MB). Số dòng: `fact_trung_thau` 1.001.706; `dim_san_pham` 206.206; `dim_hang` 19.757; `dim_nha_thau` 2.712; `dim_don_vi_mua` 1.891; `dim_thoi_gian` 1.357; `dim_tinh` 37; `dim_xuat_xu` 78; `dim_nhom_hang` 21. Sandbox kiểm lại chỉ đọc (ATTACH READ_ONLY): schema `gold` tồn tại, `gold_staging` không còn, số dòng và tổng khớp Silver (`reports/gold_key_uniqueness/verify_gold_readonly_output.txt`). `price_flag` còn NULL (Tầng 3 chưa làm). Lần chạy đầu 19:16:29 báo `OutOfMemoryException` sau 2 giây (nguyên nhân chưa xác định); chạy lại đạt. Không có trạng thái "tạm hoãn" nào còn hiệu lực.
+
 
 ### Test
 

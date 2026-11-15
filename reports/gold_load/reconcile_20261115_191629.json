@@ -1,0 +1,32 @@
+{
+  "silver_run": "20261115_184419_043679",
+  "silver_run_requested": false,
+  "mode": "full",
+  "started_at": "2026-11-15T19:16:29+07:00",
+  "status": "error",
+  "swapped": false,
+  "memory_limit": "4GB",
+  "threads": 4,
+  "batch_files": 20,
+  "server_version": "PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "error": "OutOfMemoryException: Out of Memory Error: Allocation failure",
+  "finished_at": "2026-11-15T19:16:31+07:00",
+  "timings": [
+    {
+      "step": "DuckDB: nạp extension postgres và ATTACH PostgreSQL",
+      "seconds": 1.21,
+      "peak_rss_mb_so_far": 69.9
+    },
+    {
+      "step": "Silver: kiểm tra mọi file chỉ có đúng một run (trùng --silver-run nếu có truyền)",
+      "seconds": 0.44,
+      "peak_rss_mb_so_far": 144.3
+    },
+    {
+      "step": "Silver: kiểm tra bất biến trên toàn bộ file (truy vấn gộp)",
+      "seconds": 0.23,
+      "peak_rss_mb_so_far": 236.4
+    }
+  ],
+  "peak_rss_mb": 236.4
+}

@@ -117,7 +117,8 @@ class IdentityRulesTests(unittest.TestCase):
             ("mtv dược phẩm opc bình dương", "dược phẩm opc bình dương"),
             ("dược phẩm dhg mtv", "dược phẩm dhg"),
             ("một thành viên an phúc gia lai", "an phúc gia lai"),
-            ("tổng công ty cổ phần y tế danameco", "y tế danameco"),
+            # "y tế danameco" -> "danameco" là alias duyệt 12/11 (cùng công ty, bỏ cụm ngành); phần cắt pháp nhân vẫn đúng.
+            ("tổng công ty cổ phần y tế danameco", "danameco"),
         ]
         for value, expected in cases:
             with self.subTest(value=value):
@@ -176,8 +177,10 @@ class IdentityRulesTests(unittest.TestCase):
         # Mẫu thật "roche diagnostics (suzhou) ltd" (tự tạo theo pattern thật):
         # nội dung trong ngoặc phải giữ lại để phân biệt nhà máy/xuất xứ.
         result = identity.manufacturer_key("Roche Diagnostics (Suzhou) Ltd")
-        self.assertEqual(result["manufacturer_key"], "roche diagnostic suzhou")
-        self.assertNotEqual(result["manufacturer_key"], "roche diagnostic")
+        # Từ 12/11 (thay quy tắc 25/10 "không gộp nhà máy ở nước khác" cho mục đích so giá): nhà máy cùng chủ sở hữu thì gộp,
+        # alias duyệt "roche diagnostic suzhou" -> "roche diagnostic" (config/manufacturer_aliases.json).
+        self.assertEqual(result["manufacturer_key"], "roche diagnostic")
+        self.assertEqual(result["manufacturer_rule"], "manufacturer_alias_v1")
 
     def test_manufacturer_real_approved_alias_applied_last(self):
         # Alias duyệt áp CUỐI CÙNG; đích alias không bị cắt quốc gia tiếp.
@@ -196,9 +199,11 @@ class IdentityRulesTests(unittest.TestCase):
         # dấu phẩy ngay trước trong chuỗi gốc; dấu gạch nằm TRONG tên nước
         # không phải dấu phân cách.
         result = identity.manufacturer_key("beckman coulter ireland inc., ai-len")
-        self.assertEqual(result["manufacturer_key"], "beckman coulter ireland")
+        # Cắt tên nước vẫn đúng (manufacturer_country_cut); sau đó alias duyệt 12/11 gộp công ty con về "beckman coulter"
+        # (cùng chủ sở hữu thương hiệu), nên rule cuối cùng là alias.
         self.assertEqual(result["manufacturer_country_cut"], "ai len")
-        self.assertEqual(result["manufacturer_rule"], "manufacturer_country_strip_v1")
+        self.assertEqual(result["manufacturer_key"], "beckman coulter")
+        self.assertEqual(result["manufacturer_rule"], "manufacturer_alias_v1")
 
     def test_manufacturer_real_hyphen_inside_country_not_separator_alone(self):
         # Tự tạo (tên thật làm nền): "ai-len" đứng cuối KHÔNG có dấu phân cách

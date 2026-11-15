@@ -1,0 +1,47 @@
+{
+  "silver_run": "20261115_175506_981847",
+  "silver_run_requested": false,
+  "mode": "full",
+  "started_at": "2026-11-15T18:12:09+07:00",
+  "status": "stopped",
+  "swapped": false,
+  "memory_limit": "4GB",
+  "threads": 4,
+  "batch_files": 20,
+  "server_version": "PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "silver_rows": 1001706,
+  "silver_files_read": 183,
+  "silver_files_total": 183,
+  "first_file": "equipments_2023-01-01_2023-01-08.parquet",
+  "last_file": "equipments_2026-10-17_2026-10-24.parquet",
+  "error": "DỪNG: comparison_key có hãng/model_loose/unit_compare/base_unit không duy nhất, vd ['3m|1294|ống', 'abbott medical costa rica ltda irvine biomedical inc a st jude medical|a70112585785|bộ', 'abbott|1267305|cái']",
+  "finished_at": "2026-11-15T18:12:14+07:00",
+  "timings": [
+    {
+      "step": "DuckDB: nạp extension postgres và ATTACH PostgreSQL",
+      "seconds": 1.04,
+      "peak_rss_mb_so_far": 69.3
+    },
+    {
+      "step": "Silver: kiểm tra mọi file chỉ có đúng một run (trùng --silver-run nếu có truyền)",
+      "seconds": 0.1,
+      "peak_rss_mb_so_far": 142.8
+    },
+    {
+      "step": "Silver: mở 183/183 file (view, không nạp vào RAM)",
+      "seconds": 0.24,
+      "peak_rss_mb_so_far": 241.3
+    },
+    {
+      "step": "Dựng bảng tra nhà thầu và địa điểm (hàm split_supplier, province_summary)",
+      "seconds": 0.79,
+      "peak_rss_mb_so_far": 241.3
+    },
+    {
+      "step": "Dựng 8 bảng chiều trong DuckDB",
+      "seconds": 2.41,
+      "peak_rss_mb_so_far": 1024.9
+    }
+  ],
+  "peak_rss_mb": 1024.9
+}

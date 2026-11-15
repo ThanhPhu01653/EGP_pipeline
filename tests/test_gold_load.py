@@ -4,6 +4,8 @@ Chạy: cd /project && PYTHONPATH=src .venv-docker/bin/python -m unittest tests.
 (Windows: set PYTHONPATH=src rồi .venv\\Scripts\\python.exe -m unittest tests.test_gold_load -v)
 Dữ liệu trong test là TỰ TẠO theo dạng thật của Silver (chuỗi JSON); riêng test cuối đọc config/reference/tinh_cu_moi.csv thật (chỉ đọc).
 """
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -132,11 +134,34 @@ class SilverFileSelectionTests(unittest.TestCase):
         self.assertEqual(names, ["equipments_2023-12-25_2023-12-31.parquet", "equipments_2024-02-01_2024-02-08.parquet",
                                  "equipments_2024-02-09_2024-02-16.parquet", "equipments_2024-10-01_2024-10-08.parquet"])
 
-    def test_sample_takes_first_n_chunks(self):
-        d = self._make([f"year_2023/month_1/equipments_2023-01-{a:02d}_2023-01-{b:02d}.parquet" for a, b in ((1, 8), (9, 16), (17, 24))])
-        self.assertEqual([f.name for f in g.select_silver_files(d, 2)],
-                         ["equipments_2023-01-01_2023-01-08.parquet", "equipments_2023-01-09_2023-01-16.parquet"])
-        self.assertEqual(len(g.select_silver_files(d, 99)), 3)
+    def test_sample_is_spread_over_time_and_includes_first_and_latest_chunk(self):
+        # 10 chunk giả (tên theo tuần); N=4 phải gồm chunk đầu, chunk gần nhất và trải đều, KHÔNG phải 4 chunk đầu.
+        names = [f"year_2024/month_{m}/equipments_2024-{m:02d}-01_2024-{m:02d}-08.parquet" for m in range(1, 11)]
+        d = self._make(names)
+        got = [f.name for f in g.select_silver_files(d, 4)]
+        self.assertEqual(got, ["equipments_2024-01-01_2024-01-08.parquet", "equipments_2024-04-01_2024-04-08.parquet",
+                               "equipments_2024-07-01_2024-07-08.parquet", "equipments_2024-10-01_2024-10-08.parquet"])
+        self.assertEqual(got, sorted(got))                                 # vẫn theo thứ tự thời gian
+        self.assertEqual([f.name for f in g.select_silver_files(d, 1)], ["equipments_2024-10-01_2024-10-08.parquet"])   # N=1: file gần nhất
+        self.assertEqual(len(g.select_silver_files(d, 99)), 10)
+        self.assertEqual(len(g.select_silver_files(d, 10)), 10)
+
+    def test_spread_indices_properties(self):
+        for total in (1, 2, 3, 24, 183):
+            for n in range(1, min(total, 30) + 1):
+                with self.subTest(total=total, n=n):
+                    idx = g.spread_indices(total, n)
+                    self.assertEqual(len(idx), n)
+                    self.assertEqual(len(set(idx)), n)                      # không trùng
+                    self.assertEqual(idx, sorted(idx))
+                    self.assertEqual(idx[-1], total - 1)                    # luôn gồm file gần nhất
+                    if n >= 2:
+                        self.assertEqual(idx[0], 0)                         # gồm cả file đầu
+        # --sample 24 trên 183 file: gồm file gần nhất, khoảng cách đều (7 hoặc 8 file)
+        idx = g.spread_indices(183, 24)
+        self.assertEqual({b - a for a, b in zip(idx, idx[1:])}, {7, 8})
+        with self.assertRaises(ValueError):
+            g.spread_indices(10, 0)
 
     def test_sample_must_be_positive(self):
         with self.assertRaises(ValueError):
@@ -145,6 +170,105 @@ class SilverFileSelectionTests(unittest.TestCase):
     def test_unknown_file_names_go_last(self):
         d = self._make(["x/zzz.parquet", "x/equipments_2023-01-01_2023-01-08.parquet"])
         self.assertEqual([f.name for f in g.select_silver_files(d)], ["equipments_2023-01-01_2023-01-08.parquet", "zzz.parquet"])
+
+
+class SilverInvariantTests(unittest.TestCase):
+    """Kiểm tra bất biến Silver (truy vấn gộp, chạy trên toàn Silver kể cả --sample). Dòng TỰ TẠO."""
+
+    COLS = ("source_id", "comparison_key", "manufacturer_key", "model_loose", "unit_compare", "base_unit", "base_factor", "identity_tier")
+
+    @staticmethod
+    def row(i, unit="cái", base_unit="cái", factor=1, tier="identified", key="auto", mk="hãng x", ml="m1"):
+        ck = f"{mk}|{ml}|{unit}" if key == "auto" else key
+        if tier != "identified":
+            ck = None if key == "auto" else key
+        return (str(i), ck, mk, ml, unit, base_unit, factor, tier)
+
+    def run_checks(self, files_rows):
+        import duckdb
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        con = duckdb.connect()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                paths = []
+                for n, rows in enumerate(files_rows):
+                    cols = list(zip(*rows)) if rows else [[] for _ in self.COLS]
+                    types = [pa.string(), pa.string(), pa.string(), pa.string(), pa.string(), pa.string(), pa.int64(), pa.string()]
+                    table = pa.table({c: pa.array(list(v), t) for c, v, t in zip(self.COLS, cols, types)})
+                    p = Path(tmp) / f"f{n}.parquet"
+                    pq.write_table(table, p)
+                    paths.append(p)
+                paths_sql = ", ".join(g.sql_literal(p.as_posix()) for p in paths)
+                con.execute(f"create view silver_all as select * from read_parquet([{paths_sql}], union_by_name=true)")
+                return {c["name"]: c for c in g.silver_invariant_checks(con)}, paths
+        finally:
+            con.close()
+
+    def test_clean_silver_passes_every_check(self):
+        checks, _ = self.run_checks([[self.row(1), self.row(2), self.row(3, tier="unidentified")], [self.row(4, unit="bộ", base_unit="bộ")]])
+        self.assertTrue(all(c["ok"] for c in checks.values()), [c for c in checks.values() if not c["ok"]])
+
+    def test_two_base_units_in_one_comparison_key_is_caught_even_across_files(self):
+        # Đúng lỗi thật 15/11: bước A đổi unit_compare "ống" -> "cái" nhưng base_unit vẫn là "ống".
+        files = [[self.row(1), self.row(2)], [self.row(3, unit="cái", base_unit="ống")]]
+        checks, _ = self.run_checks(files)
+        main = checks["mỗi comparison_key (identified) có đúng 1 hãng, 1 model_loose, 1 unit_compare, 1 base_unit"]
+        self.assertFalse(main["ok"])
+        self.assertEqual(main["value"], 1)
+        self.assertEqual(main["examples"], ["hãng x|m1|cái"])
+        self.assertEqual(checks["  - số comparison_key có hơn 1 base_unit"]["value"], 1)
+        self.assertEqual(checks["  - số comparison_key có hơn 1 unit_compare"]["value"], 0)
+
+    def test_comparison_key_not_equal_to_parts_is_caught(self):
+        checks, _ = self.run_checks([[self.row(1), self.row(2, key="hãng x|m1|bộ")]])
+        self.assertFalse(checks["comparison_key = hãng|model_loose|unit_compare ở mọi dòng identified"]["ok"])
+
+    def test_non_identified_with_key_and_missing_base_unit_are_caught(self):
+        checks, _ = self.run_checks([[self.row(1, tier="pending", key="hãng x|m1|cái")]])
+        self.assertFalse(checks["dòng không identified có comparison_key"]["ok"])
+        checks, _ = self.run_checks([[self.row(1, base_unit=None)], [self.row(2, factor=0, unit="bộ", base_unit="bộ")]])
+        self.assertEqual(checks["dòng identified thiếu base_unit hoặc base_factor <= 0"]["value"], 2)
+
+    def test_duplicate_source_id_across_files_is_caught(self):
+        checks, _ = self.run_checks([[self.row(1)], [self.row(1, unit="bộ", base_unit="bộ")]])
+        self.assertEqual(checks["source_id không trùng trong toàn bộ Silver (số dòng - số source_id phân biệt)"]["value"], 1)
+
+    def test_main_runs_invariants_on_all_files_not_on_the_sample(self):
+        # Không có PostgreSQL trong test: kiểm cấu trúc main(): bất biến chạy với all_files (toàn bộ), trước khi dựng view mẫu.
+        import inspect
+        src = inspect.getsource(g.main)
+        self.assertIn("run_silver_invariants(con, all_files)", src)
+        self.assertNotIn("run_silver_invariants(con, files)", src)
+        self.assertLess(src.index("run_silver_invariants(con, all_files)"), src.index('make_silver_view(con, "silver", files)'))
+        self.assertLess(src.index("run_silver_invariants(con, all_files)"), src.index("build_dimensions(con"))
+
+    def test_run_silver_invariants_stops_with_example_and_runs_on_all_files(self):
+        import duckdb
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        con = duckdb.connect()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                paths = []
+                for n, rows in enumerate([[self.row(1)], [self.row(2, unit="cái", base_unit="ống")]]):
+                    cols = list(zip(*rows))
+                    types = [pa.string()] * 6 + [pa.int64(), pa.string()]
+                    pq.write_table(pa.table({c: pa.array(list(v), t) for c, v, t in zip(self.COLS, cols, types)}), Path(tmp) / f"f{n}.parquet")
+                    paths.append(Path(tmp) / f"f{n}.parquet")
+                # Thêm các cột Gold còn lại để view SILVER_COLUMNS đọc được: dùng run_silver_invariants qua view tự dựng
+                orig = g.make_silver_view
+                g.make_silver_view = lambda c, name, files: c.execute(
+                    f"create or replace view {name} as select * from read_parquet([{', '.join(g.sql_literal(Path(f).as_posix()) for f in files)}], union_by_name=true)")
+                try:
+                    with self.assertRaises(SystemExit) as ctx, contextlib.redirect_stdout(io.StringIO()):
+                        g.run_silver_invariants(con, paths)      # truyền TOÀN BỘ file, không phụ thuộc mẫu
+                finally:
+                    g.make_silver_view = orig
+        finally:
+            con.close()
+        self.assertIn("hãng x|m1|cái", str(ctx.exception))
+        self.assertIn("bất biến", str(ctx.exception))
 
 
 class ResourceSettingTests(unittest.TestCase):
@@ -160,6 +284,62 @@ class ResourceSettingTests(unittest.TestCase):
     def test_peak_rss_is_positive_number_or_none(self):
         v = g.peak_rss_mb()
         self.assertTrue(v is None or v > 0)
+
+
+class SilverRunResolutionTests(unittest.TestCase):
+    """--silver-run: bỏ qua thì tự lấy run duy nhất; nhiều run thì dừng rõ ràng; truyền thì phải đúng (dữ liệu run id TỰ TẠO)."""
+
+    def test_default_is_not_pinned_to_a_run(self):
+        self.assertIsNone(g.build_parser().parse_args([]).silver_run)
+        self.assertEqual(g.build_parser().parse_args(["--silver-run", "abc"]).silver_run, "abc")
+
+    def test_auto_picks_the_only_run(self):
+        self.assertEqual(g.resolve_silver_run(["20261115_142158_233364"]), "20261115_142158_233364")
+
+    def test_multiple_runs_stop_with_clear_message(self):
+        with self.assertRaises(SystemExit) as ctx:
+            g.resolve_silver_run(["20261115_142158_233364", "20261031_222552_210629"])
+        message = str(ctx.exception)
+        self.assertIn("2 run", message)
+        self.assertIn("20261031_222552_210629", message)
+        self.assertIn("20261115_142158_233364", message)
+        self.assertIn("--silver-run", message)
+
+    def test_no_run_stops(self):
+        for runs in ([], [None]):
+            with self.subTest(runs=runs), self.assertRaises(SystemExit):
+                g.resolve_silver_run(runs)
+
+    def test_requested_run_must_be_the_only_run(self):
+        self.assertEqual(g.resolve_silver_run(["a"], "a"), "a")
+        with self.assertRaises(SystemExit) as ctx:
+            g.resolve_silver_run(["a"], "b")
+        self.assertIn("Silver không chỉ có run b", str(ctx.exception))
+        with self.assertRaises(SystemExit):
+            g.resolve_silver_run(["a", "b"], "a")
+
+    def test_check_silver_run_reads_parquet_files(self):
+        import duckdb
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        con = duckdb.connect()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                for name, run in (("f1.parquet", "run_new"), ("f2.parquet", "run_new")):
+                    pq.write_table(pa.table({"transform_run_id": [run, run], "x": [1, 2]}), tmp / name)
+                files = [tmp / "f1.parquet", tmp / "f2.parquet"]
+                self.assertEqual(g.check_silver_run(con, files), "run_new")                   # không truyền: tự lấy
+                self.assertEqual(g.check_silver_run(con, files, "run_new"), "run_new")        # truyền đúng
+                with self.assertRaises(SystemExit):
+                    g.check_silver_run(con, files, "run_old")                                 # truyền sai
+                pq.write_table(pa.table({"transform_run_id": ["run_old"], "x": [3]}), tmp / "f3.parquet")
+                mixed = files + [tmp / "f3.parquet"]
+                with self.assertRaises(SystemExit) as ctx:
+                    g.check_silver_run(con, mixed)                                            # lẫn hai run: dừng
+                self.assertIn("2 run", str(ctx.exception))
+        finally:
+            con.close()
 
 
 class ProvinceMapFileTests(unittest.TestCase):

@@ -1,0 +1,4 @@
+{
+  "description": "Luật chọn tên đại diện của cụm hãng (chủ dự án chốt 15/11/2026): đại diện = thành viên nhiều dòng identified nhất, bỏ qua tên chứa từ chỉ địa điểm sản xuất; nếu mọi tên đều chứa thì giữ luật cũ. Khớp theo cụm từ nguyên token, không phân biệt vị trí.",
+  "location_words": ["factory", "plant", "office", "facility", "division", "operations", "manufacturing", "nhà máy", "chi nhánh"]
+}

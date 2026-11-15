@@ -1,7 +1,8 @@
 """Nạp Gold (lược đồ sao) từ Silver đã đóng sang PostgreSQL. Thiết kế: docs/gold_design.md; hướng dẫn: docs/gold_setup.md.
 
 Luồng (mỗi lượt xóa và dựng lại toàn bộ, D6):
-  1. đọc Silver bằng DuckDB (chỉ khi MỌI file Parquet chỉ có đúng một run, trùng --silver-run), ATTACH PostgreSQL (biến PG* trong .env);
+  1. đọc Silver bằng DuckDB (chỉ khi MỌI file Parquet chỉ có đúng một run; không truyền --silver-run thì tự lấy run duy nhất đó, có nhiều
+     hơn một run thì dừng; truyền --silver-run thì run phải đúng bằng giá trị đó), ATTACH PostgreSQL (biến PG* trong .env);
   2. dựng 8 bảng chiều từ Silver (truy vấn gộp, không nạp Silver vào RAM của Python), ghi vào schema gold_staging
      (DDL: sql/gold/01_schema.sql); rồi nạp fact THEO TỪNG LÔ file Parquet (--batch-files), mỗi lô tra khóa ngoại trong DuckDB,
      đẩy sang bảng đệm gold_staging._fact_batch và chèn vào fact bằng SQL phía PostgreSQL (nhân so_luong x don_gia bằng numeric chính xác);
@@ -15,12 +16,13 @@ Chạy (thư mục gốc repo):
   Sandbox  : PGHOST=host.docker.internal .venv-docker/bin/python src/gold_load.py --sample 5       (chỉ chạy thử, không đổi tên)
   Windows đủ: .\\.venv\\Scripts\\python.exe src\\gold_load.py --memory-limit 4GB --threads 4   (đã tắt Docker và Power BI)
 Tùy chọn:
-  --sample N        chỉ đọc N file Parquet đầu tiên (theo thứ tự chunk); đối chiếu với đúng phần đã đọc; KHÔNG đổi tên sang gold
+  --sample N        chỉ đọc N file Parquet TRẢI ĐỀU theo thời gian (gồm file đầu và file gần nhất; in danh sách file và số dòng identified);
+                    đối chiếu với đúng phần đã đọc; KHÔNG đổi tên sang gold. Kiểm tra bất biến Silver (comparison_key duy nhất...) vẫn chạy trên TOÀN BỘ Silver
   --memory-limit X  giới hạn bộ nhớ DuckDB (mặc định $GOLD_MEMORY_LIMIT hoặc 1GB)
   --threads N       số luồng DuckDB (mặc định $GOLD_THREADS hoặc 2)
   --batch-files N   số file Parquet mỗi lô khi nạp fact (mặc định $GOLD_BATCH_FILES hoặc 20)
   --no-swap         dựng + đối chiếu (chế độ đầy đủ) nhưng không đổi tên schema
-  --silver-run ID   run Silver phải có (và chỉ có) ; --env-file đường_dẫn
+  --silver-run ID   run Silver phải có (và chỉ có); bỏ qua = tự lấy run duy nhất trong Silver (nhiều run thì dừng); --env-file đường_dẫn
 """
 import argparse
 import csv
@@ -47,7 +49,7 @@ for _stream in (sys.stdout, sys.stderr):
     except (AttributeError, ValueError):
         pass
 
-EXPECTED_RUN = "20261031_222552_210629"      # Silver đã đóng ngày 31/10; lượt định kỳ sau này truyền --silver-run
+EXPECTED_RUN = "20261031_222552_210629"      # run Silver đã đóng mà số kỳ vọng thiết kế bên dưới áp dụng (không còn là mặc định của --silver-run)
 # Số kỳ vọng của thiết kế (docs/gold_design.md), chỉ áp dụng khi nạp ĐỦ Silver của run này
 DESIGN_FACT_ROWS = 1_001_706
 DESIGN_PRODUCT_ROWS = 222_665
@@ -203,13 +205,25 @@ def chunk_order_key(path):
     return (0, m.group(1), m.group(2), "") if m else (1, "", "", Path(path).name)
 
 
+def spread_indices(total, n):
+    """n chỉ số TRẢI ĐỀU trong [0, total) theo thứ tự thời gian, gồm chỉ số đầu (0) và cuối (total - 1) khi n >= 2.
+    n = 1 -> chỉ file gần nhất (chỉ số cuối). n >= total -> tất cả. Làm tròn nửa lên bằng số nguyên (xác định, không phụ thuộc float)."""
+    if n < 1:
+        raise ValueError("--sample phải >= 1")
+    if n >= total:
+        return list(range(total))
+    if n == 1:
+        return [total - 1]
+    return [(2 * i * (total - 1) + (n - 1)) // (2 * (n - 1)) for i in range(n)]
+
+
 def select_silver_files(silver_dir, sample=None):
-    """Danh sách file Parquet Silver theo thứ tự chunk; sample=N -> chỉ N file đầu tiên."""
+    """Danh sách file Parquet Silver theo thứ tự chunk; sample=N -> N file trải đều theo thời gian, gồm file gần nhất.
+
+    Lý do: nguồn chỉ có hãng từ 2024-10 nên N file ĐẦU (2023) không có dòng identified nào và không kiểm được dim_san_pham."""
     files = sorted(Path(silver_dir).rglob("*.parquet"), key=chunk_order_key)
     if sample is not None:
-        if sample < 1:
-            raise ValueError("--sample phải >= 1")
-        files = files[:sample]
+        files = [files[i] for i in spread_indices(len(files), sample)]
     return files
 
 
@@ -350,12 +364,77 @@ def make_silver_view(con, name, files):
     con.execute(f"create or replace view {name} as select {SILVER_COLUMNS} from read_parquet([{paths}], union_by_name=true)")
 
 
-def check_silver_run(con, all_files, silver_run):
-    """MỌI file Silver (kể cả khi --sample) phải chỉ có đúng một run; sai thì dừng."""
+def resolve_silver_run(runs, requested=None):
+    """Run Silver dùng để nạp. `runs` = các transform_run_id khác nhau tìm thấy trong MỌI file Silver.
+
+    - Có `requested` (--silver-run): Silver phải chỉ có đúng run đó, sai thì dừng.
+    - Không có `requested`: tự lấy run duy nhất; không có run nào hoặc có nhiều hơn một run (Silver lẫn nhiều lần chạy) thì dừng, báo rõ.
+    """
+    runs = sorted(r for r in runs if r is not None)
+    if requested is not None:
+        if runs != [requested]:
+            raise SystemExit(f"DỪNG: Silver không chỉ có run {requested}: {runs}")
+        return requested
+    if not runs:
+        raise SystemExit("DỪNG: không xác định được run Silver (cột transform_run_id rỗng trong mọi file)")
+    if len(runs) > 1:
+        raise SystemExit(f"DỪNG: Silver có {len(runs)} run lẫn nhau: {runs}. Mỗi lượt nạp chỉ được dùng đúng một run; "
+                         "chạy lại Silver cho cả bộ file hoặc truyền --silver-run <id> (khi đó vẫn phải chỉ còn đúng run đó).")
+    return runs[0]
+
+
+def silver_invariant_checks(con, view="silver_all", examples=3):
+    """Kiểm tra bất biến của Silver bằng các truy vấn GỘP (rẻ), chạy trên TOÀN BỘ Silver kể cả khi --sample.
+
+    Trả về list {name, ok, value, expected, examples}. `view` phải có: source_id, comparison_key, manufacturer_key, model_loose,
+    unit_compare, base_unit, base_factor, identity_tier. Lỗi đã gặp: bước A đổi unit_compare nhưng base_unit giữ đơn vị cũ nên một
+    comparison_key có hai base_unit (gold_load đầy đủ 15/11 dừng; --sample N đầu không thấy vì không có dòng identified)."""
+    ident = f"{view} where identity_tier = 'identified'"
+    one = lambda sql: con.execute(sql).fetchone()
+    checks = []
+
+    def add(name, value, example_sql=None, expected=0):
+        ex = [r[0] for r in con.execute(example_sql).fetchall()] if example_sql and value != expected else []
+        checks.append({"name": name, "ok": value == expected, "value": value, "expected": expected, "examples": ex})
+
+    key_cols = {"manufacturer_key": "hãng", "model_loose": "model_loose", "unit_compare": "unit_compare", "base_unit": "base_unit"}
+    having = " or ".join(f"count(distinct coalesce({c}, '')) > 1" for c in key_cols)
+    grouped = f"select comparison_key from {ident} group by 1 having {having}"
+    add("mỗi comparison_key (identified) có đúng 1 hãng, 1 model_loose, 1 unit_compare, 1 base_unit",
+        one(f"select count(*) from ({grouped})")[0], f"select comparison_key from ({grouped}) order by 1 limit {examples}")
+    for col, label in key_cols.items():
+        g = f"select comparison_key from {ident} group by 1 having count(distinct coalesce({col}, '')) > 1"
+        add(f"  - số comparison_key có hơn 1 {label}", one(f"select count(*) from ({g})")[0])
+    bad_ck = f"{ident} and (comparison_key is null or comparison_key <> manufacturer_key || '|' || model_loose || '|' || unit_compare)"
+    add("comparison_key = hãng|model_loose|unit_compare ở mọi dòng identified", one(f"select count(*) from {bad_ck}")[0],
+        f"select comparison_key from {bad_ck} limit {examples}")
+    add("dòng không identified có comparison_key", one(f"select count(*) from {view} where identity_tier <> 'identified' and comparison_key is not null")[0])
+    bad_base = f"{ident} and (base_unit is null or trim(base_unit) = '' or base_factor is null or base_factor <= 0)"
+    add("dòng identified thiếu base_unit hoặc base_factor <= 0", one(f"select count(*) from {bad_base}")[0],
+        f"select comparison_key from {bad_base} limit {examples}")
+    n, n_ids = one(f"select count(*), count(distinct source_id) from {view}")
+    add("source_id không trùng trong toàn bộ Silver (số dòng - số source_id phân biệt)", n - n_ids)
+    return checks
+
+
+def run_silver_invariants(con, all_files):
+    """Dựng view trên MỌI file Silver rồi chạy `silver_invariant_checks`; sai thì DỪNG (SystemExit) kèm ví dụ."""
+    make_silver_view(con, "silver_all", all_files)
+    checks = silver_invariant_checks(con)
+    for c in checks:
+        print(f"  [{'OK ' if c['ok'] else 'LỖI'}] {c['name']}: {c['value']:,}" + ("" if c["ok"] else f" (kỳ vọng {c['expected']}) vd {c['examples']}"))
+    failed = [c for c in checks if not c["ok"] and not c["name"].startswith("  -")]
+    if failed:
+        raise SystemExit("DỪNG: Silver vi phạm bất biến (" + "; ".join(f"{c['name']}: {c['value']} vd {c['examples']}" for c in failed) +
+                         "). Sửa Silver rồi chạy lại; không nạp Gold từ Silver này.")
+    return checks
+
+
+def check_silver_run(con, all_files, silver_run=None):
+    """MỌI file Silver (kể cả khi --sample) phải chỉ có đúng một run; trả về run đó (tự lấy nếu silver_run là None)."""
     paths = ", ".join(sql_literal(Path(f).as_posix()) for f in all_files)
     runs = [r[0] for r in con.execute(f"select distinct transform_run_id from read_parquet([{paths}], union_by_name=true)").fetchall()]
-    if runs != [silver_run]:
-        raise SystemExit(f"DỪNG: Silver không chỉ có run {silver_run}: {runs}")
+    return resolve_silver_run(runs, silver_run)
 
 
 def build_lookups(con, code_to_new):
@@ -660,21 +739,25 @@ def swap_schemas(con, pg):
 
 # ============================ Điều phối ============================
 
-def main(argv=None):
+def build_parser():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter,
                                  epilog="Xem đầu file src/gold_load.py và docs/gold_setup.md.")
     ap.add_argument("--env-file", default=str(ROOT / ".env"))
-    ap.add_argument("--silver-run", default=EXPECTED_RUN, help="transform_run_id mà MỌI file Silver phải có (và chỉ có)")
-    ap.add_argument("--sample", type=int, default=None, metavar="N", help="chỉ đọc N file Parquet đầu tiên; không đổi tên sang gold")
+    ap.add_argument("--silver-run", default=None, help="transform_run_id mà MỌI file Silver phải có (và chỉ có); bỏ qua = tự lấy run duy nhất trong Silver")
+    ap.add_argument("--sample", type=int, default=None, metavar="N", help="chỉ đọc N file Parquet trải đều theo thời gian (gồm file gần nhất); không đổi tên sang gold")
     ap.add_argument("--memory-limit", default=os.environ.get("GOLD_MEMORY_LIMIT", DEFAULT_MEMORY_LIMIT))
     ap.add_argument("--threads", type=int, default=int(os.environ.get("GOLD_THREADS", DEFAULT_THREADS)))
     ap.add_argument("--batch-files", type=int, default=int(os.environ.get("GOLD_BATCH_FILES", DEFAULT_BATCH_FILES)))
     ap.add_argument("--no-swap", action="store_true", help="dựng + đối chiếu nhưng không đổi tên gold_staging -> gold")
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
 
     started = datetime.now(VN_TZ)
     full_run = args.sample is None
-    report = {"silver_run": args.silver_run, "mode": "full" if full_run else f"sample_{args.sample}_files",
+    report = {"silver_run": args.silver_run, "silver_run_requested": args.silver_run is not None, "mode": "full" if full_run else f"sample_{args.sample}_files",
               "started_at": started.isoformat(timespec="seconds"), "status": "running", "swapped": False}
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     report_path = REPORT_DIR / f"reconcile_{started.strftime('%Y%m%d_%H%M%S')}{'' if full_run else '_sample'}.json"
@@ -724,8 +807,13 @@ def main(argv=None):
         files = select_silver_files(SILVER_DIR, args.sample)
         if not all_files:
             raise SystemExit(f"DỪNG: không có file Parquet trong {SILVER_DIR}")
-        with timer.step("Silver: kiểm tra mọi file chỉ có đúng một run, trùng --silver-run"):
-            check_silver_run(con, all_files, args.silver_run)
+        with timer.step("Silver: kiểm tra mọi file chỉ có đúng một run (trùng --silver-run nếu có truyền)"):
+            args.silver_run = check_silver_run(con, all_files, args.silver_run)
+        report["silver_run"] = args.silver_run
+        print(f"Run Silver: {args.silver_run}" + ("" if report.get("silver_run_requested") else " (tự lấy: run duy nhất trong Silver)"))
+        print(f"Kiểm tra bất biến Silver trên TOÀN BỘ {len(all_files)} file (kể cả khi --sample):")
+        with timer.step("Silver: kiểm tra bất biến trên toàn bộ file (truy vấn gộp)"):
+            report["silver_invariants"] = run_silver_invariants(con, all_files)
         with timer.step(f"Silver: mở {len(files)}/{len(all_files)} file (view, không nạp vào RAM)"):
             make_silver_view(con, "silver", files)
             n_silver, n_ids = con.execute("select count(*), count(distinct source_id) from silver").fetchone()
@@ -734,6 +822,14 @@ def main(argv=None):
         report.update(silver_rows=n_silver, silver_files_read=len(files), silver_files_total=len(all_files),
                       first_file=files[0].name, last_file=files[-1].name)
         print(f"Silver: {n_silver:,} dòng từ {len(files)} file ({files[0].name} -> {files[-1].name})")
+        if not full_run:
+            n_ident = con.execute("select count(*) from silver where identity_tier = 'identified'").fetchone()[0]
+            report.update(sample_files=[f.name for f in files], sample_identified_rows=n_ident)
+            print(f"Mẫu --sample {args.sample}: {len(files)} file trải đều theo thời gian, {n_ident:,} dòng identified trong mẫu. File được chọn:")
+            for f in files:
+                print(f"  {f.name}")
+            if n_ident == 0:
+                print("CẢNH BÁO: mẫu không có dòng identified nào nên dim_san_pham rỗng; hãy tăng N hoặc chọn mẫu khác.")
         with timer.step("Dựng bảng tra nhà thầu và địa điểm (hàm split_supplier, province_summary)"):
             lookups = build_lookups(con, code_to_new)
         with timer.step("Dựng 8 bảng chiều trong DuckDB"):

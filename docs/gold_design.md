@@ -4,7 +4,7 @@ Oct 31, 2026 · @Phú Thanh
 
 ## Mục tiêu và phạm vi
 
-Gold là kho dữ liệu dạng lược đồ sao (star schema) trên PostgreSQL, nạp từ Silver run `20261031_222552_210629` (1.001.706 dòng), phục vụ 3 câu hỏi phân tích, trang hỗ trợ lập giá gói thầu và dashboard Power BI.
+Gold là kho dữ liệu dạng lược đồ sao (star schema) trên PostgreSQL, nạp từ Silver run `20261115_184419_043679` (1.001.706 dòng; sau sửa định danh 15/11; run `20261031_222552_210629` là bản trước đó), phục vụ 3 câu hỏi phân tích, trang hỗ trợ lập giá gói thầu và dashboard Power BI.
 
 - **Đầu vào:** Parquet Silver đã đóng. Gold không đọc lại Bronze và không sửa giá trị nào của Silver; nó chỉ tổ chức lại dữ liệu, thêm khóa và thêm cờ kiểm tra nhóm (Tầng 3).
 - **Công nghệ:** PostgreSQL lưu kho và phục vụ Power BI; DuckDB chỉ dùng để đọc Parquet khi nạp và để khảo sát.
@@ -130,7 +130,7 @@ Mỗi lần nạp xóa và dựng lại toàn bộ Gold (full reload): với kho
    - Tổng `don_gia` và tổng `so_luong` khớp Silver.
    - Không có khóa ngoại trống.
    - Mọi mã tỉnh trong Silver ánh xạ được sang `dim_tinh`; chỉ dòng thiếu địa điểm (417 dòng) trỏ tới khóa -1.
-   - Số dòng `dim_san_pham` = số `comparison_key` (222.665).
+   - Số dòng `dim_san_pham` = số `comparison_key` (206.205 ở run `20261115_184419_043679`; 222.665 ở run `20261031_222552_210629`).
 
 Ràng buộc và chỉ mục: khóa chính mọi bảng, khóa ngoại fact → chiều, `UNIQUE (source_id)`, chỉ mục trên các cột khóa ngoại của fact.
 

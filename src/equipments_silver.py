@@ -14,6 +14,7 @@ from equipment_normalization import units as unit_normalization
 from equipment_normalization import origins as origin_normalization
 from equipment_normalization import identity as identity_normalization
 from equipment_normalization import product_groups as product_group_normalization
+from equipment_normalization import identity_fixes
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -125,6 +126,7 @@ SCHEMA = pa.schema(
         pa.field('model_match_key', pa.string()),
         pa.field('model_loose', pa.string()),
         pa.field('model_status', pa.string()),
+        pa.field('model_mo_ta', pa.bool_()),
         pa.field('comparison_key', pa.string()),
         pa.field('identity_tier', pa.string()),
         pa.field('product_group_l1', pa.string()),
@@ -148,6 +150,8 @@ SCHEMA = pa.schema(
         b'identity_tier': b'identified|pending|unidentified; comparison_key only when identified',
         b'unit_compare': b'package_amount_content_unit when packaging parsed, else unit_standard',
         b'comparison_key': b'manufacturer_key|model_loose|unit_compare (model_loose = model_match_key keeping letters/digits only)',
+        b'model_mo_ta': b'flag only (not removed from identified): model_raw looks like a description; config in identity_fixes.py',
+        b'unit_equivalence': b'unit_compare/comparison_key/base_unit may be rewritten by apply_unit_equivalence (count units with similar median price; base_factor stays 1); config/unit_equivalence_rules.json',
         b'price_per_base_unit': b'unit_price / base_factor, ROUND_HALF_EVEN to 15 decimals; null if no price > 0 or unit not standardized',
         b'product_group': b'product_group_l1/l2 by config/product_group_rules.json; source hs|keyword|key_majority|unclassified',
     },
@@ -467,6 +471,8 @@ def transform_equipment(row, source_file, source_line):
     record.update(
         cached_identity_fields(record.get('manufacturer'), record.get('model'))
     )
+    # C (12/11): chi gan co, KHONG loai khoi identified.
+    record['model_mo_ta'] = identity_fixes.is_model_mo_ta(record.get('model_raw'), record.get('equipment_name'))
     record['identity_tier'], record['comparison_key'] = derive_identity_tier(
         record, record.get('unit_status'), record.get('unit_compare')
     )
@@ -601,6 +607,7 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
     origin_rule_counts = Counter()
     origin_candidate_review_rows = 0
     manufacturer_counts, model_counts, tier_counts = Counter(), Counter(), Counter()
+    mo_ta_counts = Counter()
     price_counts, product_group_counts = Counter(), Counter()
     source_before = source_path.stat()
     logger.info(
@@ -649,6 +656,10 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
                     manufacturer_counts[record['manufacturer_status']] += 1
                     model_counts[record['model_status']] += 1
                     tier_counts[record['identity_tier']] += 1
+                    if record['model_mo_ta']:
+                        mo_ta_counts['all'] += 1
+                        if record['identity_tier'] == 'identified':
+                            mo_ta_counts['identified'] += 1
                     if record['price_per_base_unit'] is not None:
                         price_counts['price_per_base_unit_rows'] += 1
                         price_counts['price_per_base_unit_rounded_rows'] += int(record['price_per_base_unit_rounded'])
@@ -730,6 +741,7 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
         stats['manufacturer_status_counts'] = dict(manufacturer_counts)
         stats['model_status_counts'] = dict(model_counts)
         stats['identity_tier_counts'] = dict(tier_counts)
+        stats['model_mo_ta_counts'] = dict(mo_ta_counts)
         stats['price_per_base_unit_counts'] = dict(price_counts)
         stats['product_group_source_counts_before_key_majority'] = dict(product_group_counts)
         stats['origin_candidate_review_rows'] = origin_candidate_review_rows
@@ -751,6 +763,91 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
             dict(counts),
         )
     return stats
+
+
+def apply_unit_equivalence(files, run_id):
+    """A (chot 12/11): don vi dem tuong duong theo bang chung gia, buoc hau xu ly toan bo chunk.
+
+    Trong cung (manufacturer_key, model_loose) cua dong identified, cac unit_compare thuoc nhom dem
+    (config/unit_equivalence_rules.json) duoc coi la mot khi moi ben du dong co gia > 0 va ty le gia trung vi nam
+    trong khoang da duyet. Can nhin moi dong cua (hang, model) nen chay SAU khi ghi xong moi chunk va TRUOC
+    apply_key_majority (nhom hang dung comparison_key). Cung co che doc/ghi nhu apply_key_majority: doc tung file
+    Parquet bang pyarrow, ghi lai tung file (cung thu tu dong, cung schema). Chi doi unit_compare, comparison_key va base_unit
+    (chot 15/11, phuong an 1: base_unit tinh truoc buoc A nen phai doi theo, neu khong mot comparison_key co hai base_unit).
+    Dong bi doi phai co base_factor = 1 va base_unit = unit_compare cu, khong thi dung (identity_fixes.rebase_unit_after_equivalence)."""
+    rules = identity_fixes.load_unit_equivalence_rules()
+    read_columns = ['manufacturer_key', 'model_loose', 'unit_compare', 'unit_price', 'identity_tier']
+    groups = defaultdict(dict)     # (hang, model_loose) -> {don_vi: [so_dong, [gia > 0]]}
+    for stats in files:
+        table = pq.read_table(stats['output_file'], columns=read_columns)
+        mks, mls, ucs, prices, tiers = (table[name].to_pylist() for name in read_columns)
+        for mk, ml, uc, price, tier in zip(mks, mls, ucs, prices, tiers):
+            if tier != 'identified' or uc not in rules['count_units']:
+                continue
+            entry = groups[(mk, ml)].setdefault(uc, [0, []])
+            entry[0] += 1
+            if price is not None and price > 0:
+                entry[1].append(price)
+    unit_map, merged_groups = {}, 0
+    for (mk, ml), units in groups.items():
+        if len(units) < 2:
+            continue
+        mapping = identity_fixes.unit_equivalence_map(units, rules)
+        merged_groups += bool(mapping)
+        for unit, representative in mapping.items():
+            unit_map[(mk, ml, unit)] = representative
+    groups.clear()
+    changed_rows = 0
+    write_columns = ['manufacturer_key', 'model_loose', 'unit_compare', 'comparison_key', 'base_unit', 'base_factor', 'identity_tier']
+    for stats in files:
+        path = Path(stats['output_file'])
+        table = pq.read_table(path)
+        if table.num_rows != stats['parquet_rows']:
+            raise ValueError(f"So dong Parquet lech khi ap unit_equivalence: {stats['chunk']}")
+        data = {name: table[name].to_pylist() for name in write_columns}
+        changed = 0
+        for index in range(table.num_rows):
+            if data['identity_tier'][index] != 'identified':
+                continue
+            representative = unit_map.get(
+                (data['manufacturer_key'][index], data['model_loose'][index], data['unit_compare'][index])
+            )
+            if representative is not None:
+                data['base_unit'][index] = identity_fixes.rebase_unit_after_equivalence(
+                    data['base_unit'][index], data['base_factor'][index], data['unit_compare'][index], representative
+                )
+                data['unit_compare'][index] = representative
+                data['comparison_key'][index] = '|'.join(
+                    (data['manufacturer_key'][index], data['model_loose'][index], representative)
+                )
+                changed += 1
+        if changed:
+            for name in ('unit_compare', 'comparison_key', 'base_unit'):
+                table = table.set_column(
+                    table.schema.get_field_index(name), SCHEMA.field(name), pa.array(data[name], pa.string())
+                )
+            table = table.replace_schema_metadata(SCHEMA.metadata)
+            temp = path.with_suffix('.parquet.tmp')
+            try:
+                pq.write_table(table, temp, compression='snappy')
+                with pq.ParquetFile(temp) as check:
+                    if check.metadata.num_rows != stats['parquet_rows'] or not check.schema_arrow.equals(SCHEMA, check_metadata=False):
+                        raise ValueError(f"Parquet sau unit_equivalence khong hop le: {stats['chunk']}")
+                temp.replace(path)
+            finally:
+                temp.unlink(missing_ok=True)
+        changed_rows += changed
+        stats['unit_equivalence_rows'] = changed
+        save_report(REPORT_DIR / f"equipment_{stats['chunk']}_{run_id}.json", stats)
+    try:
+        import resource
+        peak_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    except ImportError:  # Windows khong co module resource
+        peak_mb = None
+    logger.info('Don vi tuong duong | %s nhom (hang, model) gop, %s don vi bi doi, %s dong doi unit_compare | RAM dinh den buoc nay: %s MB',
+                merged_groups, len(unit_map), changed_rows, None if peak_mb is None else round(peak_mb))
+    return {'merged_groups': merged_groups, 'unit_pairs_mapped': len(unit_map), 'rows_changed': changed_rows,
+            'peak_rss_mb_after_step': None if peak_mb is None else round(peak_mb)}
 
 
 def apply_key_majority(files, run_id):
@@ -995,6 +1092,7 @@ def main():
             stats = process_equipment_file(chunk, path, expected, run_id)
             summary['files'].append(stats)
             summary['total_parquet_rows'] += stats['parquet_rows']
+        summary['unit_equivalence'] = apply_unit_equivalence(summary['files'], run_id)
         summary['product_group_key_majority'] = apply_key_majority(summary['files'], run_id)
         unit_totals, packaging_totals = Counter(), Counter()
         origin_totals = Counter()
@@ -1023,6 +1121,10 @@ def main():
         summary['manufacturer_status_counts'] = dict(manufacturer_totals)
         summary['model_status_counts'] = dict(model_totals)
         summary['identity_tier_counts'] = dict(tier_totals)
+        summary['model_mo_ta_counts'] = {
+            name: sum(stats['model_mo_ta_counts'].get(name, 0) for stats in summary['files']) for name in ('all', 'identified')
+        }
+        summary['unit_equivalence_rules_sha256'] = hashlib.sha256(identity_fixes.UNIT_EQUIVALENCE_RULES_PATH.read_bytes()).hexdigest()
         total_rows = summary['total_parquet_rows']
         summary['identity_tier_percent'] = {
             tier: (count / total_rows * 100 if total_rows else 0)

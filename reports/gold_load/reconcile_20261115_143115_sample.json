@@ -1,0 +1,26 @@
+{
+  "silver_run": "20261031_222552_210629",
+  "mode": "sample_24_files",
+  "started_at": "2026-11-15T14:31:15+07:00",
+  "status": "stopped",
+  "swapped": false,
+  "memory_limit": "1GB",
+  "threads": 2,
+  "batch_files": 20,
+  "server_version": "PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "error": "DỪNG: Silver không chỉ có run 20261031_222552_210629: ['20261115_142158_233364']",
+  "finished_at": "2026-11-15T14:31:17+07:00",
+  "timings": [
+    {
+      "step": "DuckDB: nạp extension postgres và ATTACH PostgreSQL",
+      "seconds": 0.79,
+      "peak_rss_mb_so_far": 103.1
+    },
+    {
+      "step": "Silver: kiểm tra mọi file chỉ có đúng một run, trùng --silver-run",
+      "seconds": 0.6,
+      "peak_rss_mb_so_far": 152.7
+    }
+  ],
+  "peak_rss_mb": 152.7
+}
