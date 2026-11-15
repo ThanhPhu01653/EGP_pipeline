@@ -19,6 +19,12 @@ import equipments_silver as silver
 ROOT = silver.PROJECT_DIR
 
 
+def _local_bronze_available():
+    """True when data/bronze contains at least one .jsonl file (data/ is not distributed)."""
+    bronze = ROOT / "data" / "bronze"
+    return bronze.is_dir() and next(bronze.rglob("*.jsonl"), None) is not None
+
+
 class ResolveCheckpointPathTests(unittest.TestCase):
     def test_windows_absolute_path_maps_into_project(self):
         raw = (
@@ -88,6 +94,9 @@ class ResolveCheckpointPathTests(unittest.TestCase):
         )
 
     @unittest.skipUnless(silver.CHECKPOINT_PATH.exists(), "không có checkpoint thật")
+    @unittest.skipUnless(
+        _local_bronze_available(), "requires local Bronze data (not distributed)"
+    )
     def test_real_checkpoint_paths_all_resolve_to_existing_bronze_files(self):
         completed = json.loads(
             silver.CHECKPOINT_PATH.read_bytes().decode("utf-8-sig")
