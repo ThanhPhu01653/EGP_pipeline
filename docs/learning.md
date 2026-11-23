@@ -777,6 +777,22 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 
 **Gợi ý đáp án**: (a) Danh từ chính của tên là "nắp"; loại hàng xác định theo danh từ đầu tên, không theo từ khóa xuất hiện bất kỳ đâu. (b) Gán đoán sẽ trộn hai mặt hàng khác giá (1 lần/2 lần, kháng nguyên/kháng thể) vào một trung vị; chọn không gộp khi không chắc. (c) Dữ liệu dừng ở ngày kéo; tính theo hôm nay sẽ làm cửa sổ 12 tháng thiếu dần khi bảng không được nạp lại.
 
+### 5.15 Kiểm kê luật: phân biệt từ điển, luật tổng quát, quyết định duyệt và vá (23/11) — **đã đo chỉ đọc; chưa sửa luật**
+
+**Bài toán và vai trò**: nhiều luật cũ được viết để chữa từng trường hợp, nên khi có dữ liệu mới người ta phải sửa lại. Kiểm kê xếp mỗi luật vào đúng một trong bốn loại: `tu_dien` (danh sách sự thật về thế giới), `tong_quat` (luật cấu trúc áp cho mọi giá trị cùng dạng), `quyet_dinh_duyet` (quyết định của người, lưu theo nội dung, có lý do) và `va` (ngoại lệ cho chính luật của mình, khóa theo vị trí, hoặc nằm cứng trong code). Chỉ loại `va` cần cơ chế thay thế.
+
+**Đầu vào → đầu ra**: `config/*`, `src/equipment_normalization/*.py`, `src/equipments_silver.py`, `src/gold_load.py`, các script sinh config trong `reports/` + Silver run `20261123_125221_299319` → `reports/rules_audit_v1/` (`inventory.csv`, `M2_confusion.csv`, `M3_agreement.csv`, `M4_candidates.csv`, `M5_candidates.csv`, `stale_decisions.csv`, `REPORT.md`).
+
+**Hàm/quyết định chính**: tái hiện `manufacturer_key` trên giá trị hãng phân biệt (khớp 100% với Silver) rồi bỏ riêng từng mục `identity_rules.json` để đếm số dòng đổi key; dựng lại cụm hãng từ bảng quyết định theo nội dung (M1) thay cho rank; đo M2 (bỏ token chung theo tần suất, độ giống rapidfuzz trên 182 cặp) và M3 (tên trần theo cấu trúc).
+
+**Ví dụ số thật (đã chạy)**: 46 mục: `tu_dien` 25, `tong_quat` 7, `quyet_dinh_duyet` 3, `va` 11. M1: 115/115 cụm trùng. `FORCE_MERGE` rank 79: 0 dòng vì hai key cuối đã trùng. Bỏ `NO_MERGE`: 12 key đổi cụm. 7 alias v1.5 không còn dòng; 3/363 cụm v3 có key hai phía đã khác. M2 tốt nhất 156/161 cạnh gộp giữ được nhưng chỉ tự loại 7/21 cặp không gộp: đồng thuận 89,6% (gộp tất cả: 88,5%). Ngưỡng Gold n≥3: nếu đổi 3→2 thì `no_group` 195.387→135.403.
+
+**Hạn chế**: phân loại là nhận định của trợ lý AI, chưa được chủ dự án duyệt; M1 sinh bảng từ chính nguồn cũ nên chỉ chứng minh không mất thông tin, không chứng minh quyết định đúng; M3, M4, M5 chưa có nhãn người; `dong_anh_huong` không cùng nghĩa giữa các mục và không cộng được.
+
+**Tự kiểm tra**: (a) Vì sao một quyết định khóa theo số rank là `va` dù người duyệt đúng? (b) Vì sao M1 trùng 100% chưa đủ để kết luận các quyết định đúng? (c) Vì sao M2 tự loại ít cặp "không gộp" dù giữ được 96,9% cạnh gộp?
+
+**Gợi ý đáp án**: (a) Rank là chỉ số trong file sinh tự động; khi sinh lại ứng viên, thứ tự đổi thì quyết định trỏ sang cặp khác, nên quyết định phải khóa theo giá trị. (b) Bảng M1 dựng từ chính kết quả cũ; trùng chỉ cho thấy biểu diễn mới không làm mất thông tin. (c) Các cặp ở đây đều đã có độ giống toàn khóa ≥ 90%; bỏ token chung chỉ làm tên riêng giống nhau hơn nữa cho cặp như `anh phát`/`an phát`, không phân biệt được hai công ty khác nhau.
+
 ## Trạng thái xác minh của tài liệu này
 
 - Cập nhật 31/10: mục 0, 2.1, 2.2, 2.3 chỉnh theo đợt áp quy tắc (số liệu run `20261031_112520_812384`, bảng số tổng hợp ở `docs/report_facts.md`). Cập nhật 26/10: mục 0, 1, 2.3, 3, 4 được chỉnh theo hiện trạng; số liệu định danh từ run `20261026_001547_109203`; quy tắc định danh viện dẫn `docs/data_rules.md`.
@@ -792,3 +808,4 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 - Mục 5.7 (15/11): số từ `reports/gold_load/reconcile_20261115_191641.json` (chủ dự án chạy trên Windows) và `reports/gold_key_uniqueness/verify_gold_readonly_output.txt` (sandbox, chỉ đọc); thời gian và RAM lấy từ file, không đo lại.
 - Mục 5.4, 5.5 (15/11): số đo từ `reports/identity_fix_sim/v4b/APPLY_RESULT.md` và `reports/identity_fix_sim/v5_rep/` (`metrics_*.json`, `verify_label_only.txt`, `REPORT.md`), chạy thật trên Silver run `20261115_145502_505214`; test 225 OK; `gold_load.py --sample 24` 18/18. Ví dụ đời thường trong tự kiểm tra là minh họa. Chưa kiểm: nạp Gold đầy đủ, Windows, độ chính xác gộp hãng.
 - Các ví dụ "tự tạo" được ghi rõ trong từng mục; ví dụ kẹp rốn KR/TNT là dữ liệu thật từ `sample_kr_tnt_66300.csv` (lần đo 23/10).
+- Mục 5.15 (23/11): số từ `reports/rules_audit_v1/` (script trong `scripts/`, Silver run `20261123_125221_299319`, chỉ đọc); phân loại 4 loại là nhận định của trợ lý AI chưa được chủ dự án duyệt; không sửa code nên test vẫn 317 OK.

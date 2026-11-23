@@ -17,6 +17,13 @@ Chỉ giữ các mục từ 23/10/2026. Các mục trước đó: [`docs/archive
 - **Bước tiếp theo (một)**: chủ dự án NẠP LẠI Gold đầy đủ trên Windows bằng mã mới (`python src\gold_load.py`, kỳ vọng `passed_swapped`, fact 1.030.452 dòng, 22 điều kiện cũ + 11 mới) rồi soát `sample_to_review_v2.csv`, `review_queue.csv`, `display_name_review.csv`.
 - **Backup** (chưa xóa): `data/silver_backup_20261115_184419_043679_pre_2311/`; `data/silver_backup_20261031_222552_210629/` (mốc của `build_report_facts.py`).
 
+## Kiểm kê luật 2026-11-23 **[chỉ đọc: không sửa src/config/data/Gold; không chạy Silver/Gold; ghi mới `reports/rules_audit_v1/`]**
+
+- **Đã làm**: kiểm kê 46 mục luật/từ điển/quyết định (`inventory.csv`), 4 loại: `tu_dien` 25, `tong_quat` 7, `quyet_dinh_duyet` 3, `va` 11. Mô phỏng M1–M8, quyết định lỗi thời, độ nhạy ngưỡng Gold, ngoại lệ HS (script trong `reports/rules_audit_v1/scripts/`). Báo cáo: `reports/rules_audit_v1/REPORT.md`.
+- **Kết quả chính**: M1 trùng 100% (115/115 cụm); M2 đồng thuận 89,6% (< 95%), M3 không đạt: không đề xuất; M4 75 key, M5 44 cặp chờ duyệt; M7 O3 đã đọc từ config (không phải `va`); `FORCE_MERGE` rank 79 là ghi đè chết; 7 alias v1.5 không còn dòng.
+- **Chưa xác minh/chưa làm**: nhãn phân loại của trợ lý AI chưa được chủ dự án duyệt; M3, M4, M5 và hàng chờ M8 chưa có nhãn người; `alias_representative_rules.json` và `NGHI_QUYET` ghi `chua_do`; pha 2 chưa được duyệt, chưa sửa gì.
+- **Test**: không đổi (317 OK, không sửa code).
+
 ## Loại hàng v2 vào Gold + công cụ rà danh mục 2026-11-23 **[code + SQL + config viết xong; chạy `--sample 24`; Gold đầy đủ chưa nạp lại với lớp loại hàng; Silver KHÔNG đổi]**
 
 - **Đã làm**: chuyển 126 luật nháp sang họ hàng + trục (`reports/loai_hang_v1/convert_draft_to_families.py`, crosswalk 126/126); thêm `sql/gold/03_loai_hang.sql`, cột mới ở `01_schema.sql`/`02_tang3.sql`; `gold_load.py` dựng `dim_loai_hang`, `ten_hien_thi`, `nhom_nuoc_sx`, áp `03_loai_hang.sql` trước reconcile, thêm 11 điều kiện đối chiếu; `reports/tra_danh_muc/check_quotes.py` (+ `stats_from_work.py` chạy thử khi Gold chưa nạp); `accuracy_result.md` (57/60 = 95,0%).

@@ -321,3 +321,7 @@ Số lượng key đã soát và danh sách cụ thể: tầm 50 key đầu; t�
 3. ~~`reports/silver/` thiếu JSON báo cáo~~ — **đã giải quyết 26/10**: thư mục chưa tồn tại trước lượt chạy; lượt `20261026_001547_109203` tạo báo cáo từng chunk và báo cáo lượt (`reports/silver/equipment_run_20261026_001547_109203.json`). Báo cáo các lượt trước chỉ còn ở log.
 4. Độ chính xác (không phải coverage) của extracted/fuzzy mới — sample review còn chờ.
 5. Chính sách dùng `TRIAL_CHUNK_KEY` / `PROCESS_ALL_CHUNKS` cho chạy một phần.
+
+## Kiểm kê luật 23/11 **[proposed]**
+
+Kiểm kê chỉ đọc (không sửa config, code, Silver, Gold) trên Silver run `20261123_125221_299319`: 46 mục gom theo nhóm cấu hình, xếp vào 4 loại: `tu_dien` 25, `tong_quat` 7, `quyet_dinh_duyet` 3, `va` 11 (phân loại là nhận định của trợ lý AI, chủ dự án chưa duyệt). 11 mục `va` đều thuộc diện đề xuất pha 2: override theo rank trong `union_find_aliases.py` (NO_MERGE, FORCE_MERGE rank 79 là ghi đè chết 0 dòng, BRIDGE_106, BRIDGE_ROCHE), `MANUAL_ALIASES`, 136 alias v1.5 khóa theo rank (7 không còn dòng), 3 alias gõ tay, `DUYET_GHI_DE` mã 411, ngoại lệ HS n01/n09, chữ `İ`, tập cố định tên trần. Mô phỏng M1 (quyết định theo nội dung) trùng 115/115 cụm; M2 (tên riêng) đồng thuận 89,6% và M3 (tên trần theo cấu trúc) không đạt nên không đề xuất. Chi tiết, số đo và đề xuất: [`reports/rules_audit_v1/REPORT.md`](../reports/rules_audit_v1/REPORT.md). Chưa áp dụng gì vào luật.
