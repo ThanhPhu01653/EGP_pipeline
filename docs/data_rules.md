@@ -197,6 +197,34 @@ Số liệu chuẩn: `docs/report_facts.md` (tự sinh). Silver đóng sau lần
 - `comparison_key` gồm quy cách tách được từ `donViTinh` (`unit_compare`, từ 31/10) nhưng chưa gồm quy cách nằm trong `cauHinh`/`brand` (văn bản tự do); không gồm xuất xứ (xuất xứ là chiều phân tích). Nhóm lẫn quy cách sẽ được phát hiện qua độ phân tán giá ở Tầng 3.
 - Độ chính xác của key: đã lấy mẫu tầng 4 (150 dòng, run 20261031_112520_812384) — kết quả ở `docs/report_facts.md`, mục "Độ chính xác (soát tay)"; cả 115 cụm alias đã được chủ dự án soát và xác nhận đúng (25/10).
 
+### Chạy lại Silver 23/11 trên Bronze mới — run `20261123_125221_299319` **[verified: code + test + chạy toàn bộ; so sánh `reports/silver_rerun_prep/compare_run.md`]**
+
+Mốc số liệu báo cáo = lần kéo Bronze 23/11/2026 (dữ liệu đến 22/11/2026). 1.030.452 dòng = số id duy nhất của Bronze (khớp, 0 id thiếu); identified 669.471 (64,97%, run trước 64,18%); 212.088 `comparison_key`.
+
+- **An Phú** (`config/manufacturer_aliases.json`): `dược phẩm và thiết bị y tế an phú` và `dược phẩm và tbyt an phú` -> `cpdp và tbyt an phú`; bỏ bí danh `an phú` (key trần `an phú` đứng riêng); `đầu tư y tế an phú` giữ nguyên. Đổi `manufacturer_key` của 1.350 dòng trên các id chung hai run.
+- **Cờ `manufacturer_nhieu_hang`** (`identity_fixes.is_manufacturer_numbered_list`): ô hãng gốc là danh sách đánh số ("1. A 2. B"). Chỉ cờ; key không đổi. 789 dòng (737 identified).
+- **Cờ `model_nhieu_ma`** (`identity_fixes.split_model_codes`, `is_model_nhieu_ma`): ô model có ≥ 2 mã phân biệt, tách theo xuống dòng, `;`, dấu phẩy không nằm giữa hai chữ số, " hoặc/và/or/and", `->`. Dấu `/` KHÔNG tách ("9003/003", "HIV 1/2" là một mã); dòng xuống ngay trước `-XYZ` là phần tiếp của mã; mô tả có nhãn chỉ đếm phần có nhãn mã/model/code/ref. Chỉ cờ: không tách, không đổi `comparison_key`, không đổi giá. 71.694 dòng (70.722 identified). Trên Silver cũ cho đúng 66.478 dòng như mô phỏng.
+- **Nhóm hàng dự phòng** (`config/product_group_rules.json`: `keywords_fallback` 186 cụm, `keyword_start_only_fallback` 12 cụm; `product_groups.fallback_match`): chỉ xét khi hs và `keywords` đều không khớp (nguồn `keyword_fallback`), trước bước nhóm đa số. Dòng đã có nhóm từ hs/keyword không đổi (kiểm tra: 0 dòng đổi trên các id chung). `Chưa phân loại` 18,73% -> 14,36%; 59.020 dòng nguồn `keyword_fallback`. Hai mục này được thêm tay từ `reports/silver_rerun_prep/t4_group_rules_proposal.json`; `reports/silver_final/build_product_group_rules.py` không sinh chúng nhưng giữ nguyên từ file hiện có khi chạy lại.
+- **Địa danh trần**: giữ 48 key đã có; 174 ứng viên (181 trên Silver mới) chưa áp, chờ duyệt: `reports/silver_rerun_prep/dia_danh_ung_vien.csv`.
+- **Không làm ở Silver (làm ở Gold, task sau)**: tên hiển thị sản phẩm/hãng, nhóm nước sản xuất, loại hàng (làm ở Gold, task sau).
+- Hạn chế khi đọc bảng so sánh: bước đơn vị tương đương chạy trên toàn bộ dữ liệu, nên 488 dòng id chung đổi `unit_compare` (và `comparison_key`) chịu ảnh hưởng của dữ liệu mới chứ không chỉ luật mới.
+
+### Luật loại hàng v2: họ hàng + trục thuộc tính **[đã viết, chạy mẫu `--sample 24` 42/42; chưa nạp lại Gold đầy đủ với lớp này; luật chưa duyệt]**
+
+- Cấu hình: `config/loai_hang_rules.csv` (67 họ: `ma_ho, ten_ho, tu_bat_buoc, tu_loai_tru, nhom_hang, uu_tien, cho_phep_tu_dau_ten, mau_ten, nguon, ghi_chu, duyet`), `config/loai_hang_truc.csv` (25 trục, 99 giá trị, mẫu nhận diện), `config/loai_hang_phu_kien.csv` (danh từ phụ kiện). Bộ máy: `src/loai_hang.py` (một nguồn duy nhất cho `gold_load.py`, `check_quotes.py`, test). Thêm biến thể = thêm dòng config, không viết ngoại lệ trong code. Bản nháp 126 luật giữ ở `reports/loai_hang_v1/loai_hang_rules_draft.csv`, ánh xạ sang bản mới ở `crosswalk_draft_to_new.csv`.
+- Khớp trên TÊN HIỂN THỊ của sản phẩm (đã làm sạch), chuẩn hóa chữ thường, bỏ dấu, `µ`→`u`, "10 ml"→"10ml"; ranh giới chữ-số (5ml không khớp 15ml). Mục cách nhau `;` (tất cả phải có), lựa chọn `|`; `re:` là biểu thức thô.
+- **Danh từ chính**: tên BẮT ĐẦU bằng từ trong `loai_hang_phu_kien.csv` (nắp, giá đựng/đỡ/để, hộp đựng, dây nối, đầu nối, pin, bóng đèn, linh kiện, phụ kiện, vật tư thay thế, máy, hệ thống, thiết bị...) không khớp họ của sản phẩm chính, trừ họ có `cho_phep_tu_dau_ten = 1` (chính phụ kiện là mặt hàng, ví dụ giá đựng ống falcon).
+- **Trục**: mỗi trục của họ phải nhận ra ĐÚNG MỘT giá trị (hoặc có giá trị mặc định); thiếu hoặc mâu thuẫn thì không gán (lý do `thieu_truc`, `mau_thuan_truc`). Họ không có `tu_bat_buoc` chỉ "có tín hiệu" khi một trục nhận ra giá trị (tránh báo thiếu trục cho mọi tên). Nhiều họ cùng gán: ưu tiên nhỏ thắng; cùng ưu tiên mà khác loại thì không gán (`nhieu_ho`).
+- **Loại hàng = (họ, giá trị từng trục)**; đơn vị gốc KHÔNG nằm trong loại hàng (quyết định 4). Mọi thống kê giá tính riêng theo (loại hàng, đơn vị gốc); không trộn đơn vị trong một trung vị.
+- Hóa chất sinh hóa (quyết định 2): họ `SH` = chất phân tích × vai trò (thuốc thử, hiệu chuẩn, kiểm chuẩn, rửa, pha loãng), chỉ cho các chất đã có luật thuốc thử; họ `SH-DTS` = hiệu chuẩn/kiểm chuẩn đa thông số hoặc không nêu chất phân tích; chất khác không gán.
+- Kết quả mô phỏng (Silver run `20261123_125221_299319`): 154 loại hàng có sản phẩm; gán 24.497 sản phẩm (11,55%), 120.070 dòng identified (17,94%; bản nháp 14,25%); không gán do thiếu trục 20.821 sản phẩm. Ba cặp sai của mẫu v1 (nước cất 1 lần, Dengue kháng nguyên, nắp ống PCR) hết sai bằng cơ chế chung. `reports/loai_hang_v1/REPORT_v2.md`.
+- Kiểm tra tự động độ đồng nhất (`review_queue.csv`): cặp (loại hàng, đơn vị gốc) có ≥ 10 dòng sạch và P75/P25 ≥ ngưỡng 5,62 (rào Tukey trên thang log của phân bố tỷ số, sàn 5) vào hàng đợi kèm 5 tên ở hai đầu giá; 22 cặp.
+- **Giới hạn đã biết**: thuốc thử cho hệ máy ĐÓNG (chỉ chạy trên máy của một hãng, ví dụ Roche cobas) và hệ máy MỞ có giá khác nhau nhiều; loại hàng chưa tách theo hệ máy, nên khoảng P25–P75 của hóa chất xét nghiệm rộng hơn vật tư. Sản phẩm không nêu đủ thuộc tính không được gán. Nhãn đúng/sai trên mẫu do trợ lý giải 10 ô "?" (chủ dự án đã duyệt); mẫu v2 chờ chủ dự án chấm.
+- **Quy đổi giá báo (quyết định 3)**: đơn giá = thành tiền / khối lượng khi có thành tiền, vì file xuất từ muasamcong để ô "3.000" (dấu chấm ngăn nghìn) và Excel đọc thành 3. Thành tiền dạng chữ có dấu chấm nghìn là đồng; số thuần nhỏ hơn 1.000.000 coi là nghìn đồng. `check_quotes.py` ghi cách quy đổi từng dòng.
+- **Nhãn 4 mức** (`check_quotes.py`): trong mức phổ biến (P25–P75); cao hơn / thấp hơn mức phổ biến (ngoài P25–P75, trong 0,1–10 lần trung vị); nghi sai số hoặc sai đơn vị (≥ 10 lần hoặc ≤ 0,1 lần trung vị); chưa đủ dữ liệu (< 3 dòng sạch). Dòng không có loại hàng: gợi ý 3 họ gần nhất, "cần xác nhận".
+- **Gold (v2)**: `dim_loai_hang` (+`it_du_lieu` = dưới 10 dòng sạch trong 24 tháng), `dim_san_pham.ten_hien_thi/loai_hang_key/ma_loai_hang/ti_le_model_nhieu_ma`, `dim_hang.ten_hien_thi` (ghi đè tay `config/manufacturer_display_overrides.csv` > luật tự động `src/display_names.py`; `ten_goc_pho_bien` giữ tên cũ), `dim_xuat_xu.nhom_nuoc_sx` (`config/origin_regions.csv`; "Chưa xác định" chỉ cho dòng không có nước), view `v_tra_cuu_loai_hang`, `v_gia_theo_nhom_nuoc` (`sql/gold/03_loai_hang.sql`), `v_tra_cuu_gia` (+`du_dieu_kien_so_gia` = ≥ 3 dòng sạch và tỷ lệ dòng `model_nhieu_ma` < 50%). Cửa sổ giá 12 tháng; dưới 3 dòng sạch thì 24, rồi 36 tháng, tính theo NGÀY MỐC DỮ LIỆU (ngày đăng lớn nhất trong fact), không theo ngày hôm nay; `cua_so_thang` ghi cửa sổ đã dùng.
+- **Tên hiển thị sản phẩm** (`display_names.clean_product_name`, `pick_display_name`): nối dòng ngắn, bỏ gạch đầu dòng/số thứ tự, bỏ mã catalogue trùng model; đếm KHÔNG phân biệt hoa thường, hiển thị biến thể gốc phổ biến nhất, hòa theo thứ tự chữ. 265 sản phẩm đổi nghĩa (không chung từ chính nào với tên cũ) vào `display_name_review.csv` để chủ dự án soát; chưa sửa tay. Nhóm nước sản xuất chỉ để tham khảo, KHÔNG phải phân nhóm theo Thông tư 57/2025.
+
 ## Giới hạn nguồn dữ liệu
 
 ### a. Thiếu hãng và model
@@ -243,6 +271,18 @@ Khoảng **100.000 dòng** (100.144, run 31/10) có `origin_status = needs_revie
 ### f. Số lưu hành (`soLuuHanh`) không dùng để ghép sản phẩm **[verified khảo sát 30/10]**
 
 Chỉ 58.585/1.001.706 = **5,85%** dòng có `soLuuHanh` không rỗng (0% trước 2023-09), nhiều giá trị là giữ chỗ ("-", ".", "theo E-HSDT"), và nhiều số công bố (PCBA/PCBB) là số của đơn vị nhập khẩu/phân phối dùng chung cho nhiều hãng sản xuất (1.019 giá trị gắn từ 2 `manufacturer_key` trở lên trong tập identified). Vì vậy không dùng `soLuuHanh` để gộp hãng hay ghép sản phẩm. Ghép với dữ liệu đăng ký lưu hành của Bộ Y tế là hướng phát triển. Chi tiết: `reports/survey_price_reg/REPORT.md`.
+
+### g. Giá trị số cực lớn trong fact **[verified chỉ đọc `gold` 17/11]**
+
+- `reports/tang3/check_fact_numeric_anomalies_output.txt`: không cột numeric nào của `gold.fact_trung_thau` vượt Decimal .NET (tối đa 22 chữ số có nghĩa; giá trị lớn nhất 1,7e15). Giá trị lớn nhưng hợp lệ về kiểu: `don_gia` tối đa 1,998e11 (2 dòng, `so_luong` 1, cờ `none`); `so_luong` tối đa 1,46e9 (dòng `44dc491d-...`, `don_gia` 5, cờ `none`); `gia_tri_uoc_tinh` tối đa 1,7e15 (10 dòng >= 1e12, đều có `so_luong` hoặc `don_gia` rất lớn); 2.160 dòng `so_luong` >= 1e6. Nghi nhập sai đơn vị/số 0 ở nguồn; chưa gắn cờ riêng, chưa sửa.
+
+### h. Lỗi nhập liệu ở ô tên, hãng, model của nguồn **[verified chỉ đọc 23/11; chưa sửa trong pipeline]**
+
+Số đo trên Silver run `20261115_184419_043679`; chi tiết và mẫu: `reports/silver_rerun_prep/`.
+- **Tên hàng hóa** (`tenThietBi`): 6.914 dòng nhiều dòng (3.456 tên phân biệt; phần lớn là tiêu đề bị ngắt dòng, một phần là danh sách mô tả có gạch đầu dòng); 39 dòng mở đầu bằng nháy `'`, 237 dòng bằng gạch đầu dòng, 519 dòng bằng số thứ tự (`(30)`, `12.`); 263 dòng identified có mã catalogue đứng trước tên trùng model. Tên hóa chất bắt đầu bằng số (`1-butanol`, `4 - aminobenzen`, `0,45% ...`) là hợp lệ và phải được giữ.
+- **Hãng**: ô hãng dạng danh sách đánh số (`1. A 2. B`): 268 chuỗi / 713 dòng; địa danh trần làm key hãng: 48 key / 1.248 dòng (luật `is_bare_name`) cộng 174 ứng viên chưa trong luật; cụm An Phú gộp hai pháp nhân khác nhau qua alias (1.356 dòng đổi key khi bỏ 3 alias); cụm Sterimed gộp chuỗi `s.r.o/SAS` (10 dòng) vào Sterimed Surgicals India.
+- **Model nhiều mã**: 66.478 dòng (6,64% Silver; 10,19% dòng identified) có nhiều mã trong một ô (xuống dòng, `;`, dấu phẩy, `->`); dấu `/` trong một mã (`9003/003`, `5/0`) KHÔNG phải nhiều mã; dạng `A / B` nhập nhằng (3.573 dòng).
+- **Nhóm hàng**: 18,73% dòng `Chưa phân loại`; đuôi dài 97.587 tên phân biệt; 300 tên phổ biến nhất chỉ phủ 10,3%.
 
 ## Ánh xạ tỉnh cũ -> tỉnh mới cho Gold (`dim_tinh`) **[verified code + chạy mẫu; chủ dự án duyệt 9/11]**
 

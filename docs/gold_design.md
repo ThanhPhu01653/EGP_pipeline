@@ -46,26 +46,27 @@ Fact nối thẳng tám bảng chiều, không cần bảng cầu nối: mỗi d
 | `gia_tri_uoc_tinh` | Measure, cộng được | `so_luong × don_gia` (VND), null khi đơn vị chưa chuẩn hóa hoặc thiếu giá |
 | `base_unit`, `base_factor`, `gia_don_vi_goc`, `so_luong_goc` | Measure quy đổi | Giá và khối lượng quy về đơn vị gốc (test, ml, g...) |
 | `identity_tier` | Cờ | identified, pending, unidentified |
-| `price_flag` | Cờ Tầng 3 | none, price\_outlier, suspected\_total, no\_group |
+| `price_flag` | Cờ Tầng 3 | none, price\_outlier, suspected\_total, no\_group, not\_evaluated (không để NULL sau Tầng 3) |
 
-Cờ `price_flag` được tính sau khi nạp (mục Tầng 3), vì nó cần trung vị của cả nhóm sản phẩm.
+Cờ `price_flag` được tính sau khi nạp fact và trước khi đối chiếu/đổi tên schema (mục Tầng 3), vì nó cần trung vị của cả nhóm sản phẩm. `not_evaluated` (bổ sung 15/11): dòng chưa định danh hoặc không có `don_gia` > 0, tức không thuộc nhóm nào để so.
 
 ## Các bảng chiều
 
-Tám bảng chiều, mỗi bảng có một dòng "Không xác định" (khóa -1) để fact không bao giờ có khóa ngoại trống. Tên hiển thị lấy giá trị gốc phổ biến nhất của mỗi khóa, vì khóa chuẩn hóa chỉ dùng nội bộ.
+Chín bảng chiều (từ 23/11 thêm `dim_loai_hang`), mỗi bảng có một dòng "Không xác định" (khóa -1) để fact không bao giờ có khóa ngoại trống. Tên hiển thị lấy giá trị gốc phổ biến nhất của mỗi khóa, vì khóa chuẩn hóa chỉ dùng nội bộ.
 
 | Bảng | Khóa tự nhiên | Thuộc tính chính | Số dòng (run cuối) |
 | --- | --- | --- | --- |
 | `dim_thoi_gian` | Ngày đăng kết quả | Ngày, tháng, quý, năm, năm-tháng | 2023-01-31 → 2026-10-17 |
 | `dim_don_vi_mua` | `maCdt` | Tên đơn vị mua | 1.890 |
 | `dim_san_pham` | `comparison_key` | Hãng, `model_loose`, `unit_compare`, tên thiết bị phổ biến nhất, model gốc phổ biến nhất, cờ `is_generic_model` | 222.665 |
-| `dim_hang` | `manufacturer_key` | Tên hiển thị, số cách ghi gốc, có alias hay không | 21.431 |
+| `dim_hang` | `manufacturer_key` | Tên hiển thị (ghi đè tay > luật tự động, từ 23/11), `ten_goc_pho_bien`, số cách ghi gốc, có alias hay không | 21.431 |
 | `dim_nhom_hang` | (`product_group_l1`, `product_group_l2`) | Nhóm cấp 1, cấp 2, mã nhóm Phụ lục 01 (N01–N09) nếu có | Khoảng 20 |
-| `dim_xuat_xu` | `origin_standard` | Tên nước chuẩn, trạng thái (đã chuẩn hóa hay chưa) | Chưa đo |
+| `dim_xuat_xu` | `origin_standard` | Tên nước chuẩn, trạng thái, `nhom_nuoc_sx` (Việt Nam / Trung Quốc / G7 / EU ngoài G7 / Khác; "Chưa xác định" chỉ cho dòng -1; chỉ để tham khảo) | 77 + dòng -1 |
+| `dim_loai_hang` | `ma_loai_hang` (họ hàng + giá trị trục) | Tên loại hàng, nhóm hàng, `it_du_lieu` (dưới 10 dòng sạch trong 24 tháng); dòng -1 = chưa gán | 154 trên Silver 23/11 |
 | `dim_nha_thau` | `winningCode` | Tên nhà thầu phổ biến nhất | 2.711 |
 | `dim_tinh` | `provCode` | Tên tỉnh theo 34 tỉnh sau sáp nhập 2025; loại (tỉnh, Toàn quốc, Ngoài lãnh thổ Việt Nam). Mã cũ 3 chữ số ánh xạ sang tỉnh mới qua bảng tỉnh cũ → mới | 34 + 2 dòng đặc biệt |
 
-`dim_san_pham` chỉ chứa dòng identified; mọi dòng khác trỏ tới khóa -1. Cờ `is_generic_model` = model\_loose xuất hiện với từ 3 hãng trở lên.
+`dim_san_pham` chỉ chứa dòng identified; mọi dòng khác trỏ tới khóa -1. Từ 23/11 thêm `ten_hien_thi` (tên làm sạch), `loai_hang_key` (-1 = không gán) cùng `ma_loai_hang` (mã chữ), `ti_le_model_nhieu_ma`. View thêm: `v_tra_cuu_loai_hang`, `v_gia_theo_nhom_nuoc` (`sql/gold/03_loai_hang.sql`; cửa sổ 12/24/36 tháng tính theo ngày mốc dữ liệu), `v_tra_cuu_gia` thêm `ma_loai_hang`, `ten_loai_hang`, `ten_hien_thi`, `du_dieu_kien_so_gia`. Cờ `is_generic_model` = model\_loose xuất hiện với từ 3 hãng trở lên.
 
 `dim_san_pham` có thêm cột `base_key` = hãng | `model_loose` | `base_unit` (D7). Cột này gom các quy cách khác nhau của cùng model (ví dụ "hộp 96 test" và "hộp 48 test") để so `gia_don_vi_goc` trên trang tra cứu giá. Dòng không quy đổi được (ví dụ "hộp" không ghi số lượng bên trong) có `base_key` rỗng.
 
@@ -79,6 +80,8 @@ Tám bảng chiều, mỗi bảng có một dòng "Không xác định" (khóa -
 
 ## Tầng 3: kiểm tra nhóm bằng SQL
 
+**Trạng thái (15/11/2026): đã viết và đã nạp đầy đủ trên Windows** (`reports/gold_load/reconcile_20261115_221959.json`, 22/22). Mã: `sql/gold/02_tang3.sql` do `gold_load.py` (`apply_tang3`) chạy trong `gold_staging` sau khi nạp fact và TRƯỚC đối chiếu/đổi tên, nên `gold` mang theo cờ và view (sandbox kiểm lại chỉ đọc: `gold.v_tra_cuu_gia` 206.205 dòng, 0 `price_flag` NULL).
+
 Tầng 3 chỉ gắn cờ, không sửa giá và không xóa dòng. Dòng gắn cờ bị loại khỏi thống kê giá mặc định và hiện trên trang chất lượng dữ liệu.
 
 | Cờ | Điều kiện (đã duyệt 31/10) | Mục đích |
@@ -86,34 +89,44 @@ Tầng 3 chỉ gắn cờ, không sửa giá và không xóa dòng. Dòng gắn 
 | `price_outlier` | Nhóm `product_key` có ≥ 3 dòng; giá / trung vị nhóm ≥ 10 hoặc ≤ 0,1 | Giá lệch bất thường |
 | `suspected_total` | Như trên, thêm `so_luong` ≥ 3 và \|giá / trung vị ÷ so\_luong − 1\| ≤ 0,1 | Nghi nhập thành tiền vào ô đơn giá |
 | `no_group` | Nhóm dưới 3 dòng | Không đủ hàng xóm để so |
-| `is_generic_model` (trên dim\_san\_pham) | `model_loose` có ≥ 3 hãng | Mã dùng chung giữa nhiều hãng |
-| `nhom_phan_tan` (trên dim\_san\_pham) | P75 / P25 giá trong nhóm vượt ngưỡng; ngưỡng chọn sau khi đo phân bố | Bắt "model là dòng sản phẩm" trong cùng hãng (ECO, Hwato), lỗi thứ 4 của mẫu soát tay |
+| `none` | Còn lại | Dòng sạch: dùng cho thống kê giá |
+| `not_evaluated` (bổ sung 15/11) | Dòng không identified, hoặc `don_gia` NULL/≤ 0 | Chưa đánh giá được; thay cho NULL |
+| `is_generic_model` (trên dim\_san\_pham) | `model_loose` có ≥ 3 hãng | Mã dùng chung giữa nhiều hãng (đã có từ lượt nạp 15/11) |
+| `nhom_phan_tan` (trên dim\_san\_pham) | P75 / P25 giá trong nhóm vượt ngưỡng; ngưỡng chọn sau khi đo phân bố | **CHƯA làm** (ngưỡng chưa chốt). Bắt "model là dòng sản phẩm" trong cùng hãng (ECO, Hwato), lỗi thứ 4 của mẫu soát tay |
+
+Thứ tự ưu tiên trong CASE: `no_group` > `suspected_total` > `price_outlier` > `none`; `not_evaluated` gán trước cho dòng không đủ điều kiện. Trung vị tính trên `double precision` (PostgreSQL không có `percentile_cont` cho numeric); nên biên "≤ 0,1" là so sánh số thực.
 
 ```sql
 -- Trung vị giá mỗi sản phẩm (chỉ dòng identified có giá)
 CREATE MATERIALIZED VIEW mv_gia_san_pham AS
 SELECT product_key,
        COUNT(*) AS so_dong,
-       percentile_cont(0.25) WITHIN GROUP (ORDER BY don_gia) AS p25,
-       percentile_cont(0.5)  WITHIN GROUP (ORDER BY don_gia) AS trung_vi,
-       percentile_cont(0.75) WITHIN GROUP (ORDER BY don_gia) AS p75
+       percentile_cont(0.25) WITHIN GROUP (ORDER BY don_gia::double precision) AS p25,
+       percentile_cont(0.5)  WITHIN GROUP (ORDER BY don_gia::double precision) AS trung_vi,
+       percentile_cont(0.75) WITHIN GROUP (ORDER BY don_gia::double precision) AS p75
 FROM fact_trung_thau
-WHERE identity_tier = 'identified' AND don_gia > 0
+WHERE identity_tier = 'identified' AND don_gia > 0 AND product_key <> -1
 GROUP BY product_key;
+
+-- Dòng không đánh giá được
+UPDATE fact_trung_thau SET price_flag = 'not_evaluated'
+WHERE identity_tier <> 'identified' OR don_gia IS NULL OR don_gia <= 0 OR product_key = -1;
 
 -- Gắn cờ giá
 UPDATE fact_trung_thau f
 SET price_flag = CASE
   WHEN m.so_dong < 3 THEN 'no_group'
   WHEN f.so_luong >= 3
-   AND abs(f.don_gia / m.trung_vi / f.so_luong - 1) <= 0.1 THEN 'suspected_total'
-  WHEN f.don_gia / m.trung_vi >= 10 OR f.don_gia / m.trung_vi <= 0.1 THEN 'price_outlier'
+   AND abs(f.don_gia::double precision / m.trung_vi / f.so_luong::double precision - 1) <= 0.1 THEN 'suspected_total'
+  WHEN f.don_gia::double precision / m.trung_vi >= 10 OR f.don_gia::double precision / m.trung_vi <= 0.1 THEN 'price_outlier'
   ELSE 'none' END
 FROM mv_gia_san_pham m
-WHERE f.product_key = m.product_key AND f.don_gia > 0;
+WHERE f.product_key = m.product_key AND f.identity_tier = 'identified' AND f.don_gia > 0;
 ```
 
-Khảo sát 31/10 trên key cũ cho 166 dòng `suspected_total` và 260 dòng `price_outlier`; số này sẽ đo lại trên key mới (`model_loose`).
+**View tra cứu giá `v_tra_cuu_gia`** (cùng file SQL, dựng trong `gold_staging` rồi đổi tên cùng schema thành `gold.v_tra_cuu_gia`): mỗi `product_key` một dòng gồm hãng (`ten_hang`, `manufacturer_key`), model (`model_loose`, `model_goc`), `unit_compare`, nhóm hàng (nhóm xuất hiện nhiều nhất trong các dòng fact của sản phẩm), `is_generic_model`, `so_dong_tat_ca`, `so_dong_sach` (`price_flag = 'none'`), `trung_vi_sach`, `p25_sach`, `p75_sach`, `gia_min_sach`, `gia_max_sach` (chỉ dòng sạch; NULL nếu không có dòng sạch), `ngay_gan_nhat` (ngày đăng kết quả mới nhất, mọi dòng), `so_tinh`, `so_don_vi_mua` (mọi dòng, không tính khóa -1); từ 17/11 thêm `ten_hang_hoa_dai_dien` (`lower(ten_thiet_bi)`: tên hàng hóa gốc phổ biến nhất của sản phẩm, hòa thì theo thứ tự chữ) và `model_hien_thi` (`model_goc`: model gốc phổ biến nhất) — đã chạy `--sample 24` và đã nạp đầy đủ trong lượt 17/11 10:35 (`reports/gold_load/reconcile_20261117_103542.json`, 22/22); mode trên chữ gốc khác mode trên chữ thường ở 1,1% sản phẩm (2.325/206.205). Demo: `reports/tang3/demo_tra_gia.py`.
+
+**Số đo (15/11, Silver run `20261115_184419_043679`)**: Gold đã nạp đầy đủ: none 450.805, price_outlier 765, suspected_total 70, no_group 190.424, not_evaluated 359.642 (tổng 1.001.706; đúng bằng chạy thử chỉ đọc và tính độc lập trong DuckDB từ Silver). Mẫu `--sample 24` (117.100 dòng): none 33.461, price_outlier 55, suspected_total 7, no_group 46.632, not_evaluated 36.945 (nhóm nhỏ nên `no_group` cao). Khảo sát 31/10 trên key cũ cho 166 `suspected_total` và 260 `price_outlier` (khác key, nên không so trực tiếp). Lưu ý: nhóm gắn cờ nhiều nhất trong demo là một "hãng" rác (cụm từ "Theo biểu đáp ứng yêu cầu kỹ thuật của E-HSDT") gồm nhiều mặt hàng khác nhau, cờ bắt được lệch giá nhưng nguyên nhân là key hãng rác, chưa xử lý.
 
 ## Nạp dữ liệu Silver sang PostgreSQL
 
@@ -124,13 +137,14 @@ Mỗi lần nạp xóa và dựng lại toàn bộ Gold (full reload): với kho
 3. **Dựng bảng chiều**: lấy giá trị phân biệt, cấp khóa thay thế, thêm dòng khóa -1.
 4. **Dựng fact**: tra khóa ngoại từ bảng chiều, tính `gia_tri_uoc_tinh`.
 5. **Lấy nhà thầu và tỉnh**: mã nhà thầu từ `winningCode`, tỉnh đầu tiên từ `diaDiem` ánh xạ sang 34 tỉnh mới, gắn cờ `nhieu_tinh`.
-6. **Tầng 3**: refresh `mv_gia_san_pham`, gắn cờ.
+6. **Tầng 3** (`sql/gold/02_tang3.sql`, trước đối chiếu): dựng `mv_gia_san_pham`, gắn `price_flag` (kể cả `not_evaluated`), dựng `v_tra_cuu_gia`.
 7. **Đối chiếu** (dừng lại nếu sai một điều):
    - Số dòng fact = số dòng Silver (1.001.706); mỗi `source_id` đúng một lần.
    - Tổng `don_gia` và tổng `so_luong` khớp Silver.
    - Không có khóa ngoại trống.
    - Mọi mã tỉnh trong Silver ánh xạ được sang `dim_tinh`; chỉ dòng thiếu địa điểm (417 dòng) trỏ tới khóa -1.
    - Số dòng `dim_san_pham` = số `comparison_key` (206.205 ở run `20261115_184419_043679`; 222.665 ở run `20261031_222552_210629`).
+   - Tầng 3: không còn `price_flag` NULL; tổng các loại cờ = số dòng fact; số dòng từng cờ khớp tính độc lập trong DuckDB từ Silver; `v_tra_cuu_gia` có một dòng mỗi sản phẩm; `is_generic_model` khớp tính lại từ `dim_san_pham`.
 
 Ràng buộc và chỉ mục: khóa chính mọi bảng, khóa ngoại fact → chiều, `UNIQUE (source_id)`, chỉ mục trên các cột khóa ngoại của fact.
 
