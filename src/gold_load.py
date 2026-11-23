@@ -9,7 +9,12 @@ Luồng (mỗi lượt xóa và dựng lại toàn bộ, D6):
   3. đối chiếu Silver <-> gold_staging, ghi reports/gold_load/reconcile_<thời điểm>.json;
   4. đạt hết (và không phải chế độ --sample) -> trong MỘT giao dịch xóa schema gold cũ và đổi tên gold_staging thành gold;
      không đạt -> dừng, giữ gold cũ (gold_staging giữ nguyên để xem).
-Không đụng Silver, Bronze, config. Tầng 3 (price_flag), etl_run_log: làm sau (price_flag để NULL).
+  3b. Tầng 3 (sql/gold/02_tang3.sql, TRƯỚC đối chiếu): trung vị giá mỗi sản phẩm, price_flag (none, price_outlier, suspected_total, no_group,
+     not_evaluated), view v_tra_cuu_gia trong gold_staging (đổi tên thành gold cùng schema). nhom_phan_tan: CHƯA làm (ngưỡng chưa chốt).
+  3c. Loại hàng (sql/gold/03_loai_hang.sql, sau Tầng 3): dim_loai_hang (họ hàng + trục thuộc tính trong config/loai_hang_*.csv, src/loai_hang.py),
+     tên hiển thị sản phẩm/hãng (src/display_names.py, config/manufacturer_display_overrides.csv), nhóm nước sản xuất (config/origin_regions.csv),
+     view v_tra_cuu_loai_hang, v_gia_theo_nhom_nuoc (cửa sổ tính theo NGÀY MỐC DỮ LIỆU, không theo hôm nay).
+Không đụng Silver, Bronze, config. etl_run_log: làm sau.
 
 Chạy (thư mục gốc repo):
   Windows  : .\\.venv\\Scripts\\python.exe src\\gold_load.py
@@ -33,7 +38,7 @@ import shutil
 import sys
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -42,6 +47,10 @@ from project_paths import project_root
 
 import duckdb
 import pyarrow as pa
+
+from display_names import (clean_manufacturer_raw, load_manufacturer_overrides, manufacturer_display_name, pick_display_name,
+                           product_display_names)
+from loai_hang import default_catalog
 
 for _stream in (sys.stdout, sys.stderr):
     try:
@@ -65,13 +74,20 @@ ROOT = project_root()
 SILVER_DIR = ROOT / "data/silver/equipments"
 PROVINCE_CSV = ROOT / "config/reference/tinh_cu_moi.csv"
 SCHEMA_SQL = ROOT / "sql/gold/01_schema.sql"
+TANG3_SQL = ROOT / "sql/gold/02_tang3.sql"
+LOAI_HANG_SQL = ROOT / "sql/gold/03_loai_hang.sql"
+ORIGIN_REGIONS_CSV = ROOT / "config/origin_regions.csv"
+MANUFACTURER_OVERRIDES_CSV = ROOT / "config/manufacturer_display_overrides.csv"
+NO_ORIGIN_REGION = "Chưa xác định"            # dòng không có nước: không phải vùng
+NO_LOAI_HANG = "Chưa gán loại hàng"           # tên dòng khóa -1 của dim_loai_hang
+PRICE_FLAGS = ("none", "price_outlier", "suspected_total", "no_group", "not_evaluated")   # thứ tự báo cáo
 REPORT_DIR = ROOT / "reports/gold_load"
 VN_TZ = timezone(timedelta(hours=7))
 
 SILVER_COLUMNS = ("source_id, tender_code, buyer_code, buyer_name_raw, equipment_name_raw, model_raw, manufacturer_raw, "
                   "manufacturer_key, manufacturer_status, manufacturer_rule, origin_standard, quantity, unit_price, unit_compare, "
                   "base_unit, base_factor, price_per_base_unit, comparison_key, model_loose, identity_tier, product_group_l1, "
-                  "product_group_l2, published_date, decision_date, supplier_codes_raw, supplier_names_raw, locations_raw")
+                  "product_group_l2, published_date, decision_date, supplier_codes_raw, supplier_names_raw, locations_raw, model_nhieu_ma")
 
 
 # ============================ Hàm thuần (có test: tests/test_gold_load.py) ============================
@@ -144,6 +160,23 @@ def base_key(manufacturer_key, model_loose, base_unit):
     if any(p is None or not str(p).strip() for p in parts):
         return None
     return "|".join(str(p) for p in parts)
+
+
+def classify_price(identified, don_gia, so_luong, trung_vi, so_dong_nhom):
+    """Cờ giá của MỘT dòng (đặc tả của Tầng 3; SQL ở sql/gold/02_tang3.sql phải cho cùng kết quả, có test so khớp).
+
+    trung_vi, so_dong_nhom: trung vị và số dòng (identified, don_gia > 0) của nhóm product_key của dòng.
+    Thứ tự ưu tiên: not_evaluated > no_group > suspected_total > price_outlier > none."""
+    if not identified or don_gia is None or don_gia <= 0:
+        return "not_evaluated"
+    if so_dong_nhom < 3:
+        return "no_group"
+    if so_luong is not None and so_luong >= 3 and abs(float(don_gia) / trung_vi / float(so_luong) - 1) <= 0.1:
+        return "suspected_total"
+    ratio = float(don_gia) / trung_vi
+    if ratio >= 10 or ratio <= 0.1:
+        return "price_outlier"
+    return "none"
 
 
 def is_generic_model(manufacturer_count, threshold=GENERIC_MODEL_MIN_MANUFACTURERS):
@@ -356,6 +389,55 @@ def mode_sql(src, key, value, where="true"):
         group by {key}, {value}) where rn = 1"""
 
 
+def load_origin_regions(path):
+    """config/origin_regions.csv (cột origin_standard, vung_xuat_xu) -> {origin_standard: nhóm nước sản xuất}."""
+    out = {}
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            if row["origin_standard"] in out and out[row["origin_standard"]] != row["vung_xuat_xu"]:
+                raise SystemExit(f"DỪNG: {path.name} có origin_standard trùng nhưng khác vùng: {row['origin_standard']}")
+            out[row["origin_standard"]] = row["vung_xuat_xu"]
+    return out
+
+
+def bare_name_checker():
+    """Hàm True nếu tên hãng chỉ là địa danh trần (dùng luật của Silver). Không dựng được thì không kiểm (trả None)."""
+    try:
+        from equipment_normalization import identity as ID, identity_fixes as fx
+        ID.load_rules()
+        return lambda t: fx.is_bare_name(ID.manufacturer_key(t)["manufacturer_key"] or "")
+    except Exception:                         # noqa: BLE001 - chỉ là lớp bảo vệ phụ cho tên hiển thị
+        return None
+
+
+def manufacturer_display_names(con, overrides, is_bare=None):
+    """{manufacturer_key: tên hiển thị} cho mọi hãng accepted: ghi đè tay > làm sạch tự động > cách ghi gốc nhiều nhất."""
+    raw = {}
+    for key, name, n in con.execute("""select manufacturer_key, manufacturer_raw, count(*) from silver
+                                       where manufacturer_status = 'accepted' and manufacturer_key is not null group by 1, 2""").fetchall():
+        raw.setdefault(key, {})[name] = n
+    return {key: manufacturer_display_name(counts, key, overrides, is_bare) for key, counts in raw.items()}
+
+
+def product_display_name_map(con):
+    """{comparison_key: tên hiển thị} cho sản phẩm identified (quyết định 23/11): tên làm sạch, đếm KHÔNG phân biệt hoa thường."""
+    cur = con.cursor()
+    cur.execute(f"""with m as ({mode_sql('silver', 'comparison_key', 'model_raw', "identity_tier = 'identified'")})
+        select s.comparison_key, s.equipment_name_raw, m.v, count(*) from silver s left join m on m.k = s.comparison_key
+        where s.identity_tier = 'identified' and s.equipment_name_raw is not null and trim(s.equipment_name_raw) <> ''
+        group by 1, 2, 3 order by 1, 2""")
+
+    def rows():
+        while True:
+            chunk = cur.fetchmany(PRODUCT_CHUNK_ROWS)
+            if not chunk:
+                return
+            yield from chunk
+    names = {key: display for key, display, _old in product_display_names(rows())}
+    cur.close()
+    return names
+
+
 # ============================ Dựng Gold ============================
 
 def make_silver_view(con, name, files):
@@ -491,14 +573,18 @@ def build_dimensions(con, new_provinces):
           union all select -1, null, '{UNKNOWN}'""")
     # --- dim_hang: chỉ manufacturer_key trạng thái accepted (đúng định nghĩa 21.431 của thiết kế) ---
     acc = "manufacturer_status = 'accepted'"
+    hang_names = manufacturer_display_names(con, load_manufacturer_overrides(MANUFACTURER_OVERRIDES_CSV), bare_name_checker())
+    con.register("hang_display", pa.table({"k": list(hang_names), "v": list(hang_names.values())}))
     q(f"""create table d_hang as
           with names as ({mode_sql('silver', 'manufacturer_key', 'manufacturer_raw', acc)}),
                agg as (select manufacturer_key, count(distinct manufacturer_raw) so_cach, bool_or(manufacturer_rule = '{ALIAS_RULE}') co_alias
                        from silver where {acc} and manufacturer_key is not null group by 1)
           select cast(row_number() over (order by a.manufacturer_key) as integer) manufacturer_id, a.manufacturer_key,
-                 coalesce(n.v, a.manufacturer_key) ten_hien_thi, cast(a.so_cach as integer) so_cach_ghi_goc, a.co_alias
-          from agg a left join names n on n.k = a.manufacturer_key
-          union all select -1, null, '{UNKNOWN}', null, null""")
+                 coalesce(d.v, n.v, a.manufacturer_key) ten_hien_thi, cast(a.so_cach as integer) so_cach_ghi_goc, a.co_alias,
+                 coalesce(n.v, a.manufacturer_key) ten_goc_pho_bien
+          from agg a left join names n on n.k = a.manufacturer_key left join hang_display d on d.k = a.manufacturer_key
+          union all select -1, null, '{UNKNOWN}', null, null, null""")
+    con.unregister("hang_display")
     # --- dim_nhom_hang ---
     q(f"""create table d_group as
           select cast(row_number() over (order by product_group_l1, product_group_l2) as integer) group_key,
@@ -508,11 +594,19 @@ def build_dimensions(con, new_provinces):
                 where product_group_l1 is not null and product_group_l2 is not null)
           union all select -1, '{UNKNOWN}', '{UNKNOWN}', null""")
     # --- dim_xuat_xu ---
+    regions = load_origin_regions(ORIGIN_REGIONS_CSV)
+    origins = [r[0] for r in q("select distinct origin_standard from silver where origin_standard is not null and trim(origin_standard) <> ''").fetchall()]
+    missing = sorted(o for o in origins if o not in regions)
+    if missing:
+        raise SystemExit(f"DỪNG: {len(missing)} origin_standard chưa có trong {ORIGIN_REGIONS_CSV.name}, vd {missing[:5]} (thêm dòng vào config trước khi nạp)")
+    con.register("origin_regions", pa.table({"k": list(regions), "v": list(regions.values())}))
     q(f"""create table d_origin as
-          select cast(row_number() over (order by origin_standard) as integer) origin_key, origin_standard,
-                 origin_standard ten_nuoc, 'da_chuan_hoa' trang_thai
-          from (select distinct origin_standard from silver where origin_standard is not null and trim(origin_standard) <> '')
-          union all select -1, null, '{UNKNOWN}', 'chua_xac_dinh'""")
+          select cast(row_number() over (order by o.origin_standard) as integer) origin_key, o.origin_standard,
+                 o.origin_standard ten_nuoc, 'da_chuan_hoa' trang_thai, r.v nhom_nuoc_sx
+          from (select distinct origin_standard from silver where origin_standard is not null and trim(origin_standard) <> '') o
+               left join origin_regions r on r.k = o.origin_standard
+          union all select -1, null, '{UNKNOWN}', 'chua_xac_dinh', '{NO_ORIGIN_REGION}'""")
+    con.unregister("origin_regions")
     # --- dim_nha_thau (mã và tên do hàm split_supplier cho; tên = cách ghi phổ biến nhất theo số dòng) ---
     q(f"""create table d_contractor as
           with agg as (select code, name, sum(n) c from sup_lookup where code is not null and name is not null and trim(name) <> ''
@@ -532,10 +626,31 @@ def build_dimensions(con, new_provinces):
 
 def build_products(con):
     """dim_san_pham: 1 dòng/comparison_key (chỉ identified). Dựng và đẩy THEO PHẦN (PRODUCT_CHUNK_ROWS dòng) để Python
-    không giữ cả 222.665 dòng; base_key và is_generic_model do hàm thuần tính."""
+    không giữ cả 222.665 dòng; base_key và is_generic_model do hàm thuần tính. Thêm: ten_hien_thi (tên làm sạch), loại hàng (họ + trục thuộc tính
+    áp lên tên hiển thị) và dim_loai_hang (chỉ các loại hàng có sản phẩm + dòng -1)."""
+    display = product_display_name_map(con)
+    catalog = default_catalog(ROOT)
+    assigned = {}                                   # comparison_key -> Result có loại hàng
+    for key, name in display.items():
+        res = catalog.classify(name)
+        if res.ma_loai_hang:
+            assigned[key] = res
+    loai = {}                                       # ma_loai_hang -> (tên, nhóm)
+    for res in assigned.values():
+        loai[res.ma_loai_hang] = (res.ten_loai_hang, res.nhom_hang)
+    codes = sorted(loai)
+    con.register("loai_hang_src", pa.table({"ma": codes, "ten": [loai[c][0] for c in codes], "nhom": [loai[c][1] for c in codes]}))
+    # nhom_hang ở config có thể là mã Phụ lục (N01..N09): đổi sang tên nhóm cấp 1 của dim_nhom_hang
+    con.execute(f"""create table d_loai_hang as
+        select cast(row_number() over (order by l.ma) as integer) loai_hang_key, l.ma ma_loai_hang, l.ten ten_loai_hang,
+               coalesce(g.nhom_cap_1, l.nhom) nhom_hang, true it_du_lieu
+        from loai_hang_src l left join (select distinct nhom_cap_1, nhom_cap_2 from d_group where ma_nhom_phu_luc is not null) g on g.nhom_cap_2 = l.nhom
+        union all select -1, null, '{NO_LOAI_HANG}', null, true""")
+    con.unregister("loai_hang_src")
+    loai_key = dict(con.execute("select ma_loai_hang, loai_hang_key from d_loai_hang where loai_hang_key <> -1").fetchall())
     con.execute(f"""create table d_product(product_key integer, comparison_key varchar, manufacturer_key varchar, ten_hang varchar,
         model_loose varchar, unit_compare varchar, base_unit varchar, base_key varchar, ten_thiet_bi varchar, model_goc varchar,
-        is_generic_model boolean)""")
+        is_generic_model boolean, ten_hien_thi varchar, loai_hang_key integer, ma_loai_hang varchar, ti_le_model_nhieu_ma double)""")
     cursor = con.cursor()                         # kết nối phụ để đọc dần kết quả trong lúc con ghi bảng
     cursor.execute(f"""
         with names_t as ({mode_sql('silver', 'comparison_key', 'equipment_name_raw', "identity_tier = 'identified'")}),
@@ -543,9 +658,10 @@ def build_products(con):
              nmk as (select model_loose, count(distinct manufacturer_key) n from silver where identity_tier = 'identified' group by 1),
              p as (select comparison_key, any_value(manufacturer_key) mk, any_value(model_loose) ml, any_value(unit_compare) uc,
                           any_value(base_unit) bu, count(distinct manufacturer_key) c_mk, count(distinct model_loose) c_ml,
-                          count(distinct unit_compare) c_uc, count(distinct coalesce(base_unit, '')) c_bu
+                          count(distinct unit_compare) c_uc, count(distinct coalesce(base_unit, '')) c_bu,
+                          avg(case when model_nhieu_ma then 1.0 else 0.0 end) r_nm
                    from silver where identity_tier = 'identified' group by 1)
-        select p.comparison_key, p.mk, h.ten_hien_thi, p.ml, p.uc, p.bu, t.v, m.v, nmk.n, p.c_mk, p.c_ml, p.c_uc, p.c_bu
+        select p.comparison_key, p.mk, h.ten_hien_thi, p.ml, p.uc, p.bu, t.v, m.v, nmk.n, p.c_mk, p.c_ml, p.c_uc, p.c_bu, p.r_nm
         from p left join d_hang h on h.manufacturer_key = p.mk
                left join names_t t on t.k = p.comparison_key left join names_m m on m.k = p.comparison_key
                left join nmk on nmk.model_loose = p.ml
@@ -559,23 +675,29 @@ def build_products(con):
         if bad:
             raise SystemExit(f"DỪNG: comparison_key có hãng/model_loose/unit_compare/base_unit không duy nhất, vd {bad[:3]}")
         cols = list(zip(*rows))
+        res = [assigned.get(r[0]) for r in rows]
         tbl = pa.table({
             "product_key": pa.array(range(key + 1, key + len(rows) + 1), type=pa.int32()),
             "comparison_key": list(cols[0]), "manufacturer_key": list(cols[1]), "ten_hang": list(cols[2]),
             "model_loose": list(cols[3]), "unit_compare": list(cols[4]), "base_unit": list(cols[5]),
             "base_key": [base_key(r[1], r[3], r[5]) for r in rows],
             "ten_thiet_bi": list(cols[6]), "model_goc": list(cols[7]),
-            "is_generic_model": [is_generic_model(r[8]) for r in rows]})
+            "is_generic_model": [is_generic_model(r[8]) for r in rows],
+            "ten_hien_thi": [display.get(r[0]) or r[6] for r in rows],
+            "loai_hang_key": pa.array([loai_key[x.ma_loai_hang] if x else -1 for x in res], type=pa.int32()),
+            "ma_loai_hang": [x.ma_loai_hang if x else None for x in res],
+            "ti_le_model_nhieu_ma": pa.array([r[13] for r in rows], type=pa.float64())})
         con.register("prod_chunk", tbl)
         con.execute("insert into d_product select * from prod_chunk")
         con.unregister("prod_chunk")
         key += len(rows)
     cursor.close()
-    con.execute(f"insert into d_product values (-1, null, null, '{UNKNOWN}', null, null, null, null, '{UNKNOWN}', null, null)")
+    con.execute(f"insert into d_product values (-1, null, null, '{UNKNOWN}', null, null, null, null, '{UNKNOWN}', null, null, '{UNKNOWN}', -1, null, null)")
 
 
 DIM_TABLES = [("d_time", "dim_thoi_gian"), ("d_buyer", "dim_don_vi_mua"), ("d_hang", "dim_hang"), ("d_group", "dim_nhom_hang"),
-              ("d_origin", "dim_xuat_xu"), ("d_contractor", "dim_nha_thau"), ("d_tinh", "dim_tinh"), ("d_product", "dim_san_pham")]
+              ("d_origin", "dim_xuat_xu"), ("d_contractor", "dim_nha_thau"), ("d_tinh", "dim_tinh"), ("d_loai_hang", "dim_loai_hang"),
+              ("d_product", "dim_san_pham")]       # dim_loai_hang trước dim_san_pham (khóa ngoại)
 FACT_COLUMNS = ("fact_id, source_id, date_key, buyer_key, product_key, manufacturer_id, group_key, origin_key, contractor_key, province_key, "
                 "nhieu_tinh, ma_tbmt, decision_date, so_luong, don_gia, base_unit, base_factor, gia_don_vi_goc, so_luong_goc, identity_tier")
 FACT_BATCH_DDL = """CREATE TABLE gold_staging._fact_batch (
@@ -705,7 +827,48 @@ def reconcile(con, pg, silver_run, n_silver, lookups, full_run):
     expected_gt = con.execute("select count(*) from silver where unit_compare is not null and quantity > 0 and unit_price > 0").fetchone()[0]
     check("gia_tri_uoc_tinh có đúng ở các dòng đủ điều kiện (đơn vị chuẩn hóa, cả hai > 0)", expected_gt,
           pg.scalar("select count(*) from gold_staging.fact_trung_thau where gia_tri_uoc_tinh is not null"))
-    check("price_flag còn NULL (Tầng 3 làm sau)", 0, pg.scalar("select count(*) from gold_staging.fact_trung_thau where price_flag is not null"))
+    # Tầng 3: mọi dòng có cờ hợp lệ, tổng các loại cờ = số dòng fact, số từng cờ khớp tính độc lập trong DuckDB từ Silver
+    check("không còn price_flag NULL", 0, pg.scalar("select count(*) from gold_staging.fact_trung_thau where price_flag is null"))
+    got_flags = {f: int(n) for f, n in pg.query("select price_flag, count(*) from gold_staging.fact_trung_thau group by 1")}
+    check("tổng các loại price_flag = số dòng fact", n_fact, sum(got_flags.values()), ", ".join(f"{f} {got_flags.get(f, 0)}" for f in PRICE_FLAGS))
+    check("số dòng từng price_flag khớp tính độc lập trong DuckDB từ Silver", expected_price_flag_counts(con), {f: got_flags.get(f, 0) for f in PRICE_FLAGS})
+    check("view v_tra_cuu_gia có đúng 1 dòng cho mỗi sản phẩm (không tính khóa -1)", dims["dim_san_pham"] - 1, pg.scalar("select count(*) from gold_staging.v_tra_cuu_gia"))
+    check("is_generic_model khớp tính lại từ dim_san_pham (model_loose có từ 3 hãng)", pg.scalar(f"""select count(*) from gold_staging.dim_san_pham p
+          join (select model_loose from gold_staging.dim_san_pham where product_key <> -1 group by 1
+                having count(distinct manufacturer_key) >= {GENERIC_MODEL_MIN_MANUFACTURERS}) g on g.model_loose = p.model_loose
+          where p.product_key <> -1"""),
+          pg.scalar("select count(*) from gold_staging.dim_san_pham where is_generic_model"))
+    # 6b. loại hàng, tên hiển thị, nhóm nước sản xuất (quyết định 23/11)
+    check("mỗi sản phẩm đúng một loại hàng (khóa ngoại không NULL; -1 = chưa gán)", 0,
+          pg.scalar("select count(*) from gold_staging.dim_san_pham where loai_hang_key is null"))
+    check("ma_loai_hang của dim_san_pham khớp dim_loai_hang (NULL khi -1)", 0,
+          pg.scalar("""select count(*) from gold_staging.dim_san_pham p join gold_staging.dim_loai_hang l on l.loai_hang_key = p.loai_hang_key
+                       where p.ma_loai_hang is distinct from l.ma_loai_hang"""))
+    check("dim_loai_hang chỉ có loại hàng có sản phẩm (+ dòng -1)", 0,
+          pg.scalar("""select count(*) from gold_staging.dim_loai_hang l where l.loai_hang_key <> -1
+                       and not exists (select 1 from gold_staging.dim_san_pham p where p.loai_hang_key = l.loai_hang_key)"""))
+    check("mỗi dòng v_tra_cuu_loai_hang là một cặp (loại hàng, đơn vị gốc) duy nhất, đơn vị gốc không NULL", 0,
+          pg.scalar("""select (select count(*) from gold_staging.v_tra_cuu_loai_hang) - (select count(*) from
+                       (select distinct ma_loai_hang, don_vi_goc from gold_staging.v_tra_cuu_loai_hang) x)""")
+          + pg.scalar("select count(*) from gold_staging.v_tra_cuu_loai_hang where don_vi_goc is null"))
+    check("mỗi dòng v_gia_theo_nhom_nuoc là một bộ (loại hàng, đơn vị gốc, nhóm nước) duy nhất", 0,
+          pg.scalar("""select (select count(*) from gold_staging.v_gia_theo_nhom_nuoc) - (select count(*) from
+                       (select distinct ma_loai_hang, don_vi_goc, nhom_nuoc_sx from gold_staging.v_gia_theo_nhom_nuoc) x)"""))
+    check("mỗi dòng thống kê có cua_so_thang trong {12, 24, 36} và so_dong_sach >= 1", 0,
+          pg.scalar("""select count(*) from gold_staging.v_tra_cuu_loai_hang where cua_so_thang not in (12, 24, 36) or so_dong_sach < 1""")
+          + pg.scalar("""select count(*) from gold_staging.v_gia_theo_nhom_nuoc where cua_so_thang not in (12, 24, 36) or so_dong_sach < 1"""))
+    check("nhom_nuoc_sx không NULL ở mọi dòng xuất xứ", 0,
+          pg.scalar("select count(*) from gold_staging.dim_xuat_xu where nhom_nuoc_sx is null"))
+    check("nhom_nuoc_sx là một trong 5 vùng hoặc 'Chưa xác định' (chỉ dòng khóa -1)", 0,
+          pg.scalar(f"""select count(*) from gold_staging.dim_xuat_xu where nhom_nuoc_sx not in
+                        ('Việt Nam', 'Trung Quốc', 'G7', 'EU ngoài G7', 'Khác', '{NO_ORIGIN_REGION}')""")
+          + pg.scalar(f"select count(*) from gold_staging.dim_xuat_xu where nhom_nuoc_sx = '{NO_ORIGIN_REGION}' and origin_key <> -1"))
+    check("mọi sản phẩm có tên gốc đều có ten_hien_thi", 0,
+          pg.scalar("select count(*) from gold_staging.dim_san_pham where product_key <> -1 and (ten_hien_thi is null or trim(ten_hien_thi) = '') and ten_thiet_bi is not null"))
+    check("mọi hãng trong dim_hang có tên hiển thị", 0,
+          pg.scalar("select count(*) from gold_staging.dim_hang where ten_hien_thi is null or trim(ten_hien_thi) = ''"))
+    check("số sản phẩm có loại hàng khớp bảng d_product dựng trong DuckDB (từ bộ luật)", con.execute("select count(*) from d_product where loai_hang_key <> -1").fetchone()[0],
+          pg.scalar("select count(*) from gold_staging.dim_san_pham where loai_hang_key <> -1"))
     # 7. số kỳ vọng của thiết kế (chỉ khi nạp đủ Silver của run đã đóng)
     if full_run and silver_run == EXPECTED_RUN:
         check("[thiết kế] số dòng fact", DESIGN_FACT_ROWS, n_fact)
@@ -721,6 +884,48 @@ def reconcile(con, pg, silver_run, n_silver, lookups, full_run):
         "supplier_status_rows": lookups["supplier_status"], "locations": loc,
     }
     return checks, info
+
+
+def apply_tang3(pg, timer=None):
+    """Chạy sql/gold/02_tang3.sql trong gold_staging (sau khi nạp fact) và trả về {cờ: số dòng}. Mỗi lượt dựng lại toàn bộ nên không cần refresh."""
+    statements, _after = split_schema_sql(TANG3_SQL.read_text(encoding="utf-8"))
+    with timer.step("PostgreSQL: Tầng 3 (trung vị, price_flag, v_tra_cuu_gia)") if timer else nullcontext():
+        for statement in statements:
+            pg.execute(statement)
+    counts = dict(pg.query("select coalesce(price_flag, 'NULL'), count(*) from gold_staging.fact_trung_thau group by 1"))
+    result = {flag: int(counts.get(flag, 0)) for flag in PRICE_FLAGS}
+    if counts.get("NULL"):
+        result["NULL"] = int(counts["NULL"])          # không được xảy ra; reconcile sẽ báo lỗi
+    return result
+
+
+def apply_loai_hang(pg, timer=None):
+    """Chạy sql/gold/03_loai_hang.sql trong gold_staging (sau Tầng 3): thống kê giá theo loại hàng và theo nhóm nước sản xuất."""
+    statements, _after = split_schema_sql(LOAI_HANG_SQL.read_text(encoding="utf-8"))
+    with timer.step("PostgreSQL: loại hàng (mv_dong_sach_loai_hang, v_tra_cuu_loai_hang, v_gia_theo_nhom_nuoc)") if timer else nullcontext():
+        for statement in statements:
+            pg.execute(statement)
+    return {"loai_hang_co_san_pham": pg.scalar("select count(*) from gold_staging.dim_loai_hang where loai_hang_key <> -1"),
+            "dong_thong_ke_loai_hang": pg.scalar("select count(*) from gold_staging.v_tra_cuu_loai_hang"),
+            "dong_thong_ke_nhom_nuoc": pg.scalar("select count(*) from gold_staging.v_gia_theo_nhom_nuoc")}
+
+
+def expected_price_flag_counts(con):
+    """Đếm cờ giá tính ĐỘC LẬP trong DuckDB từ view `silver` (cùng luật, engine khác) để đối chiếu với kết quả SQL trong PostgreSQL."""
+    rows = con.execute("""
+        select flag, count(*) from (
+          select case
+            when s.identity_tier <> 'identified' or s.unit_price is null or s.unit_price <= 0 then 'not_evaluated'
+            when m.n < 3 then 'no_group'
+            when s.quantity >= 3 and abs(s.unit_price::double / m.med / s.quantity::double - 1) <= 0.1 then 'suspected_total'
+            when s.unit_price::double / m.med >= 10 or s.unit_price::double / m.med <= 0.1 then 'price_outlier'
+            else 'none' end flag
+          from silver s
+          left join (select comparison_key, count(*) n, median(unit_price::double) med from silver
+                     where identity_tier = 'identified' and unit_price > 0 group by 1) m on m.comparison_key = s.comparison_key
+        ) group by 1""").fetchall()
+    found = dict(rows)
+    return {flag: int(found.get(flag, 0)) for flag in PRICE_FLAGS}
 
 
 def swap_schemas(con, pg):
@@ -835,6 +1040,10 @@ def main(argv=None):
         with timer.step("Dựng 8 bảng chiều trong DuckDB"):
             build_dimensions(con, new_provinces)
         report["batch_log"] = write_to_postgres(con, pg, files, args.batch_files, timer)
+        report["price_flag_counts"] = apply_tang3(pg, timer)
+        print("Tầng 3: " + ", ".join(f"{f} {n:,}" for f, n in report["price_flag_counts"].items()) + " (nhom_phan_tan: chưa làm)")
+        report["loai_hang"] = apply_loai_hang(pg, timer)
+        print("Loại hàng: " + ", ".join(f"{k} {v:,}" for k, v in report["loai_hang"].items()))
 
         print("Đối chiếu:")
         with timer.step("Đối chiếu Silver <-> gold_staging"):

@@ -110,7 +110,7 @@ class SchemaSqlTests(unittest.TestCase):
     def test_real_schema_file(self):
         before, after = g.split_schema_sql(g.SCHEMA_SQL.read_text(encoding="utf-8"))
         tables = [s for s in before if s.startswith("CREATE TABLE")]
-        self.assertEqual(len(tables), 9)                    # 8 chiều + fact
+        self.assertEqual(len(tables), 10)                   # 9 chiều (gồm dim_loai_hang) + fact
         self.assertTrue(all(s.startswith("CREATE INDEX") or s.startswith("ANALYZE") for s in after))
         self.assertEqual(sum(s.startswith("CREATE INDEX") for s in after), 8)   # 8 khóa ngoại của fact
 
@@ -269,6 +269,311 @@ class SilverInvariantTests(unittest.TestCase):
             con.close()
         self.assertIn("hãng x|m1|cái", str(ctx.exception))
         self.assertIn("bất biến", str(ctx.exception))
+
+
+class Tang3Tests(unittest.TestCase):
+    """Tầng 3: cờ giá và view tra cứu giá. Chạy ĐÚNG file sql/gold/02_tang3.sql trên DuckDB (percentile_cont, UPDATE ... FROM, FILTER
+    giống PostgreSQL; chỉ đổi MATERIALIZED VIEW thành TABLE vì DuckDB không có view vật chất hóa). Dòng và giá TỰ TẠO."""
+
+    FLAGS = ("none", "price_outlier", "suspected_total", "no_group", "not_evaluated")
+
+    def make_db(self, fact_rows, products=None, groups=None, dates=None):
+        """fact_rows: (source_id, product_key, so_luong, don_gia, tier[, group_key, province_key, buyer_key, date_key])."""
+        import duckdb
+        con = duckdb.connect()
+        con.execute("create schema gold_staging")
+        con.execute("""create table gold_staging.fact_trung_thau(source_id varchar, date_key int, buyer_key int, product_key int, group_key int,
+                       province_key int, so_luong decimal(38,15), don_gia decimal(38,15), identity_tier varchar, price_flag varchar)""")
+        con.execute("""create table gold_staging.dim_san_pham(product_key int, comparison_key varchar, manufacturer_key varchar, ten_hang varchar,
+                       model_loose varchar, model_goc varchar, unit_compare varchar, ten_thiet_bi varchar, is_generic_model boolean,
+                       ten_hien_thi varchar, loai_hang_key int, ma_loai_hang varchar, ti_le_model_nhieu_ma double)""")
+        con.execute("create table gold_staging.dim_loai_hang(loai_hang_key int, ma_loai_hang varchar, ten_loai_hang varchar, nhom_hang varchar, it_du_lieu boolean)")
+        con.execute("insert into gold_staging.dim_loai_hang values (-1, null, 'Chưa gán loại hàng', null, true), (1, 'LH1', 'Loại hàng 1', 'Nhóm', true)")
+        con.execute("create table gold_staging.dim_nhom_hang(group_key int, nhom_cap_1 varchar, nhom_cap_2 varchar)")
+        con.execute("create table gold_staging.dim_thoi_gian(date_key int, ngay date)")
+        for r in fact_rows:
+            sid, pk, qty, price, tier = r[:5]
+            gk, prov, buyer, dk = (list(r[5:]) + [1, 1, 1, 20260101][len(r) - 5:])[:4] if len(r) > 5 else (1, 1, 1, 20260101)
+            con.execute("insert into gold_staging.fact_trung_thau values (?,?,?,?,?,?,?,?,?,null)", [sid, dk, buyer, pk, gk, prov, qty, price, tier])
+        for pk in sorted({r[1] for r in fact_rows}):
+            lh = (1, "LH1") if pk == 1 else (-1, None)
+            nm = 0.6 if pk == 3 else 0.0                     # sản phẩm 3: 60% dòng model nhiều mã
+            con.execute("insert into gold_staging.dim_san_pham values (?,?,?,?,?,?,?,?,?,?,?,?,?)", [pk, f"h|m{pk}|cái", "h", "Hãng H", f"m{pk}", f"M{pk}", "cái", "Thiết Bị", False, "Tên Hiển Thị", lh[0], lh[1], nm])
+        con.execute("insert into gold_staging.dim_nhom_hang values (1,'Nhóm A','A1'), (2,'Nhóm B','B1')")
+        for dk, d in (dates or [(20260101, "2026-01-01"), (20260301, "2026-03-01")]):
+            con.execute("insert into gold_staging.dim_thoi_gian values (?, ?)", [dk, d])
+        return con
+
+    def run_tang3(self, con):
+        statements, _after = g.split_schema_sql(g.TANG3_SQL.read_text(encoding="utf-8"))
+        for st in statements:
+            con.execute(st.replace("CREATE MATERIALIZED VIEW", "CREATE TABLE"))
+        return {r[0]: r[1] for r in con.execute("select source_id, price_flag from gold_staging.fact_trung_thau").fetchall()}
+
+    def edge_rows(self):
+        rows = [(f"b{i}", 1, 1, 100, "identified") for i in range(7)]                  # 7 dòng giá 100 -> trung vị nhóm 1 là 100
+        rows += [("hi", 1, 1, 1000, "identified"),                                       # 1000/100 = 10 -> price_outlier (biên)
+                 ("lo", 1, 1, 10, "identified"),                                         # 10/100 = 0,1 -> price_outlier (biên)
+                 ("ok_hi", 1, 1, 900, "identified"),                                     # 9 -> none
+                 ("tot", 1, 5, 500, "identified"),                                       # 500/100/5 = 1 -> suspected_total
+                 ("tot_and_out", 1, 10, 1000, "identified"),                             # vừa nghi tổng vừa lệch 10 lần: suspected_total thắng
+                 ("qty2", 1, 2, 200, "identified"),                                      # so_luong < 3 -> không nghi tổng; 2 lần trung vị -> none
+                 ("qty_null", 1, None, 100, "identified"),
+                 ("pending", 1, 1, 100, "pending"),                                      # không identified -> not_evaluated
+                 ("price0", 1, 1, 0, "identified"), ("price_null", 1, 1, None, "identified"),
+                 ("g2a", 2, 1, 100, "identified"), ("g2b", 2, 1, 5000, "identified"),    # nhóm 2 dòng -> no_group (kể cả giá lệch)
+                 ("g3a", 3, 1, 100, "identified"), ("g3b", 3, 1, 100, "identified"), ("g3c", 3, 1, 1000, "identified")]   # đúng 3 dòng: đánh giá được
+        return rows
+
+    def test_flags_on_edge_cases(self):
+        con = self.make_db(self.edge_rows())
+        got = self.run_tang3(con)
+        expected = {"hi": "price_outlier", "lo": "price_outlier", "ok_hi": "none", "tot": "suspected_total", "tot_and_out": "suspected_total",
+                    "qty2": "none", "qty_null": "none", "pending": "not_evaluated", "price0": "not_evaluated", "price_null": "not_evaluated",
+                    "g2a": "no_group", "g2b": "no_group", "g3a": "none", "g3b": "none", "g3c": "price_outlier"}
+        for sid, flag in expected.items():
+            with self.subTest(source_id=sid):
+                self.assertEqual(got[sid], flag)
+        self.assertTrue(all(got[f"b{i}"] == "none" for i in range(7)))
+        self.assertNotIn(None, got.values())                                              # không còn NULL
+        self.assertTrue(set(got.values()) <= set(self.FLAGS))
+
+    def test_sql_matches_python_reference_on_random_data(self):
+        import random
+        import statistics
+        rng = random.Random(20261116)
+        rows, info = [], []
+        for pk in range(1, 41):
+            for i in range(rng.randint(1, 12)):
+                price = None if rng.random() < 0.05 else round(rng.uniform(0, 2000), 3) if rng.random() < 0.1 else round(rng.uniform(50, 400), 3)
+                qty = rng.choice([None, 1, 2, 3, 4, 10, 25])
+                tier = "identified" if rng.random() < 0.9 else "pending"
+                rows.append((f"r{pk}_{i}", pk, qty, price, tier))
+        con = self.make_db(rows)
+        got = self.run_tang3(con)
+        groups = {}
+        for sid, pk, qty, price, tier in rows:
+            if tier == "identified" and price is not None and price > 0:
+                groups.setdefault(pk, []).append(price)
+        for sid, pk, qty, price, tier in rows:
+            grp = groups.get(pk, [])
+            want = g.classify_price(tier == "identified", price, qty, statistics.median(grp) if grp else None, len(grp))
+            self.assertEqual(got[sid], want, (sid, price, qty, grp))
+        self.assertGreater(len({got[r[0]] for r in rows}), 3)                              # dữ liệu thử có nhiều loại cờ
+
+    def test_independent_duckdb_count_equals_sql_flags(self):
+        # expected_price_flag_counts (đối chiếu độc lập trong reconcile) phải cho cùng số dòng từng cờ với SQL Tầng 3.
+        con = self.make_db(self.edge_rows())
+        con.execute("""create table silver as select source_id, case when product_key > 0 then 'h|m' || product_key || '|cái' end comparison_key,
+                       so_luong quantity, don_gia unit_price, identity_tier from gold_staging.fact_trung_thau""")
+        got = self.run_tang3(con)
+        want = {f: sum(1 for v in got.values() if v == f) for f in self.FLAGS}
+        self.assertEqual(g.expected_price_flag_counts(con), want)
+        self.assertEqual(sum(want.values()), len(got))
+
+    def test_classify_price_reference_boundaries(self):
+        cp = g.classify_price
+        self.assertEqual(cp(True, 1000, 1, 100.0, 5), "price_outlier")
+        self.assertEqual(cp(True, 10, 1, 100.0, 5), "price_outlier")
+        self.assertEqual(cp(True, 999, 1, 100.0, 5), "none")
+        self.assertEqual(cp(True, 11, 1, 100.0, 5), "none")
+        self.assertEqual(cp(True, 500, 5, 100.0, 5), "suspected_total")
+        self.assertEqual(cp(True, 500, 2, 100.0, 5), "none")
+        self.assertEqual(cp(True, 1000, 10, 100.0, 5), "suspected_total")
+        self.assertEqual(cp(True, 100, 1, 100.0, 2), "no_group")
+        self.assertEqual(cp(True, 0, 1, 100.0, 5), "not_evaluated")
+        self.assertEqual(cp(True, None, 1, None, 0), "not_evaluated")
+        self.assertEqual(cp(False, 100, 1, 100.0, 5), "not_evaluated")
+
+    def test_view_v_tra_cuu_gia(self):
+        rows = [(f"c{i}", 1, 1, 100 + i, "identified", 1, 10 + i % 2, 100 + i, 20260101) for i in range(5)]      # 5 dòng sạch 100..104; 2 tỉnh; 5 đơn vị mua
+        rows += [("out", 1, 1, 100000, "identified", 2, 30, 200, 20260301),                                      # outlier: không vào giá sạch nhưng vào số dòng, tỉnh, ngày
+                 ("noprov", 1, 1, 100, "identified", 1, -1, -1, 20260101)]                                       # tỉnh -1 và đơn vị mua -1 không tính
+        rows += [("p2a", 2, 1, 50, "identified"), ("p2b", 2, 1, 60, "identified")]                              # nhóm 2 dòng: no_group, 0 dòng sạch
+        rows += [("p3a", 3, 1, 70, "identified"), ("p3b", 3, 1, 71, "identified"), ("p3c", 3, 1, 72, "identified")]   # 3 dòng sạch nhưng 60% model nhiều mã
+        con = self.make_db(rows)
+        self.run_tang3(con)
+        v = {r[0]: r for r in con.execute("""select product_key, so_dong_tat_ca, so_dong_sach, trung_vi_sach, p25_sach, p75_sach, gia_min_sach, gia_max_sach,
+                                              ngay_gan_nhat, so_tinh, so_don_vi_mua, nhom_cap_1, ten_hang, model_loose, unit_compare, is_generic_model, ten_hang_hoa_dai_dien, model_hien_thi,
+                                              ten_hien_thi, ma_loai_hang, ten_loai_hang, du_dieu_kien_so_gia
+                                              from gold_staging.v_tra_cuu_gia order by 1""").fetchall()}
+        p1 = v[1]
+        self.assertEqual((p1[1], p1[2]), (7, 6))                       # 7 dòng, 6 dòng sạch (5 + noprov 100; outlier loại)
+        self.assertEqual(float(p1[3]), 101.5)                          # trung vị của 100,100,101,102,103,104
+        self.assertEqual((float(p1[6]), float(p1[7])), (100.0, 104.0))
+        self.assertLessEqual(p1[4], p1[3])
+        self.assertLessEqual(p1[3], p1[5])
+        self.assertEqual(str(p1[8]), "2026-03-01")
+        self.assertEqual((p1[9], p1[10]), (3, 6))                      # tỉnh 10, 11, 30 (bỏ -1); đơn vị mua 100..104 và 200
+        self.assertEqual(p1[11], "Nhóm A")                             # nhóm xuất hiện nhiều nhất
+        self.assertEqual((p1[12], p1[13], p1[14], p1[15]), ("Hãng H", "m1", "cái", False))
+        self.assertEqual((p1[16], p1[17]), ("thiết bị", "M1"))          # tên đại diện chữ thường; model gốc từ dim
+        p2 = v[2]
+        self.assertEqual((p2[1], p2[2]), (2, 0))
+        self.assertIsNone(p2[3])                                       # không có dòng sạch -> NULL, không phải 0
+        self.assertEqual(len(v), 3)                                    # mỗi sản phẩm đúng một dòng
+        self.assertEqual(tuple(p1[18:]), ("Tên Hiển Thị", "LH1", "Loại hàng 1", True))   # tên hiển thị, loại hàng; 6 dòng sạch, 0% model nhiều mã
+        self.assertEqual(tuple(p2[18:]), ("Tên Hiển Thị", None, "Chưa gán loại hàng", False))   # không gán: -1; 0 dòng sạch
+        self.assertEqual((v[3][2], v[3][18 + 3]), (3, False))          # đủ 3 dòng sạch nhưng tỷ lệ model nhiều mã 60% >= 50%: không đủ điều kiện số giá
+
+    def test_schema_allows_exactly_the_five_flags(self):
+        ddl = g.SCHEMA_SQL.read_text(encoding="utf-8")
+        for flag in g.PRICE_FLAGS:
+            self.assertIn(f"'{flag}'", ddl)
+        self.assertEqual(set(g.PRICE_FLAGS), set(self.FLAGS))
+
+    def test_tang3_sql_statements_split_cleanly(self):
+        statements, after = g.split_schema_sql(g.TANG3_SQL.read_text(encoding="utf-8"))
+        self.assertEqual(after, [])
+        self.assertEqual(len(statements), 5)
+        self.assertTrue(statements[0].startswith("CREATE MATERIALIZED VIEW gold_staging.mv_gia_san_pham"))
+        self.assertTrue(any(s.startswith("CREATE VIEW gold_staging.v_tra_cuu_gia") for s in statements))
+
+    def test_apply_tang3_runs_all_statements_and_reports_counts(self):
+        class FakePg:
+            def __init__(self):
+                self.executed = []
+
+            def execute(self, sql):
+                self.executed.append(sql)
+
+            def query(self, sql):
+                return [("none", 7), ("no_group", 2), ("not_evaluated", 3)]
+        pg = FakePg()
+        counts = g.apply_tang3(pg)
+        self.assertEqual(len(pg.executed), 5)
+        self.assertEqual(counts, {"none": 7, "price_outlier": 0, "suspected_total": 0, "no_group": 2, "not_evaluated": 3})
+        pg2 = FakePg()
+        pg2.query = lambda sql: [("none", 1), ("NULL", 4)]
+        self.assertEqual(g.apply_tang3(pg2)["NULL"], 4)                                      # NULL còn sót được báo để reconcile bắt lỗi
+
+    def test_main_runs_tang3_before_reconcile_and_reconcile_checks_flags(self):
+        import inspect
+        main_src = inspect.getsource(g.main)
+        self.assertLess(main_src.index("apply_tang3(pg, timer)"), main_src.index("reconcile(con, pg"))
+        self.assertLess(main_src.index("write_to_postgres(con"), main_src.index("apply_tang3(pg, timer)"))
+        self.assertLess(main_src.index("reconcile(con, pg"), main_src.index("swap_schemas(con, pg)"))
+        rec = inspect.getsource(g.reconcile)
+        for text in ("không còn price_flag NULL", "tổng các loại price_flag = số dòng fact", "tính độc lập trong DuckDB"):
+            self.assertIn(text, rec)
+
+
+class LoaiHangSqlTests(unittest.TestCase):
+    """sql/gold/03_loai_hang.sql chạy trên DuckDB (MATERIALIZED VIEW -> TABLE). Cửa sổ tính theo NGÀY MỐC DỮ LIỆU (ngày lớn nhất trong fact)."""
+
+    MOC = "2026-11-22"
+
+    def make_db(self, fact_rows):
+        """fact_rows: (loai_hang_key, base_unit, gia, tuoi_ngay, price_flag, origin_key[, product_key])."""
+        import duckdb
+        from datetime import date, timedelta
+        con = duckdb.connect()
+        con.execute("create schema gold_staging")
+        con.execute("""create table gold_staging.fact_trung_thau(fact_id bigint, product_key int, date_key int, buyer_key int, province_key int,
+                       manufacturer_id int, origin_key int, base_unit varchar, gia_don_vi_goc decimal(38,15), price_flag varchar)""")
+        con.execute("create table gold_staging.dim_san_pham(product_key int, loai_hang_key int)")
+        con.execute("create table gold_staging.dim_thoi_gian(date_key int, ngay date)")
+        con.execute("create table gold_staging.dim_xuat_xu(origin_key int, nhom_nuoc_sx varchar)")
+        con.execute("create table gold_staging.dim_loai_hang(loai_hang_key int, ma_loai_hang varchar, ten_loai_hang varchar, nhom_hang varchar, it_du_lieu boolean)")
+        con.execute("insert into gold_staging.dim_xuat_xu values (-1, 'Chưa xác định'), (1, 'Việt Nam'), (2, 'G7')")
+        con.execute("insert into gold_staging.dim_loai_hang values (-1, null, 'Chưa gán', null, true), (1, 'LH1', 'Loại 1', 'N', true), (2, 'LH2', 'Loại 2', 'N', true)")
+        moc = date.fromisoformat(self.MOC)
+        con.execute("insert into gold_staging.dim_san_pham values (1, 1), (2, 2), (3, -1)")
+        for i, (lh, unit, gia, age, flag, org, *pk) in enumerate(fact_rows, start=1):
+            d = moc - timedelta(days=age)
+            con.execute("insert into gold_staging.dim_thoi_gian select ?, ? where not exists (select 1 from gold_staging.dim_thoi_gian where date_key = ?)",
+                        [int(d.strftime("%Y%m%d")), d, int(d.strftime("%Y%m%d"))])
+            product = pk[0] if pk else {1: 1, 2: 2, -1: 3}[lh]
+            con.execute("insert into gold_staging.fact_trung_thau values (?,?,?,?,?,?,?,?,?,?)",
+                        [i, product, int(d.strftime("%Y%m%d")), 100 + i, 10 + i % 3, 1000 + i % 2, org, unit, gia, flag])
+        return con
+
+    def run_sql(self, con):
+        statements, _after = g.split_schema_sql(g.LOAI_HANG_SQL.read_text(encoding="utf-8"))
+        for st in statements:
+            con.execute(st.replace("CREATE MATERIALIZED VIEW", "CREATE TABLE"))
+
+    def rows(self, con, view="v_tra_cuu_loai_hang"):
+        cur = con.execute(f"select * from gold_staging.{view}")
+        names = [d[0] for d in cur.description]
+        return [dict(zip(names, r)) for r in cur.fetchall()]
+
+    def scenario(self):
+        rows = [(1, "ml", 100, 10, "none", 1), (1, "ml", 110, 20, "none", 1),                         # 2 dòng trong 12 tháng (VN)
+                (1, "ml", 120, 400, "none", 2), (1, "ml", 130, 500, "none", 2),                       # 2 dòng trong 12-24 tháng (G7)
+                (1, "hộp", 1000, 5, "none", 1), (1, "hộp", 2000, 6, "none", 1), (1, "hộp", 3000, 7, "none", 1),   # 3 dòng trong 12 tháng
+                (1, "cái", 50, 900, "none", 2),                                                       # 1 dòng, 30 tháng: cửa sổ 36, chưa đủ dữ liệu
+                (1, "cái", 60, 1400, "none", 2),                                                      # > 36 tháng: bị loại
+                (1, "ml", 99999, 10, "price_outlier", 1), (1, "ml", 90, 10, "none", 1, 3),            # cờ khác 'none'; sản phẩm không gán loại hàng
+                (1, None, 70, 10, "none", 1), (1, "ml", None, 10, "none", 1),                         # không có đơn vị gốc / không có giá
+                (1, "ml", 5, 0, "price_outlier", 1)]                                                  # dòng mới nhất (ngày mốc) nhưng không sạch
+        rows += [(2, "cái", 10 + i, 30 + i, "none", -1) for i in range(10)]                         # LH2: 10 dòng trong 24 tháng, không rõ nước
+        return rows
+
+    def test_windows_follow_data_anchor_and_units_are_separate(self):
+        con = self.make_db(self.scenario())
+        self.run_sql(con)
+        v = {(r["ma_loai_hang"], r["don_vi_goc"]): r for r in self.rows(con)}
+        ml = v[("LH1", "ml")]
+        self.assertEqual((ml["cua_so_thang"], ml["so_dong_sach"], ml["du_lieu_du"]), (24, 4, True))      # 12 tháng chỉ 2 dòng -> 24 tháng
+        self.assertAlmostEqual(ml["trung_vi"], 115.0)
+        self.assertEqual((ml["gia_min"], ml["gia_max"]), (100.0, 130.0))                                  # không lẫn dòng hộp/cái, cờ khác none, dòng không giá
+        hop = v[("LH1", "hộp")]
+        self.assertEqual((hop["cua_so_thang"], hop["so_dong_sach"], hop["trung_vi"], hop["du_lieu_du"]), (12, 3, 2000.0, True))
+        cai = v[("LH1", "cái")]
+        self.assertEqual((cai["cua_so_thang"], cai["so_dong_sach"], cai["du_lieu_du"]), (36, 1, False))   # dòng 40 tháng tuổi bị loại
+        self.assertEqual(len(v), 4)                                                                       # LH1 ml/hộp/cái + LH2 cái
+        self.assertEqual(str(ml["ngay_moc_du_lieu"]), self.MOC)                                           # mốc = ngày lớn nhất trong fact, không phải hôm nay
+
+    def test_one_row_per_loai_hang_and_unit_pair(self):
+        con = self.make_db(self.scenario())
+        self.run_sql(con)
+        pairs = [(r["ma_loai_hang"], r["don_vi_goc"]) for r in self.rows(con)]
+        self.assertEqual(len(pairs), len(set(pairs)))
+        self.assertTrue(all(u is not None for _, u in pairs))
+        nuoc = [(r["ma_loai_hang"], r["don_vi_goc"], r["nhom_nuoc_sx"]) for r in self.rows(con, "v_gia_theo_nhom_nuoc")]
+        self.assertEqual(len(nuoc), len(set(nuoc)))
+
+    def test_price_by_origin_group_uses_own_window(self):
+        con = self.make_db(self.scenario())
+        self.run_sql(con)
+        n = {(r["ma_loai_hang"], r["don_vi_goc"], r["nhom_nuoc_sx"]): r for r in self.rows(con, "v_gia_theo_nhom_nuoc")}
+        vn = n[("LH1", "ml", "Việt Nam")]
+        self.assertEqual((vn["so_dong_sach"], vn["cua_so_thang"], vn["du_lieu_du"]), (2, 36, False))     # chỉ 2 dòng ở mọi cửa sổ
+        g7 = n[("LH1", "ml", "G7")]
+        self.assertEqual((g7["so_dong_sach"], g7["cua_so_thang"]), (2, 36))
+        self.assertEqual(n[("LH2", "cái", "Chưa xác định")]["so_dong_sach"], 10)                          # không có nước: nhóm riêng, không phải vùng
+
+    def test_it_du_lieu_means_under_10_clean_rows_in_24_months(self):
+        con = self.make_db(self.scenario())
+        self.run_sql(con)
+        flags = dict(con.execute("select ma_loai_hang, it_du_lieu from gold_staging.dim_loai_hang").fetchall())
+        self.assertTrue(flags["LH1"])             # 4 (ml) + 3 (hộp) = 7 dòng trong 24 tháng
+        self.assertFalse(flags["LH2"])            # 10 dòng
+        self.assertEqual(g.LOAI_HANG_SQL.read_text(encoding="utf-8").count("CREATE VIEW"), 2)
+
+    def test_sql_statements_split_cleanly(self):
+        statements, after = g.split_schema_sql(g.LOAI_HANG_SQL.read_text(encoding="utf-8"))
+        self.assertEqual(after, [])
+        self.assertEqual(len(statements), 5)
+        self.assertTrue(statements[0].startswith("CREATE MATERIALIZED VIEW gold_staging.mv_dong_sach_loai_hang"))
+
+
+class OriginRegionTests(unittest.TestCase):
+    def test_config_maps_to_five_regions_and_taiwan_hongkong_are_other(self):
+        regions = g.load_origin_regions(g.ORIGIN_REGIONS_CSV)
+        self.assertEqual(set(regions.values()), {"Việt Nam", "Trung Quốc", "G7", "EU ngoài G7", "Khác"})
+        self.assertEqual(regions["đài loan"], "Khác")
+        self.assertEqual(regions["hồng kông"], "Khác")
+        self.assertEqual(regions["việt nam"], "Việt Nam")
+        self.assertNotIn("Chưa xác định", regions.values())          # không có nước là trạng thái, không phải vùng
+
+    def test_conflicting_duplicate_is_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "r.csv"
+            path.write_text("origin_standard,vung_xuat_xu\nmỹ,G7\nmỹ,Khác\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                g.load_origin_regions(path)
 
 
 class ResourceSettingTests(unittest.TestCase):
