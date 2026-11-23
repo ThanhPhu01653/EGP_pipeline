@@ -1,5 +1,6 @@
 """Dựng bảng `prod2` trong data/work_loai_hang.duckdb: mỗi comparison_key identified có ten_hien_thi (đúng hàm gold_load dùng: src/display_names.py) và ten_cu."""
 import sys
+import pyarrow as pa
 from common import *
 from display_names import product_display_names
 con = connect()
@@ -15,6 +16,9 @@ def rows():
         if not chunk: return
         yield from chunk
 out = list(product_display_names(rows()))
-con.execute("drop table if exists prod2"); con.execute("create table prod2(comparison_key varchar, ten_hien_thi varchar, ten_cu varchar)")
-con.executemany("insert into prod2 values (?,?,?)", out)
-print(len(out), con.execute("select count(*) from prod2 where ten_hien_thi is distinct from ten_cu").fetchone())
+TABLE = sys.argv[1] if len(sys.argv) > 1 else "prod2"          # v3: prod3 (prod2 giữ tên hiển thị của v2 để so sánh)
+assert TABLE in ("prod2", "prod3")
+con.execute(f"drop table if exists {TABLE}"); con.execute(f"create table {TABLE}(comparison_key varchar, ten_hien_thi varchar, ten_cu varchar)")
+con.register("out_arrow", pa.table({"comparison_key": pa.array([r[0] for r in out], pa.string()), "ten_hien_thi": pa.array([r[1] for r in out], pa.string()), "ten_cu": pa.array([r[2] for r in out], pa.string())}))
+con.execute(f"insert into {TABLE} select * from out_arrow")
+print(TABLE, len(out), con.execute(f"select count(*) from {TABLE} where ten_hien_thi is distinct from ten_cu").fetchone())
