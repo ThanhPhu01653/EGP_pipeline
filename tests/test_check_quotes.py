@@ -19,13 +19,23 @@ def stat(ma, unit, p25, med, p75, n=10, cs=12, ok=True):
 
 
 class NumberTests(unittest.TestCase):
-    def test_dotted_thousands_text_is_vnd_and_small_numbers_are_thousand_vnd(self):
+    def test_dotted_thousands_text_is_vnd_and_plain_numbers_follow_the_file_unit(self):
         self.assertEqual(cq.parse_number("48.000.000"), (48000000.0, "text_vnd"))
         self.assertEqual(cq.parse_number("120"), (120.0, "numeric"))
         self.assertEqual(cq.parse_number("abc"), (None, None))
-        self.assertEqual(cq.to_vnd(48000000.0, "text_vnd"), (48000000.0, "đồng"))
-        self.assertEqual(cq.to_vnd(120.0, "numeric"), (120000.0, "nghìn đồng"))
-        self.assertEqual(cq.to_vnd(2500000.0, "numeric"), (2500000.0, "đồng"))
+        self.assertEqual(cq.to_vnd(48000000.0, "text_vnd"), (48000000.0, "đồng", False))
+        self.assertEqual(cq.to_vnd(48000000.0, "text_vnd", "nghin_dong")[0], 48000000.0)        # chuỗi có dấu chấm: luôn là đồng
+        self.assertEqual(cq.to_vnd(120.0, "numeric")[:2], (120.0, "đồng, theo --don-vi-tien"))   # mặc định đồng: không đoán theo độ lớn
+        self.assertEqual(cq.to_vnd(120.0, "numeric", "nghin_dong")[0], 120000.0)
+        self.assertEqual(cq.to_vnd(350000.0, "numeric")[0], 350000.0)                            # ô 350000 gõ số thật là 350.000 đồng, không phải 350 triệu
+        self.assertEqual(cq.to_vnd(350000.0, "numeric", "nghin_dong")[0], 350000000.0)
+
+    def test_small_number_with_decimals_is_flagged_not_multiplied(self):
+        value, note, doubt = cq.to_vnd(150.5, "numeric")                                           # Excel đọc "150.500" thành 150,5
+        self.assertEqual((value, doubt), (150.5, True))
+        self.assertFalse(cq.to_vnd(150.0, "numeric")[2])
+        self.assertFalse(cq.to_vnd(1500.5, "numeric")[2])
+        self.assertFalse(cq.to_vnd(150.5, "text_vnd")[2])
 
 
 class LabelTests(unittest.TestCase):
@@ -96,6 +106,23 @@ class FileTests(unittest.TestCase):
             self.assertAlmostEqual(q[0]["gia_vnd"], 3000.0)
             self.assertIn("thành tiền", q[0]["ghi_chu_gia"])
             self.assertIsNone(q[1]["gia_vnd"])
+
+    def test_unit_option_applies_to_whole_file_and_decimals_need_confirmation(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "q.csv"
+            with open(path, "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["STT", "Tên hàng hóa", "Đơn vị tính", "Khối lượng", "Đơn giá", "Thành tiền"])
+                w.writerow(["1", "Cholesterol", "ml", "10", "", "350000"])
+                w.writerow(["2", "Nước cất 2 lần", "lít", "1", "", "150.5"])
+            q = cq.read_quotes(path)
+            self.assertAlmostEqual(q[0]["gia_vnd"], 35000.0)
+            self.assertFalse(q[0]["nghi_don_vi_tien"])
+            self.assertAlmostEqual(q[1]["gia_vnd"], 150.5)                                         # không tự nhân 1000
+            self.assertTrue(q[1]["nghi_don_vi_tien"])
+            self.assertAlmostEqual(cq.read_quotes(path, "nghin_dong")[0]["gia_vnd"], 35000000.0)
+            row = cq.check([q[1]], default_catalog(ROOT), [])[0]
+            self.assertIn("Cần xác nhận đơn vị tiền", row["can_xac_nhan"])
 
     def test_xlsx_roundtrip_and_vidu_layout(self):
         with tempfile.TemporaryDirectory() as d:
