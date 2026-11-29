@@ -86,12 +86,19 @@ cfg = {
  "hs_certain_hs4": hs4, "hs_certain_hs6": {"300610": G(VT, "N05")},
  "hs_conditional_hs4": {"3926": {"group": G(KHAC, PXN), "require_keyword_group": G(KHAC, PXN)}},
  "hs_vt_keyword_overrides_hs": True,
- "hs_override_n09_for_groups": [G(KHAC, LK)],
- "hs_override_n01": {"for_groups": [G(KHAC, DDR)], "phrases": ["sát khuẩn tay", "rửa tay", "rửa vết thương", "sát khuẩn vết thương"]},
  "keywords": kw, "keyword_requires_any": {G(HC, HC) + "|dung dịch pha loãng": ["xét nghiệm"]},
  "keyword_start_only": {G(MAY, MAY): ["máy", "hệ thống", "giường", "xe", "nồi hấp", "nhiệt kế", "ống nghe", "huyết áp kế", "đồng hồ oxy", "tủ"]},
  "priority_tie_break": priority, "key_majority_threshold": 0.6, "key_majority_min_rows": 2,
  "keyword_origin": origin, "dropped_phu_luc_phrases": dropped, "stoplist_phu_luc": sorted(STOP),
 }
+# 23/11: hai mục dự phòng duyệt tay (reports/silver_rerun_prep/t4_group_rules_proposal.json) KHÔNG do script này sinh; giữ nguyên từ file hiện có để chạy lại không làm mất chúng.
+_prev_path = ROOT / "config/product_group_rules.json"
+if _prev_path.exists():
+    _prev = json.loads(_prev_path.read_text(encoding="utf-8"))
+    for _k in ("keywords_fallback", "keyword_start_only_fallback"):
+        if _k in _prev:
+            cfg[_k] = _prev[_k]
+    if "keywords_fallback" in _prev and "_mo_ta" in _prev:
+        cfg["_mo_ta"] += _prev["_mo_ta"][_prev["_mo_ta"].find(" Từ 23/11:"):] if " Từ 23/11:" in _prev["_mo_ta"] else ""
 json.dump(cfg, open(ROOT / "config/product_group_rules.json", "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
 print({g: len(v) for g, v in kw.items()}, len(dropped))

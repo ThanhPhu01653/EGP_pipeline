@@ -26,7 +26,7 @@
     "spzoo",
     "kft",
     "oy",
-    "sdn bhd"
+    "sdn bhd", "se", "sae"
   ],
   "legal_entity_tokens_vn_both_ends": [
     "tnhh",
@@ -56,8 +56,12 @@
   "oem_markers": ["sản xuất cho", "manufactured for", "made for"],
   "reference_phrases": [
     "tham chiếu", "bảng chào giá", "hàng thông dụng", "theo e hsdt", "theo hsdt",
-    "theo hồ sơ", "chi tiết tại", "phạm vi cung cấp"
+    "theo hồ sơ", "chi tiết tại", "phạm vi cung cấp",
+    "mua tại", "chi tiết theo", "theo biểu"
   ],
+  "reference_phrase_options": {"mua tại": {"chi_khi_chiem_phan_chinh": true}},
+  "reference_residual_ignore_tokens": ["tại", "theo", "của", "và", "các", "cho", "với", "là", "có", "không", "hoặc", "hay", "mà", "and", "or"],
+  "legal_entity_typo": {"min_legal_chars": 6, "max_distance": 1},
   "min_manufacturer_characters": 2,
   "model_placeholders": ["-", "không có", "0", ".", "không áp dụng"],
   "manufacturer_rule_ids": {

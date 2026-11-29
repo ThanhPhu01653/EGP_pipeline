@@ -174,8 +174,8 @@ order = ["Quy mô", "Chất lượng chuẩn hóa", "Định danh", "Định dan
 
 # ---- Quy mô ----
 add("Quy mô", vn(new["rows"]), "Số dòng Silver thiết bị (mỗi dòng = một dòng hàng hóa của một gói thầu)", f"{NEW_REPORT}; `data/silver/equipments/`", new_date)
-add("Quy mô", vn(old["rows"]) + " (run trước)", "Số dòng Silver run trước lần chạy cuối (đối chiếu: không đổi)", OLD_REPORT, old_date)
-add("Quy mô", vn(bronze["valid_rows"]), f"Số dòng Bronze thiết bị ({bronze['files']} file JSONL, {bronze['invalid_rows']} dòng lỗi JSON)", "`reports/bronze_price_fields/check_price_fields_output.json`", "2026-10-26")
+add("Quy mô", vn(old["rows"]) + " (run trước)", "Số dòng Silver run trước (mốc so sánh; run mới có thêm dữ liệu Bronze kéo 23/11)", OLD_REPORT, old_date)
+add("Quy mô", vn(bronze["valid_rows"]), f"Số dòng Bronze thiết bị khi đo 26/10 ({bronze['files']} file JSONL, {bronze['invalid_rows']} dòng lỗi JSON); Bronze kéo 23/11 có 187 file / 1.030.452 dòng", "`reports/bronze_price_fields/check_price_fields_output.json`", "2026-10-26")
 add("Quy mô", f"{len(run_report['files'])} chunk ({new['chunks']} chunk có dữ liệu)", "Số chunk đã xử lý (1 file Parquet = 1 file Bronze, khoảng 1 tuần); các chunk còn lại không có dòng nào", NEW_REPORT, new_date)
 add("Quy mô", f"{new['published_min']} → {new['published_max']}", f"Giai đoạn theo `published_date` (ngày đăng kết quả lựa chọn nhà thầu); chunk Bronze {new['chunk_min']} → {new['chunk_max']}. Năm 2026 chưa đủ năm", f"`data/silver/equipments/` (run {new_run})", new_date)
 add("Quy mô", vn(new["buyers"]), "Số chủ đầu tư/bên mời thầu khác nhau (`buyer_code` = `maCdt`) trong Silver thiết bị", f"`data/silver/equipments/` (run {new_run}); đối chiếu `reports/contracts_equipment_coverage/summary.json`", new_date)

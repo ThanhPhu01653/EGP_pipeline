@@ -14,6 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from equipment_normalization import origins as origin_normalization
+from equipment_normalization import review_decisions
 
 
 logger = logging.getLogger(__name__)
@@ -21,6 +22,7 @@ RULES_PATH = Path(__file__).resolve().parents[2] / "config" / "identity_rules.js
 ALIAS_RULES_PATH = (
     Path(__file__).resolve().parents[2] / "config" / "manufacturer_aliases.json"
 )
+DECISIONS_PATH = review_decisions.DECISIONS_PATH     # config/review_decisions.csv: alias duyệt theo NỘI DUNG (alias_cum, alias_don)
 IDENTITY_RULES = None
 
 
@@ -84,6 +86,22 @@ def load_rules():
     reference_phrases = checked_names(config.get("reference_phrases"), "reference_phrases")
     if any(phrase != _alnum_text(phrase) for phrase in reference_phrases):
         raise ValueError("reference_phrases phải ở dạng chữ/số cách nhau một khoảng trắng (vd 'theo e hsdt')")
+    # Cờ riêng từng cụm tham chiếu (vd "mua tại": chi_khi_chiem_phan_chinh = chỉ tính là câu tham chiếu khi sau khi bỏ cụm, từ nối, tên nước, số
+    # không còn từ riêng nào, để "Harris / Mua tại Việt Nam" vẫn là tên hãng). Cụm không có cờ giữ hành vi cũ: có mặt là bắt.
+    phrase_options = config.get("reference_phrase_options", {})
+    if not isinstance(phrase_options, dict) or any(
+        phrase not in reference_phrases or not isinstance(opts, dict)
+        or any(name != "chi_khi_chiem_phan_chinh" or not isinstance(flag, bool) for name, flag in opts.items())
+        for phrase, opts in phrase_options.items()
+    ):
+        raise ValueError("reference_phrase_options: khóa phải là cụm trong reference_phrases, giá trị {chi_khi_chiem_phan_chinh: true/false}")
+    residual_ignore = checked_names(config["reference_residual_ignore_tokens"], "reference_residual_ignore_tokens") if phrase_options else []
+    # Lỗi gõ token pháp nhân Latin: token CUỐI cách một token pháp nhân Latin dài >= min_legal_chars không quá max_distance sửa thì coi là token pháp nhân.
+    typo_config = config.get("legal_entity_typo")
+    if typo_config is not None:
+        if (not isinstance(typo_config, dict) or set(typo_config) != {"min_legal_chars", "max_distance"}
+                or any(type(typo_config[key]) is not int or typo_config[key] <= 0 for key in typo_config)):
+            raise ValueError("legal_entity_typo cần min_legal_chars và max_distance là số nguyên dương")
 
     min_chars = config.get("min_manufacturer_characters")
     if isinstance(min_chars, bool) or type(min_chars) is not int or min_chars <= 0:
@@ -116,6 +134,9 @@ def load_rules():
     else:
         alias_config = {}
         logger.info("Không có file alias hãng: %s (dùng rỗng)", aliases_path)
+    # Alias duyệt riêng lẻ và alias sinh từ cụm nằm trong bảng quyết định (cột lý do, người duyệt); gộp với alias từ điển ở manufacturer_aliases.json.
+    if isinstance(alias_config, dict):
+        alias_config = review_decisions.merge_aliases(alias_config, review_decisions.load_decisions(DECISIONS_PATH))
     if not isinstance(alias_config, dict) or any(
         not isinstance(key, str) or not key or key != _clean_text(key)
         or not isinstance(value, str) or not value or value != _clean_text(value)
@@ -138,6 +159,12 @@ def load_rules():
             (phrase, re.compile(rf"(?<!\w){re.escape(phrase)}(?!\w)"))
             for phrase in reference_phrases
         ],
+        "reference_main_only": {phrase for phrase, opts in phrase_options.items() if opts.get("chi_khi_chiem_phan_chinh")},
+        "reference_ignore": set(residual_ignore),
+        "legal_typo": None if typo_config is None else {
+            "max_distance": typo_config["max_distance"],
+            "tokens": sorted(token for token in latin_tokens if " " not in token and len(token) >= typo_config["min_legal_chars"]),
+        },
         "placeholders": set(placeholders),
         "singular_words": set(singular_words),
         "min_chars": min_chars,
@@ -248,18 +275,53 @@ def _strip_entity_tokens(tokens, spans, rules):
                     tokens, spans = tokens[:-width], spans[:-width]
                     stripped = True
                     break
+        if not stripped and len(tokens) >= 2 and _is_legal_typo(tokens[-1], rules):
+            tokens, spans = tokens[:-1], spans[:-1]
+            stripped = True
         if stripped:
             changed = True
     return tokens, spans
 
 
+def _within_edits(a, b, limit):
+    """Khoảng cách Levenshtein(a, b) <= limit (thay, thêm, bớt một ký tự mỗi bước), tính trực tiếp, không phụ thuộc thư viện ngoài."""
+    if abs(len(a) - len(b)) > limit:
+        return False
+    previous = list(range(len(b) + 1))
+    for i, ca in enumerate(a, start=1):
+        current = [i]
+        for j, cb in enumerate(b, start=1):
+            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (ca != cb)))
+        previous = current
+    return previous[-1] <= limit
+
+
+def _is_legal_typo(token, rules):
+    """Token cuối là token pháp nhân Latin gõ sai (vd 'coporation', 'limidted'): chữ Latin thuần, KHÔNG đúng bằng token pháp nhân, cách một token dài >= min_legal_chars <= max_distance sửa."""
+    typo = rules["legal_typo"]
+    if typo is None or token in rules["latin_tokens"] or not (token.isascii() and token.isalpha()):
+        return False
+    return any(_within_edits(token, legal, typo["max_distance"]) for legal in typo["tokens"])
+
+
 def _reference_phrase(value):
     """Cụm tham chiếu hồ sơ đầu tiên có trong giá trị (khớp nguyên từ), hoặc None."""
     text = _alnum_text(value)
-    for phrase, pattern in IDENTITY_RULES["reference_patterns"]:
+    rules = IDENTITY_RULES
+    for phrase, pattern in rules["reference_patterns"]:
         if pattern.search(text):
+            if phrase in rules["reference_main_only"] and _has_own_tokens(text, rules):
+                continue                # cụm yếu ("mua tại") đi kèm tên riêng: đây là tên hãng/model có ghi chú, không phải câu tham chiếu
             return phrase
     return None
+
+
+def _has_own_tokens(text, rules):
+    """Sau khi bỏ MỌI cụm tham chiếu, từ nối/ký hiệu trong reference_residual_ignore_tokens, tên nước và số: còn token nào thì giá trị có phần riêng."""
+    for _phrase, pattern in rules["reference_patterns"]:
+        text = pattern.sub(" ", text)
+    country_tokens = {token for name in rules["country_names"] for token in name.split()}
+    return any(token not in rules["reference_ignore"] and token not in country_tokens and not token.isdigit() for token in text.split())
 
 
 def _separator_before_country(folded, country_start):

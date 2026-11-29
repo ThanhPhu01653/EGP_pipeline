@@ -7,6 +7,8 @@ từ Phụ lục 01 TT 04/2017/TT-BYT, hợp nhất 14/VBHN-BYT 2025 + quyết �
    "Vật tư y tế" thì cấp 2 theo từ khóa Phụ lục 01 (N01-N09) nếu có, nếu không thì cấp 2 mặc định của HS.
 2. maHs thiếu/rác/mơ hồ -> từ khóa trên tên thiết bị đã làm sạch (source = keyword): khớp theo token nguyên vẹn,
    cụm dài nhất thắng, hòa theo priority_tie_break; nhóm Máy chỉ khi tên BẮT ĐẦU bằng từ khóa.
+2b. Chưa gán và còn khớp từ khóa DỰ PHÒNG (mục keywords_fallback, keyword_start_only_fallback; chốt 23/11) -> source = keyword_fallback.
+   Chỉ xét khi mọi luật ở bước 1-2 không khớp nên KHÔNG đổi nhóm của dòng đã có nhóm; dòng keyword_fallback không tính vào nhóm đa số.
 3. Chưa gán -> nhóm đa số (>= 60%) trong cùng comparison_key, key có >= 2 dòng đã gán (source = key_majority).
    Bước này cần nhìn nhiều dòng nên chạy sau khi ghi xong mọi chunk (xem equipments_silver.apply_key_majority).
 4. Còn lại -> Chưa phân loại (source = unclassified).
@@ -18,6 +20,8 @@ import unicodedata
 from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
+
+from equipment_normalization import review_decisions
 
 RULES_PATH = Path(__file__).resolve().parents[2] / "config" / "product_group_rules.json"
 PRODUCT_GROUP_RULES = None
@@ -94,21 +98,34 @@ def load_rules():
         check_group(gid, "keyword_requires_any")
         requires[(gid, tokenize(phrase))] = [tokenize(n) for n in needs]
     starts = {check_group(gid, "keyword_start_only"): [tokenize(p) for p in lst] for gid, lst in config["keyword_start_only"].items()}
+    fallback_phrases = defaultdict(list)     # tuple token -> [group]; chỉ dùng khi luật chính không khớp
+    for gid, lst in config.get("keywords_fallback", {}).items():
+        check_group(gid, "keywords_fallback")
+        for phrase in lst:
+            tokens = tokenize(phrase)
+            if not tokens:
+                raise ValueError(f"Từ khóa dự phòng rỗng trong {gid}")
+            if gid not in fallback_phrases[tokens]:
+                fallback_phrases[tokens].append(gid)
+    fallback_starts = {check_group(gid, "keyword_start_only_fallback"): [tokenize(p) for p in lst]
+                       for gid, lst in config.get("keyword_start_only_fallback", {}).items()}
     priority = {check_group(gid, "priority_tie_break"): index for index, gid in enumerate(config["priority_tie_break"])}
     vt_groups = {gid for gid, spec in groups.items() if spec["l1"] == "Vật tư y tế"}
     n09 = [gid for gid in vt_groups if groups[gid]["l2"] == "N09"][0]
     n01 = [gid for gid in vt_groups if groups[gid]["l2"] == "N01"][0]
-    override_n01 = config["hs_override_n01"]
+    override_n09_groups, override_n01_groups, override_n01_phrases = review_decisions.hs_overrides(review_decisions.load_decisions())   # ngoại lệ HS: config/review_decisions.csv
     threshold = config["key_majority_threshold"]
     if not isinstance(threshold, (int, float)) or not 0 < threshold <= 1:
         raise ValueError("key_majority_threshold phải trong (0, 1]")
     PRODUCT_GROUP_RULES = {
         "groups": groups, "unclassified": unclassified, "hs4": hs4, "hs6": hs6, "conditional": conditional,
         "phrases": dict(phrases), "max_tokens": max(len(t) for t in phrases), "requires": requires, "starts": starts,
+        "fallback_phrases": dict(fallback_phrases), "fallback_max_tokens": max((len(t) for t in fallback_phrases), default=0),
+        "fallback_starts": fallback_starts,
         "priority": priority, "vt_groups": vt_groups, "n09": n09, "n01": n01,
-        "override_n09_for": set(config["hs_override_n09_for_groups"]),
-        "override_n01_for": set(override_n01["for_groups"]),
-        "override_n01_phrases": [tokenize(p) for p in override_n01["phrases"]],
+        "override_n09_for": set(override_n09_groups),
+        "override_n01_for": set(override_n01_groups),
+        "override_n01_phrases": [tokenize(p) for p in override_n01_phrases],
         "threshold": threshold, "min_rows": config["key_majority_min_rows"],
     }
     classify_name.cache_clear()
@@ -150,6 +167,31 @@ def keyword_match(name, only=None):
     for gid, prefixes in rules["starts"].items():
         if only is not None and gid not in only:
             continue
+        for prefix in prefixes:
+            if tokens[:len(prefix)] == prefix:
+                return gid, "^" + " ".join(prefix)
+    return None, None
+
+
+def fallback_match(name):
+    """Từ khóa DỰ PHÒNG: gọi SAU khi hs và keyword_match đều không khớp. Cụm dài nhất thắng (hòa theo priority_tie_break);
+    nhóm Máy theo cụm 'bắt đầu bằng'. Trả về (group, phrase) hoặc (None, None)."""
+    _require_rules()
+    rules = PRODUCT_GROUP_RULES
+    tokens = tokenize(name)
+    best = None
+    for width in range(min(rules["fallback_max_tokens"], len(tokens)), 0, -1):
+        for i in range(len(tokens) - width + 1):
+            span = tokens[i:i + width]
+            for gid in rules["fallback_phrases"].get(span, ()):
+                score = (width, sum(map(len, span)), -rules["priority"][gid])
+                if best is None or score > best[0]:
+                    best = (score, gid, " ".join(span))
+        if best and best[0][0] == width:
+            break
+    if best:
+        return best[1], best[2]
+    for gid, prefixes in rules["fallback_starts"].items():
         for prefix in prefixes:
             if tokens[:len(prefix)] == prefix:
                 return gid, "^" + " ".join(prefix)
@@ -199,6 +241,9 @@ def classify_name(name, hs4, hs6):
         group, phrase = keyword_match(name)
         if group:
             return group, "keyword", phrase
+        group, phrase = fallback_match(name)
+        if group:
+            return group, "keyword_fallback", phrase
     return None, "unclassified", None
 
 

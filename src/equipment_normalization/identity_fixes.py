@@ -19,6 +19,8 @@ from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
+from equipment_normalization import review_decisions
+
 UNIT_EQUIVALENCE_RULES_PATH = Path(__file__).resolve().parents[2] / "config" / "unit_equivalence_rules.json"
 REPRESENTATIVE_RULES_PATH = Path(__file__).resolve().parents[2] / "config" / "alias_representative_rules.json"
 
@@ -46,7 +48,8 @@ PLACE_NAMES = frozenset([
     "quảng trị", "thừa thiên huế", "lào cai", "yên bái", "tuyên quang", "hòa bình", "sơn la", "điện biên", "lai châu", "cao bằng",
     "bắc kạn", "hà giang",
 ])
-FIXED_GENERIC_NAMES = frozenset({"prime", "biotech", "demo", "suture", "sản xuất thương mại"})
+# Từ chung cố định làm tên trần: nằm trong config/review_decisions.csv (loai = ten_tran), không còn viết cứng ở đây.
+FIXED_GENERIC_NAMES = review_decisions.fixed_generic_names(review_decisions.load_decisions())
 
 
 def is_bare_name(key):
@@ -235,3 +238,62 @@ def is_model_mo_ta(model_raw, equipment_name):
         if sum(1 for t in tm if t in te) / len(tm) >= 0.6:
             return True
     return bool(_RX_PHRASE.search(low))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Cờ ô hãng dạng danh sách đánh số và cờ model chứa nhiều mã (chốt 23/11/2026). CHỈ gắn cờ: không gộp, không xóa, không đổi key.
+# Mô phỏng và mẫu kiểm tra: reports/silver_rerun_prep/ (t2_manufacturer.md, t3_model_nhieu_ma.md).
+# ----------------------------------------------------------------------------------------------------------------------
+_RX_NUMBERED_LIST = re.compile(r"(?:^|[\s;,(])1\s*[.)\-:]?\s+\S.*?[\s;,(]2\s*[.)\-:]?\s+\S", re.S)
+
+
+def is_manufacturer_numbered_list(manufacturer_raw):
+    """Cờ `manufacturer_nhieu_hang`: ô hãng là danh sách đánh số ("1. A 2. B", "1 arrow ... 2 arrow ..."). Chỉ gắn cờ."""
+    return isinstance(manufacturer_raw, str) and bool(_RX_NUMBERED_LIST.search(manufacturer_raw))
+
+
+_RX_CODE_SEPARATOR = re.compile(r"[\n;]|(?<!\d),|,(?!\d)|\s(?:hoặc|và|or|and)\s|\s->\s|…")
+_RX_LOWER_WORD = re.compile(r"(?<![\w])(?!x{2,}\b)[a-zà-ỹ]{3,}(?![\w])")
+_RX_FIELD_LABEL = re.compile(r"(?:^|\n)\s*[-•*+]?\s*([^\n;:]{2,40}):\s*(.*)")
+_RX_CODE_LABEL = re.compile(r"mã|model|code|ref|cat|p/n|ký hiệu|chủng loại|\bsku\b", re.I)
+_RX_LEADING_LABEL = re.compile(r"^[^\d;,]{0,40}:\s*")
+_RX_UPPER_HYPHEN_CODE = re.compile(r"(?=.*[A-Z]{2})[A-Za-z0-9]+(?:[-_.][A-Za-z0-9]+)+")
+
+
+def _looks_like_model_code(part):
+    """Một phần của ô model có dạng MÃ (không phải câu mô tả): <= 40 ký tự, <= 4 từ, có chữ số (hoặc dạng ...xxx / CODE-XX),
+    không có từ thường >= 3 chữ cái ("dài 22 mm", "kim tròn" không phải mã)."""
+    if not part or len(part) > 40 or len(part.split()) > 4:
+        return False
+    if not (re.search(r"\d", part) or re.search(r"[A-Za-z]{2,}x{2,}", part, re.I) or _RX_UPPER_HYPHEN_CODE.fullmatch(part)):
+        return False
+    return not _RX_LOWER_WORD.search(part)
+
+
+def split_model_codes(model_raw):
+    """Các mã phân biệt (theo model_loose) trong ô model.
+
+    Tách theo xuống dòng, ';', dấu phẩy KHÔNG nằm giữa hai chữ số, ' hoặc/và/or/and ', '->'. Dấu '/' KHÔNG phải dấu tách:
+    "9003/003", "5/0", "HIV 1/2", "SL.144.L/R.03" là MỘT mã. Dòng xuống ngay trước "-XYZ" là phần tiếp của một mã ("ITP01102\\n-DS50").
+    Mô tả có nhãn ("Tên: ..., Mã hàng: ..., Quy cách: ...", >= 2 nhãn) chỉ đếm mã trong các phần có nhãn mã/model/code/ref/ký hiệu."""
+    if not isinstance(model_raw, str) or not model_raw.strip():
+        return []
+    from equipment_normalization import identity as _identity   # nhập muộn: tránh vòng phụ thuộc khi nạp module
+    text = model_raw.replace("\r", "\n").strip()
+    text = re.sub(r"\n+-(?=[A-Za-z0-9])", "-", text)
+    labelled = list(_RX_FIELD_LABEL.finditer(text))
+    if len(labelled) >= 2:
+        text = "\n".join(m.group(2) for m in labelled if _RX_CODE_LABEL.search(m.group(1)))
+    codes = {}
+    for segment in _RX_CODE_SEPARATOR.split(text):
+        segment = _RX_LEADING_LABEL.sub("", segment.strip(" .:-\t")).strip(" .:-\t")
+        if segment and _looks_like_model_code(segment):
+            loose = _identity.model_loose_key(_identity._clean_text(segment))
+            if loose:
+                codes.setdefault(loose, segment)
+    return list(codes.values())
+
+
+def is_model_nhieu_ma(model_raw):
+    """Cờ `model_nhieu_ma`: ô model chứa >= 2 mã phân biệt. Chỉ gắn cờ (không tách, không đổi comparison_key, không đổi giá)."""
+    return len(split_model_codes(model_raw)) >= 2

@@ -21,15 +21,16 @@ sys.path.insert(0, "src")
 sys.path.insert(0, "reports/identity_profile")
 import measure_v15_steps as m  # noqa: E402
 from equipment_normalization import identity  # noqa: E402
+from equipment_normalization import review_decisions as rd  # noqa: E402
 
 OUT = Path("reports/identity_profile")
 REVIEWED = OUT / "alias_candidates_reviewed_v1.csv"
 
-NO_MERGE = {73, 78, 128, 211, 89}
-FORCE_MERGE = {79}
-BRIDGE_106 = [107, 126, 136, 151, 162, 213]
-BRIDGE_ROCHE = [55, 83, 91]
-ROCHE_NODE_RAW = "roche diagnostics"   # nút "roche diagnostics" -> key cuối qua dữ liệu
+# Quyết định không gộp / cầu nối / alias tay KHÔNG còn nằm trong file này (trước đây NO_MERGE, FORCE_MERGE, BRIDGE_106, BRIDGE_ROCHE, MANUAL_ALIASES theo rank):
+# chúng là các dòng của config/review_decisions.csv, khóa theo NỘI DUNG (key hãng cuối). Chạy lại sinh cùng cụm dù rank đổi.
+DECISIONS = rd.load_decisions()
+PAIR_DECISION = {frozenset((r["gia_tri_a"], r["gia_tri_b"])): r["quyet_dinh"] for r in rd.rows_of(DECISIONS, "alias_cap")}
+BRIDGES = [(r["gia_tri_a"], r["gia_tri_b"]) for r in rd.rows_of(DECISIONS, "alias_cau_noi")]
 
 
 class UnionFind:
@@ -49,25 +50,20 @@ class UnionFind:
             self.parent[rb] = ra
 
 
-def is_edge(label, rank):
-    if rank in NO_MERGE:
-        return False
-    if rank in FORCE_MERGE:
+def is_edge(label, key_a, key_b):
+    """Cặp có dòng trong bảng quyết định thì theo bảng (gop/khong_gop; da_xoa = coi như không có); chưa có dòng thì theo nhãn duyệt (t/check) và được đếm là 'chưa có trong bảng'."""
+    decision = PAIR_DECISION.get(frozenset((key_a, key_b)))
+    if decision == "gop":
         return True
+    if decision == "khong_gop":
+        return False
     label = label.strip().lower()
     return label.startswith("t") or label.startswith("check")
 
 
 EXISTING_ALIASES_PATH = OUT / "manufacturer_aliases_v14_backup.json"
-# 5 alias tay (v1.5, quyết định chủ dự án 25/10): biến thể chính tả của Nhựa y tế
-# Việt Nam, bằng chứng trong kr_tnt_keys.csv. Nguồn = key CUỐI sau khi sửa join-strip.
-MANUAL_ALIASES = {
-    "nhựa y tế vn": "nhựa y tế việt nam",
-    "cố phần nhựa y tế việt nam mpv": "nhựa y tế việt nam",
-    "nhựa y tế viêt nam": "nhựa y tế việt nam",
-    "cycp nhựa y tế việt nam": "nhựa y tế việt nam",
-    "nhựa y tế việt nam công ty cổ phần nhựa y tế việt nam": "nhựa y tế việt nam",
-}
+# Alias tay (viết tắt, biến thể chính tả): dòng alias_don của config/review_decisions.csv.
+MANUAL_ALIASES = {r["gia_tri_a"]: r["gia_tri_b"] for r in rd.rows_of(DECISIONS, "alias_don")}
 
 
 def load_existing():
@@ -134,11 +130,11 @@ def main(write_config=False):
     for r in rows:
         rank = int(r["rank"])
         ka, kb = final(r["key_a"]), final(r["key_b"])
-        edge = is_edge(r["accepted"], rank)
+        edge = is_edge(r["accepted"], ka, kb) if ka and kb else False
         if ka is None or kb is None:
             status = "thiếu key"
         elif not edge:
-            status = "không gộp (f/ghi đè)" if rank in NO_MERGE else "không gộp"
+            status = "không gộp (theo bảng quyết định)" if PAIR_DECISION.get(frozenset((ka, kb))) == "khong_gop" else "không gộp"
         elif ka == kb:
             status = "đã gộp bởi quy tắc"
         else:
@@ -152,24 +148,12 @@ def main(write_config=False):
                           "key_a_final": ka, "key_b_final": kb,
                           "label": r["accepted"].strip(), "status": status})
 
-    by_rank = {int(r["rank"]): r for r in rows}
-    # Bắc cầu 1: các rank 107.. nối với cụm của rank 106.
-    anchor = final(by_rank[106]["key_a"])
+    # Cầu nối do chủ dự án chỉ định: dòng alias_cau_noi (khóa theo key cuối, không theo rank).
     bridge_log = []
-    for rank in BRIDGE_106:
-        for side in ("key_a", "key_b"):
-            k = final(by_rank[rank][side])
-            if k and k != anchor:
-                uf.union(anchor, k)
-                bridge_log.append((rank, k, anchor))
-    # Bắc cầu 2: rank 55, 83, 91 nối với "roche diagnostics".
-    roche = final(ROCHE_NODE_RAW)
-    for rank in BRIDGE_ROCHE:
-        for side in ("key_a", "key_b"):
-            k = final(by_rank[rank][side])
-            if k and roche and k != roche:
-                uf.union(roche, k)
-                bridge_log.append((rank, k, roche))
+    for ka_, kb_ in BRIDGES:
+        if ka_ != kb_:
+            uf.union(ka_, kb_)
+            bridge_log.append((ka_, kb_))
 
     clusters = defaultdict(set)
     for k in list(uf.parent):

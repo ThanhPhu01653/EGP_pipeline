@@ -268,13 +268,21 @@ class ReferencePhraseTests(SilverCase):
         self.assertEqual(record["identity_tier"], "pending")
         self.assertIsNone(record["comparison_key"])
 
-    def test_phrase_mua_tai_not_used_because_it_catches_real_companies(self):
-        # Silver thật: tên hãng thật kèm "Mua tại Việt Nam" không được coi là câu tham chiếu.
-        for value in ("Hilbro-Pakistan / Mua tại Việt Nam", "Harris/ Mua tại Việt Nam", "Micare (Mua tại Việt Nam)"):
+    def test_phrase_mua_tai_only_counts_when_it_is_the_main_part(self):
+        # Pha 2 (24/11): "mua tại" quay lại với cờ chi_khi_chiem_phan_chinh. Tên hãng thật kèm "Mua tại Việt Nam" (Silver thật) vẫn là tên hãng.
+        for value in ("Hilbro-Pakistan / Mua tại Việt Nam", "Harris/ Mua tại Việt Nam", "Micare (Mua tại Việt Nam)",
+                      "Hãng sản xuất: Omron Xuất xứ: Việt Nam Mua tại Việt Nam"):
             with self.subTest(value=value):
                 result = identity.normalize_identity_fields(value, "M1")
                 self.assertEqual(result["manufacturer_status"], "accepted")
-        self.assertNotIn("mua tại", [p for p, _ in identity.IDENTITY_RULES["reference_patterns"]])
+        for value in ("Mua tại Việt Nam", "mua tại việt nam", "Hàng thông dụng mua tại Việt Nam"):
+            with self.subTest(value=value):
+                result = identity.normalize_identity_fields(value, "M1")
+                self.assertEqual(result["manufacturer_status"], "needs_review")
+                self.assertIsNone(result["manufacturer_key"])
+        self.assertEqual(identity.normalize_identity_fields(MFR, "Mua tại Việt Nam")["model_status"], "placeholder")
+        self.assertIn("mua tại", [p for p, _ in identity.IDENTITY_RULES["reference_patterns"]])
+        self.assertEqual(identity.IDENTITY_RULES["reference_main_only"], {"mua tại"})              # 8 cụm cũ giữ hành vi cũ: có mặt là bắt
 
     def test_ordinary_values_unaffected(self):
         result = identity.normalize_identity_fields("Công ty cổ phần nhựa y tế Việt Nam", "KR")

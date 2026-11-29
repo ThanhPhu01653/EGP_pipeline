@@ -15,6 +15,7 @@ from equipment_normalization import origins as origin_normalization
 from equipment_normalization import identity as identity_normalization
 from equipment_normalization import product_groups as product_group_normalization
 from equipment_normalization import identity_fixes
+import review_decisions_stale
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -123,10 +124,12 @@ SCHEMA = pa.schema(
         pa.field('manufacturer_key', pa.string()),
         pa.field('manufacturer_status', pa.string()),
         pa.field('manufacturer_rule', pa.string()),
+        pa.field('manufacturer_nhieu_hang', pa.bool_()),
         pa.field('model_match_key', pa.string()),
         pa.field('model_loose', pa.string()),
         pa.field('model_status', pa.string()),
         pa.field('model_mo_ta', pa.bool_()),
+        pa.field('model_nhieu_ma', pa.bool_()),
         pa.field('comparison_key', pa.string()),
         pa.field('identity_tier', pa.string()),
         pa.field('product_group_l1', pa.string()),
@@ -151,9 +154,11 @@ SCHEMA = pa.schema(
         b'unit_compare': b'package_amount_content_unit when packaging parsed, else unit_standard',
         b'comparison_key': b'manufacturer_key|model_loose|unit_compare (model_loose = model_match_key keeping letters/digits only)',
         b'model_mo_ta': b'flag only (not removed from identified): model_raw looks like a description; config in identity_fixes.py',
+        b'manufacturer_nhieu_hang': b'flag only: manufacturer_raw is a numbered list (1. A 2. B); key unchanged; identity_fixes.is_manufacturer_numbered_list',
+        b'model_nhieu_ma': b'flag only: model_raw holds >= 2 distinct codes (split on newline ; comma, not on /); key and price unchanged; identity_fixes.split_model_codes',
         b'unit_equivalence': b'unit_compare/comparison_key/base_unit may be rewritten by apply_unit_equivalence (count units with similar median price; base_factor stays 1); config/unit_equivalence_rules.json',
         b'price_per_base_unit': b'unit_price / base_factor, ROUND_HALF_EVEN to 15 decimals; null if no price > 0 or unit not standardized',
-        b'product_group': b'product_group_l1/l2 by config/product_group_rules.json; source hs|keyword|key_majority|unclassified',
+        b'product_group': b'product_group_l1/l2 by config/product_group_rules.json; source hs|keyword|keyword_fallback|key_majority|unclassified',
     },
 )
 
@@ -473,6 +478,9 @@ def transform_equipment(row, source_file, source_line):
     )
     # C (12/11): chi gan co, KHONG loai khoi identified.
     record['model_mo_ta'] = identity_fixes.is_model_mo_ta(record.get('model_raw'), record.get('equipment_name'))
+    # 23/11: chi gan co, khong gop/xoa/doi key. manufacturer_raw la chuoi goc truoc khi chuan hoa.
+    record['manufacturer_nhieu_hang'] = identity_fixes.is_manufacturer_numbered_list(record.get('manufacturer_raw'))
+    record['model_nhieu_ma'] = identity_fixes.is_model_nhieu_ma(record.get('model_raw'))
     record['identity_tier'], record['comparison_key'] = derive_identity_tier(
         record, record.get('unit_status'), record.get('unit_compare')
     )
@@ -608,6 +616,7 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
     origin_candidate_review_rows = 0
     manufacturer_counts, model_counts, tier_counts = Counter(), Counter(), Counter()
     mo_ta_counts = Counter()
+    flag_counts = Counter()
     price_counts, product_group_counts = Counter(), Counter()
     source_before = source_path.stat()
     logger.info(
@@ -660,6 +669,11 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
                         mo_ta_counts['all'] += 1
                         if record['identity_tier'] == 'identified':
                             mo_ta_counts['identified'] += 1
+                    for flag_name in ('manufacturer_nhieu_hang', 'model_nhieu_ma'):
+                        if record[flag_name]:
+                            flag_counts[f'{flag_name}.all'] += 1
+                            if record['identity_tier'] == 'identified':
+                                flag_counts[f'{flag_name}.identified'] += 1
                     if record['price_per_base_unit'] is not None:
                         price_counts['price_per_base_unit_rows'] += 1
                         price_counts['price_per_base_unit_rounded_rows'] += int(record['price_per_base_unit_rounded'])
@@ -742,6 +756,7 @@ def process_equipment_file(chunk, source_path, expected_rows, run_id):
         stats['model_status_counts'] = dict(model_counts)
         stats['identity_tier_counts'] = dict(tier_counts)
         stats['model_mo_ta_counts'] = dict(mo_ta_counts)
+        stats['flag_counts'] = dict(flag_counts)
         stats['price_per_base_unit_counts'] = dict(price_counts)
         stats['product_group_source_counts_before_key_majority'] = dict(product_group_counts)
         stats['origin_candidate_review_rows'] = origin_candidate_review_rows
@@ -1124,6 +1139,10 @@ def main():
         summary['model_mo_ta_counts'] = {
             name: sum(stats['model_mo_ta_counts'].get(name, 0) for stats in summary['files']) for name in ('all', 'identified')
         }
+        summary['flag_counts'] = {
+            name: sum(stats['flag_counts'].get(name, 0) for stats in summary['files'])
+            for name in ('manufacturer_nhieu_hang.all', 'manufacturer_nhieu_hang.identified', 'model_nhieu_ma.all', 'model_nhieu_ma.identified')
+        }
         summary['unit_equivalence_rules_sha256'] = hashlib.sha256(identity_fixes.UNIT_EQUIVALENCE_RULES_PATH.read_bytes()).hexdigest()
         total_rows = summary['total_parquet_rows']
         summary['identity_tier_percent'] = {
@@ -1165,6 +1184,13 @@ def main():
         else:
             logger.info('Chạy thử một chunk: không ghi đè CSV toàn bộ')
             summary['csv_export'] = {'status': 'skipped_trial_run'}
+        if PROCESS_ALL_CHUNKS:
+            # Báo cáo quyết định lỗi thời (chỉ đọc, KHÔNG chặn lượt chạy): quyết định duyệt nào không còn khớp dữ liệu vừa chạy.
+            try:
+                summary['stale_decisions'] = review_decisions_stale.write_report(run_id, SILVER_DIR, REPORT_DIR / 'stale_decisions')
+            except Exception as stale_error:  # noqa: BLE001
+                logger.warning('Không ghi được báo cáo quyết định lỗi thời: %s', stale_error)
+                summary['stale_decisions'] = {'status': 'failed', 'error': str(stale_error)}
         logger.info('Tổng đơn vị: %s | Tổng quy cách: %s', dict(unit_totals), dict(packaging_totals))
         logger.info(
             'Tổng xuất xứ: %s | Đã gán chuẩn: %s/%s (%.4f%%)',

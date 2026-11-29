@@ -85,14 +85,12 @@ for moi, cu in KHONG_SAP_XEP:
     LOOKUP[fold(cu)] = (moi, f"{NQ} Điều 1 khoản 24: {moi} không thực hiện sắp xếp")
 assert len({v[0] for v in LOOKUP.values()}) == 34, "nghị quyết phải cho đúng 34 đơn vị cấp tỉnh"
 
-# Ghi đè có duyệt: (mã nguồn, tên tỉnh mới, căn cứ, ngày duyệt). Tên tỉnh mới PHẢI trùng đúng chuỗi ten_tinh_moi của dòng
-# nguồn đã ánh xạ bằng nghị quyết (assert trong main), nên không tạo thêm tỉnh mới ngoài 34 đơn vị.
-DUYET_GHI_DE = [
-    ("411", "Thành phố Huế",
-     "Nghị quyết 175/2024/QH15 thành lập thành phố Huế trực thuộc trung ương trên cơ sở toàn bộ tỉnh Thừa Thiên Huế, hiệu lực 01/01/2025 "
-     "(văn bản chưa có trong docs/references; mã 411 = tỉnh Thừa Thiên Huế cũ ghép cùng tỉnh mới với mã 46)",
-     "2026-11-09"),
-]
+# Ghi đè có duyệt: (mã nguồn, tên tỉnh mới, căn cứ, ngày duyệt) đọc từ config/review_decisions.csv (loai = tinh_ghi_de). Tên tỉnh mới PHẢI trùng đúng chuỗi ten_tinh_moi
+# của dòng nguồn đã ánh xạ bằng nghị quyết (assert trong main), nên không tạo thêm tỉnh mới ngoài 34 đơn vị.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from equipment_normalization import review_decisions  # noqa: E402
+
+DUYET_GHI_DE = review_decisions.province_overrides(review_decisions.load_decisions())
 
 SPECIAL = {"toan quoc": ("Toàn quốc", "toan_quoc"), "ngoai lanh tho viet nam": ("Ngoài lãnh thổ Việt Nam", "ngoai_lanh_tho")}
 
