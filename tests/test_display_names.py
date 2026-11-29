@@ -6,8 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from display_names import (clean_manufacturer_raw, clean_product_name, load_manufacturer_overrides, main_words, manufacturer_display_name,  # noqa: E402
-                           pick_display_name, product_display_names, share_main_word, shorten_manufacturer_name)
+from display_names import (SPEC_LABEL, clean_manufacturer_raw, clean_product_name, common_tokens, identifying_tokens, load_manufacturer_overrides, main_words,  # noqa: E402
+                           manufacturer_display_name, pick_display_name, product_display_names, share_main_word, shorten_manufacturer_name)
 
 
 class ProductNameTests(unittest.TestCase):
@@ -85,6 +85,40 @@ class ManufacturerNameTests(unittest.TestCase):
         self.assertGreaterEqual(len(ov), 150)
         self.assertEqual(ov["roche diagnostic"], "Roche Diagnostics")
         self.assertEqual(ov["3m"], "3M")
+
+
+
+class DisplayNameV3Tests(unittest.TestCase):
+    def test_spec_sentence_is_not_preferred_when_another_candidate_exists(self):
+        self.assertTrue(SPEC_LABEL.match("Chất liệu: Cao su phủ silicon, tiệt trùng"))
+        self.assertTrue(SPEC_LABEL.match("Thành phần chính: Natri clorid"))
+        self.assertFalse(SPEC_LABEL.match("Hóa chất xét nghiệm Glucose"))
+        self.assertFalse(SPEC_LABEL.match("Dung dịch sát khuẩn tay (thành phần: cồn 70%)"))   # nhãn nằm sau 30 ký tự đầu
+        counts = {"Chất liệu: Cao su phủ silicon. Các số 12 đến 22": 5, "Sonde Foley": 3}
+        self.assertEqual(pick_display_name(counts), "Sonde Foley")
+        self.assertEqual(pick_display_name({"Chất liệu: Cao su": 5}), "Chất liệu: Cao su")      # chỉ còn một ứng viên: giữ
+
+    def test_generic_label_loses_to_an_informative_candidate(self):
+        names = ["Máy chính"] * 400 + ["Máy %d" % i for i in range(300)] + ["Máy Laser phẫu thuật %d" % i for i in range(300)] + ["Thiết bị chính %d" % i for i in range(300)]
+        common = common_tokens(names)
+        self.assertIn("máy", common[0])
+        self.assertIn("chính", common[0])
+        self.assertEqual(pick_display_name({"Máy chính": 5, "Máy Laser phẫu thuật": 3}, common), "Máy Laser phẫu thuật")
+        self.assertEqual(pick_display_name({"Máy chính": 5}, common), "Máy chính")               # không có ứng viên khác
+        self.assertEqual(pick_display_name({"Máy chính": 5, "Máy Laser phẫu thuật": 3}), "Máy chính")   # không có tập từ chung: hành vi v2
+
+    def test_identifying_tokens_and_old_name_preference(self):
+        self.assertEqual(identifying_tokens("Hóa chất định lượng HbA1c trên máy sinh hóa G6PD NaOH 10ml 20x25cm CRP"), {"hba1c", "g6pd", "naoh", "crp"})
+        counts = {"Hóa chất xét nghiệm chẩn đoán bệnh lý đái tháo đường": 6, "Hóa chất định lượng HbA1c trên máy sinh hóa": 4}
+        self.assertEqual(pick_display_name(counts), "Hóa chất xét nghiệm chẩn đoán bệnh lý đái tháo đường")
+        self.assertEqual(pick_display_name(counts, None, "Hóa chất định lượng HbA1c trên máy sinh hóa"), "Hóa chất định lượng HbA1c trên máy sinh hóa")
+        self.assertEqual(pick_display_name(counts, None, "Hóa chất xét nghiệm"), "Hóa chất xét nghiệm chẩn đoán bệnh lý đái tháo đường")   # tên cũ không có token định danh
+
+    def test_product_display_names_uses_corpus_wide_common_tokens(self):
+        rows = [("k1", "Máy chính", None, 5), ("k1", "Máy Laser phẫu thuật", None, 3)]
+        rows += [(f"x{i}", f"Máy chính {i}" if i % 2 else f"Máy bơm {i}", None, 1) for i in range(1200)]
+        got = {k: n for k, n, _ in product_display_names(sorted(rows))}
+        self.assertEqual(got["k1"], "Máy Laser phẫu thuật")
 
 
 if __name__ == "__main__":

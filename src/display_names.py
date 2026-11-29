@@ -15,12 +15,12 @@ import re
 import unicodedata
 from pathlib import Path
 
+from list_label import strip_list_label
+
 INVISIBLE = dict.fromkeys(map(ord, "\ufeff\u200b\u200c\u200d\u2060"))
 QUOTES = "'\"‘’“”`´"
 BULLET = re.compile(r"^[\s\-–—•*+·▪●○]+")
 BULLET_COUNT = re.compile(r"^(\d{1,3})\s+(?=[^\W\d_])")
-ORD_PAREN = re.compile(r"^\(\d{1,3}\)\s*")
-ORD_DOT = re.compile(r"^\d{1,3}[.)]\s+(?=[^\W\d_])")
 LIST_MARK = re.compile(r"^\s*([-–—•*+·]|\(?\d{1,3}[.)])\s")
 MAX_JOINED_LEN = 120
 
@@ -48,10 +48,7 @@ def clean_product_name(raw, model_raw=None):
             mc = BULLET_COUNT.match(t)
             if mc:
                 t = t[mc.end():]
-        for rx in (ORD_PAREN, ORD_DOT):
-            m = rx.match(t)
-            if m:
-                t = t[m.end():]
+        t = strip_list_label(t)                     # "Phần 317:", "12.", "2.13 -", "(30)": một hàm dùng chung với loai_hang.head_noun
         if t == before:
             break
     if model_raw:                                   # mã catalogue đứng đầu trùng model
@@ -67,9 +64,45 @@ def clean_product_name(raw, model_raw=None):
     return re.sub(r"\s+", " ", t).strip()
 
 
-def pick_display_name(counts):
+SPEC_LABEL = re.compile(r"^[^:\n]{1,30}:(\s|$)")           # câu thông số: "Chất liệu: ...", "Thành phần chính: ..." (nhãn kết thúc bằng ':' trong 30 ký tự đầu)
+COMMON_DF = 0.001                                           # từ chung: có mặt trong >= 0,1% số tên làm sạch phân biệt của cả tập (đo theo tần suất, không viết tay)
+HEAD_DF = 0.05                                              # từ rất chung: có mặt trong >= 5% số tên ("máy", "bộ", "hóa chất")
+GENERIC_MAX_TOKENS = 2                                      # nhãn chung ("Máy chính"): <= 2 từ, mọi từ đều chung (>= COMMON_DF) và có ít nhất một từ rất chung (>= HEAD_DF)
+_TOKEN = re.compile(r"[^\W_]+")
+_NUMBER_UNIT = re.compile(r"^\d+(?:[.,]\d+)?(?:x\d+(?:[.,]\d+)?)*[a-zµμ%]{0,4}$", re.I)
+
+
+def name_tokens(text):
+    return [t.casefold() for t in _TOKEN.findall(text or "")]
+
+
+def identifying_tokens(text):
+    """Token định danh của một tên: có chữ cái và (chữ số hoặc >= 2 chữ hoa), không phải số kèm đơn vị đo/kích thước (HbA1c, G6PD, NaOH, CRP, HBsAg, SvO2).
+    Cách nhận biết này đo trên dữ liệu ở reports/loai_hang_v1/REPORT_v3.md (mục 11)."""
+    out = set()
+    for t in _TOKEN.findall(text or ""):
+        if len(t) < 3 or not re.search(r"[^\W\d_]", t) or _NUMBER_UNIT.match(t):
+            continue
+        if re.search(r"\d", t) or sum(ch.isupper() for ch in t) >= 2:
+            out.add(t.casefold())
+    return out
+
+
+def common_tokens(names, min_df=COMMON_DF, head_df=HEAD_DF):
+    """names: các tên làm sạch PHÂN BIỆT (không phân biệt hoa thường) của cả tập -> (tập từ chung có mặt trong >= min_df số tên, tập từ rất chung >= head_df)."""
+    df, n = {}, 0
+    for name in names:
+        n += 1
+        for t in set(name_tokens(name)):
+            df[t] = df.get(t, 0) + 1
+    return ({t for t, c in df.items() if c >= max(2, min_df * n)}, {t for t, c in df.items() if c >= max(2, head_df * n)})
+
+
+def pick_display_name(counts, common=None, old=None):
     """counts: {tên làm sạch: số dòng}. Đếm không phân biệt hoa thường (hòa thì theo thứ tự chữ của dạng chữ thường);
-    trả về biến thể viết hoa phổ biến nhất của nhóm thắng (hòa thì theo thứ tự chữ). Rỗng -> None."""
+    trả về biến thể viết hoa phổ biến nhất của nhóm thắng (hòa thì theo thứ tự chữ). Rỗng -> None.
+    Tinh chỉnh (chỉ khi còn ứng viên khác): (1) bỏ ứng viên dạng câu thông số; (2) nếu `common` (kết quả common_tokens) được cho, bỏ ứng viên ngắn chỉ gồm từ chung và có từ rất chung;
+    (3) nếu `old` (tên làm sạch cũ) được cho và ứng viên thắng mất mọi token định danh của `old`, ưu tiên ứng viên chứa token đó."""
     groups = {}
     for name, c in counts.items():
         if not name:
@@ -79,7 +112,20 @@ def pick_display_name(counts):
         g["variants"][name] = g["variants"].get(name, 0) + c
     if not groups:
         return None
-    best = sorted(groups.items(), key=lambda kv: (-kv[1]["n"], kv[0]))[0][1]
+    order = sorted(groups.items(), key=lambda kv: (-kv[1]["n"], kv[0]))
+    pool = [kv for kv in order if not SPEC_LABEL.match(kv[0])] or order
+    if common is not None:
+        common, very_common = common
+        def generic(k):
+            t = name_tokens(k)
+            return 0 < len(t) <= GENERIC_MAX_TOKENS and all(x in common for x in t) and any(x in very_common for x in t)
+        pool = [kv for kv in pool if not generic(kv[0])] or pool
+    if old:
+        ids = identifying_tokens(old)
+        if ids and not (ids & {t for t in name_tokens(pool[0][0])}):
+            hit = [kv for kv in pool if ids & set(name_tokens(kv[0]))]
+            pool = hit or pool
+    best = pool[0][1]
     return sorted(best["variants"].items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
 
 
@@ -188,17 +234,22 @@ def manufacturer_display_name(raw_counts, key, overrides, is_bare=None):
 def product_display_names(rows):
     """rows: các bộ (comparison_key, tên gốc, model gốc của key, số dòng), SẮP THEO comparison_key. Sinh (comparison_key, ten_hien_thi, ten_cu):
     ten_cu = tên gốc nhiều nhất (hòa theo thứ tự chữ; đúng dim_san_pham.ten_thiet_bi); ten_hien_thi = pick_display_name của các tên đã làm sạch
-    (rỗng hết thì dùng ten_cu đã gọn khoảng trắng)."""
+    (rỗng hết thì dùng ten_cu đã gọn khoảng trắng). Hai lượt: lượt 1 gom theo key và đếm từ chung trên tên làm sạch phân biệt của cả tập."""
     from itertools import groupby
+    keyed, seen = [], set()
     for key, grp in groupby(rows, key=lambda r: r[0]):
         grp = list(grp)
         model = grp[0][2]
-        raw = {}
-        clean = {}
+        raw, clean = {}, {}
         for _k, name, _m, n in grp:
             raw[name] = raw.get(name, 0) + n
             c = clean_product_name(name, model)
             if c:
                 clean[c] = clean.get(c, 0) + n
         old = sorted(raw.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] if raw else None
-        yield key, (pick_display_name(clean) or (re.sub(r"\s+", " ", old).strip() if old else None)), old
+        seen.update(c.casefold() for c in clean)
+        keyed.append((key, clean, old, model))
+    common = common_tokens(seen)
+    for key, clean, old, model in keyed:
+        old_clean = clean_product_name(old, model) if old else None
+        yield key, (pick_display_name(clean, common, old_clean) or (re.sub(r"\s+", " ", old).strip() if old else None)), old

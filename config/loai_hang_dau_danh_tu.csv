@@ -1,0 +1,333 @@
+﻿ma_ho,dau_danh_tu,so_san_pham,ty_le,cho_phep,ghi_chu
+SH,dung,833,0.0954,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất dùng xét nghiệm creatinine
+SH,chat,565,0.0647,,v2: 8735 sản phẩm của họ; ví dụ: Chất thử cho xét nghiệm Total Protein
+SH,bilirubin,451,0.0516,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm Bilirubin toàn phần (dung tích nhỏ)
+SH,glucose,396,0.0453,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm định lượng Glucose
+SH,cholesterol,383,0.0438,,v2: 8735 sản phẩm của họ; ví dụ: Cholesterol
+SH,hba1c,308,0.0353,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm định lượng HbA1c
+SH,albumin,285,0.0326,,v2: 8735 sản phẩm của họ; ví dụ: Albumin BCG
+SH,hdl,280,0.0321,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm HDL-Cholesterol
+SH,urea,265,0.0303,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm Urea Nitrogen
+SH,creatinine,262,0.03,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm Creatinine
+SH,crp,259,0.0297,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm định lượng CRP
+SH,amylase,225,0.0258,,v2: 8735 sản phẩm của họ; ví dụ: Amylase
+SH,ldl,225,0.0258,,v2: 8735 sản phẩm của họ; ví dụ: Hoá chất định lượng LDL-Cholesterol
+SH,nong,188,0.0215,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm nồng độ protein toàn phần
+SH,calcium,180,0.0206,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm Calcium
+SH,triglycerides,173,0.0198,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm Triglycerides
+SH,alt,162,0.0185,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử định lượng ALT
+SH,ast,161,0.0184,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm AST
+SH,uric,161,0.0184,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm Uric Acid
+SH,ggt,157,0.018,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử định lượng GGT
+SH,acid,151,0.0173,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm Acid uric
+SH,kiem,150,0.0172,,v2: 8735 sản phẩm của họ; ví dụ: Hoá chất kiểm soát chất lượng các thông số CRP; RF; ASO
+SH,total,144,0.0165,,v2: 8735 sản phẩm của họ; ví dụ: Bộ thuốc thử xét nghiệm định lượng Total bilirubin
+SH,vat,143,0.0164,,v2: 8735 sản phẩm của họ; ví dụ: Vật liệu kiểm soát chất lượng xét nghiệm định lượng HbA1c
+SH,nep,135,0.0155,,"v2: 8735 sản phẩm của họ; ví dụ: Nẹp khóa gót chân, vít 3.5mm, thân nẹp có lỗ trống để ghép x"
+SH,hieu,115,0.0132,,v2: 8735 sản phẩm của họ; ví dụ: Bộ hiệu chỉnh Hemoglobin Glucosylated (Calibrator HbA1c)
+SH,do,110,0.0126,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất Đo hoạt độ AST (GOT)
+SH,protein,108,0.0124,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm protein toàn phần
+SH,gpt,100,0.0114,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm định lượng GPT
+SH,got,99,0.0113,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm định lượng GOT
+SH,sinh,84,0.0096,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất sinh hóa Amylase
+SH,creatinin,84,0.0096,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm Creatinin
+SH,triglyceride,75,0.0086,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm Triglyceride
+SH,gamma,64,0.0073,,v2: 8735 sản phẩm của họ; ví dụ: Gamma-Glutamyl Transferase
+SH,test,64,0.0073,,v2: 8735 sản phẩm của họ; ví dụ: Test định lượng HbA1c
+SH,cho,63,0.0072,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử cho xét nghiệm xác định nồng độ ALT trong huyết th
+SH,direct,57,0.0065,,v2: 8735 sản phẩm của họ; ví dụ: Direct Bilirubin - L
+SH,canxi,48,0.0055,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm Canxi
+SH,chuan,46,0.0053,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất chuẩn xét nghiệm Microalbumin để định lượng albumin
+SH,ck,40,0.0046,,v2: 8735 sản phẩm của họ; ví dụ: Hoá chất xét nghiệm CK-NAC
+SH,alpha,40,0.0046,,v2: 8735 sản phẩm của họ; ví dụ: Alpha Amylase
+SH,de,35,0.004,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử để định lượng protein toàn phần
+SH,khop,34,0.0039,,v2: 8735 sản phẩm của họ; ví dụ: Bộ khớp háng toàn phần không xi măng Ceramic on PE phủ Titan
+SH,asat,31,0.0035,,v2: 8735 sản phẩm của họ; ví dụ: ASAT ( GOT )
+SH,huyet,29,0.0033,,v2: 8735 sản phẩm của họ; ví dụ: Huyết thanh chuẩn HbA1c
+SH,alanine,28,0.0032,,v2: 8735 sản phẩm của họ; ví dụ: Alanine Aminotransferase
+SH,aspartate,28,0.0032,,v2: 8735 sản phẩm của họ; ví dụ: Aspartate Aminotransferase
+SH,noi,25,0.0029,,v2: 8735 sản phẩm của họ; ví dụ: Hoá chất nội kiểm xét nghiệm định lượng HbA1c
+SH,alat,24,0.0027,,v2: 8735 sản phẩm của họ; ví dụ: ALAT ( GPT )
+SH,control,23,0.0026,,v2: 8735 sản phẩm của họ; ví dụ: Control cho xét nghiệm CRP
+SH,dien,23,0.0026,,v2: 8735 sản phẩm của họ; ví dụ: Điện cực Canxi dùng cho máy điện giải
+SH,axit,22,0.0025,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất định lượng Axít Uric trong máu
+SH,men,22,0.0025,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử định lượng men gan ALT trong máu
+SH,su,22,0.0025,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất sử dụng cho máy sinh hóa để định lượng Cholesterol
+SH,ong,21,0.0024,,v2: 8735 sản phẩm của họ; ví dụ: Ống nghiệm Glucose có nhãn
+SH,chinh,21,0.0024,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất chính cho xét nghiệm định lượng Acid Uric
+SH,creatine,20,0.0023,,v2: 8735 sản phẩm của họ; ví dụ: Creatine Kinase NAC
+SH,duong,20,0.0023,,v2: 8735 sản phẩm của họ; ví dụ: Đường Glucose khan
+SH,c,19,0.0022,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm định lượng C-Reactive Protein (CRP)
+SH,chi,17,0.0019,,v2: 8735 sản phẩm của họ; ví dụ: Chỉ thị kháng sinh đồ AST INDICATOR
+SH,dem,17,0.0019,,v2: 8735 sản phẩm của họ; ví dụ: Dung dịch đệm Calcium Chlorure
+SH,hoat,14,0.0016,,v2: 8735 sản phẩm của họ; ví dụ: Hoát chất dủng cho xét nghiệm GGT
+SH,the,13,0.0015,,v2: 8735 sản phẩm của họ; ví dụ: Thẻ kháng sinh đồ AST-GP67
+SH,chan,13,0.0015,,"v2: 8735 sản phẩm của họ; ví dụ: Hóa chất chẩn đoán bệnh viêm tụy cấp, bệnh nhiễm trùng, nhiễ"
+SH,hemoglobin,12,0.0014,,v2: 8735 sản phẩm của họ; ví dụ: Hemoglobin A1c Kit
+SH,calib,12,0.0014,,v2: 8735 sản phẩm của họ; ví dụ: Calib cho xét nghiệm định lượng hdl
+SH,gama,11,0.0013,,v2: 8735 sản phẩm của họ; ví dụ: Gama GT
+SH,d,11,0.0013,,v2: 8735 sản phẩm của họ; ví dụ: D-10 Hemoglobin A1c Program
+SH,bovine,10,0.0011,,v2: 8735 sản phẩm của họ; ví dụ: Bovine Serum Albumin
+SH,mau,10,0.0011,,v2: 8735 sản phẩm của họ; ví dụ: Mẫu nội kiểm thông số xét nghiệm CRP (C-reactive protein) mứ
+SH,pha,9,0.001,,v2: 8735 sản phẩm của họ; ví dụ: Dung dịch pha loãng mẫu máu toàn phần khi xét nghiệm HbA1C
+SH,xac,9,0.001,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm xác định định lượng Albumin
+SH,lam,8,0.0009,,v2: 8735 sản phẩm của họ; ví dụ: Dung dịch làm đầy điện cực Canxi
+SH,kit,8,0.0009,,v2: 8735 sản phẩm của họ; ví dụ: Bộ kít để thử GGT
+SH,mang,8,0.0009,,v2: 8735 sản phẩm của họ; ví dụ: Máng hướng dẫn phẫu thuật gọt xương hàm
+SH,qc,7,0.0008,,v2: 8735 sản phẩm của họ; ví dụ: QC CRP
+SH,rua,7,0.0008,,v2: 8735 sản phẩm của họ; ví dụ: Dung dịch rửa đậm đặc dùng trong máy phân tích HbA1c
+SH,a,6,0.0007,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử A định lượng HbA1c
+SH,hydroxit,6,0.0007,,v2: 8735 sản phẩm của họ; ví dụ: Hydroxit Canxi dạng bột nhão
+SH,xet,6,0.0007,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiện Triglycerides sử dụng cho máy sinh hoá t
+SH,kim,5,0.0006,,"v2: 8735 sản phẩm của họ; ví dụ: Kim lấy máu gót chân, an toàn, các cỡ"
+SH,vit,5,0.0006,,v2: 8735 sản phẩm của họ; ví dụ: Vít xương cứng cho nẹp khóa titan xương gót chân
+SH,g,5,0.0006,,v2: 8735 sản phẩm của họ; ví dụ: G-GT
+SH,chay,5,0.0006,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất chạy xét nghiệm HbA1c
+SH,chuong,4,0.0005,,v2: 8735 sản phẩm của họ; ví dụ: Chương trình Ngoại kiểm HbA1c
+SH,card,4,0.0005,,v2: 8735 sản phẩm của họ; ví dụ: Card kháng sinh đồ gram dương AST-P592 (22287)
+SH,khang,4,0.0005,,v2: 8735 sản phẩm của họ; ví dụ: Xét nghiệm kháng sinh đồ vi khuẩn Gram âm các loại AST-GN--/
+SH,creatin,4,0.0005,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm định lượng Creatin Kinase
+SH,bot,4,0.0005,,v2: 8735 sản phẩm của họ; ví dụ: Bột tẩy hột (Calcium Hypochlorite)
+SH,thuc,4,0.0005,,"v2: 8735 sản phẩm của họ; ví dụ: Thực phẩm hỗ trợ giảm cholesterol trong máu, hỗ trợ giảm xơ "
+SH,thach,4,0.0005,,"v2: 8735 sản phẩm của họ; ví dụ: Thạch cao siêu cứng, thành phần chính là canxi sunfat. Dùng "
+SH,aso,4,0.0005,,v2: 8735 sản phẩm của họ; ví dụ: ASO/CRP/RF CONTROL HIGH VALUES IMT
+SH,standard,4,0.0005,,v2: 8735 sản phẩm của họ; ví dụ: STANDARD F HbA1c
+SH,dinh,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất định tính xét nghiệm chỉ số HbA1c/ HbA1c
+SH,sgot,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: SGOT (AST)
+SH,sgpt,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: SGPT (ALT)
+SH,1,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Hoá chất 1 xét nghiệm định lượng HbA1c
+SH,hc,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: HC HbA1C 80A
+SH,may,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Bộ hóa chất máy HbA1c sắc khí lỏng cao áp
+SH,calibration,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Calibration (CRP)
+SH,thu,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất thử xét nghiệm định lượng ALT/GPT
+SH,mien,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm miễn dịch huỳnh quang định lượng CRP
+SH,bun,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất định lượng Bun-Urea (máu)
+SH,luong,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm lượng Glucose trong máu
+SH,glycated,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Xét nghiệm Glycated Albumin (GA)
+SH,cartridge,3,0.0003,,"v2: 8735 sản phẩm của họ; ví dụ: Cartridge đo : Khí máu (pH, PCO2, PO2), Điện giải(Na,Ca,K ),"
+SH,high,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: HIGH SENSITIVITY CRP CONTROL LEVEL 1 (hsCRP CONTROL 1)
+SH,ngoai,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Hóa chất ngoại kiểm tra chất lượng xét nghiệm HbA1c
+SH,ly,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Thuốc thử ly huyết được sử dụng như chất pha loãng cho xét n
+SH,calibrator,3,0.0003,,v2: 8735 sản phẩm của họ; ví dụ: Calibrator HbA1c
+HH,ly,651,0.3349,,v2: 1944 sản phẩm của họ; ví dụ: Dung dịch ly giải hồng cầu
+HH,rua,385,0.198,,v2: 1944 sản phẩm của họ; ví dụ: Dung dịch rửa vệ sinh máy xét nghiệm huyết học
+HH,pha,341,0.1754,,v2: 1944 sản phẩm của họ; ví dụ: Dung dịch pha loãng mẫu sử dụng cho máy phân tích huyết học
+HH,chat,142,0.073,,v2: 1944 sản phẩm của họ; ví dụ: Chất ly giải hồng cầu dùng cho máy đếm tế bào dòng chảy
+HH,kiem,120,0.0617,,v2: 1944 sản phẩm của họ; ví dụ: Hóa chất kiểm soát các xét nghiệm miễn dịch huyết học
+HH,noi,73,0.0376,,v2: 1944 sản phẩm của họ; ví dụ: Nội kiểm huyết học 3 mức
+HH,dung,64,0.0329,,v2: 1944 sản phẩm của họ; ví dụ: Dùng làm chất ly giải màn tế bào hồng cầu cho máy phân tích 
+HH,ivd,39,0.0201,,v2: 1944 sản phẩm của họ; ví dụ: IVD rửa dùng trong xét nghiệm huyết học CC-5 Cell Clean A
+HH,vat,18,0.0093,,v2: 1944 sản phẩm của họ; ví dụ: Vật liệu kiểm soát định lượng huyết học HX Series Haematolog
+HH,mau,15,0.0077,,"v2: 1944 sản phẩm của họ; ví dụ: Mẫu nội kiểm huyết học 3 mức (thấp, trung bình, cao) dùng ch"
+HH,control,14,0.0072,,v2: 1944 sản phẩm của họ; ví dụ: Control huyết học.
+HH,tay,11,0.0057,,v2: 1944 sản phẩm của họ; ví dụ: Hoá chất tẩy rửa dùng cho máy xét nghiệm huyết học (CELL-DYN
+HH,luc,7,0.0036,,v2: 1944 sản phẩm của họ; ví dụ: Dung dịch lực ion yếu pha loãng hồng cầu
+HH,dich,6,0.0031,,v2: 1944 sản phẩm của họ; ví dụ: Dịch pha loãng hồng cầu bệnh nhân cho máy định nhóm máu tự đ
+HH,nong,5,0.0026,,"v2: 1944 sản phẩm của họ; ví dụ: Dung dịch nồng độ cao rửa kim hút mẫu, ống hút và buồng đo d"
+HH,nuoc,4,0.0021,,v2: 1944 sản phẩm của họ; ví dụ: Nước rửa dùng cho máy phân tích huyết học tự động
+HH,huyet,4,0.0021,,v2: 1944 sản phẩm của họ; ví dụ: Hóa chất xét nghiệm huyết học (Dung dịch pha loãng)
+HH,khay,4,0.0021,,v2: 1944 sản phẩm của họ; ví dụ: Khay pha loãng hồng cầu
+HH,dem,3,0.0015,,v2: 1944 sản phẩm của họ; ví dụ: Dung dịch đệm để pha loãng hồng cầu
+HH,dam,3,0.0015,,v2: 1944 sản phẩm của họ; ví dụ: Hóa chất đậm đặc rửa kim máy huyết học
+HH,hong,3,0.0015,,v2: 1944 sản phẩm của họ; ví dụ: Bộ hồng cầu kiểm chuẩn
+HH,3,3,0.0015,,v2: 1944 sản phẩm của họ; ví dụ: Bộ 3 mức chất kiểm chứng cho máy xét nghiệm huyết học tự độn
+HH,de,3,0.0015,,v2: 1944 sản phẩm của họ; ví dụ: Hóa chất để nội kiểm mức thường cho máy phân tích huyết học 
+NOI-KHI-QUAN,ong,748,0.9702,1,ty_le; v2: 771 sản phẩm của họ; ví dụ: Ống đặt nội khí quản các cỡ
+NOI-KHI-QUAN,bang,5,0.0065,0,v2: 771 sản phẩm của họ; ví dụ: Băng cố định ống nội khí quản (1.25cm x 500cm)
+NOI-KHI-QUAN,dung,4,0.0052,0,v2: 771 sản phẩm của họ; ví dụ: Dụng cụ giữ cố định ống nội khí quản không có chống cắn
+NOI-KHI-QUAN,dat,3,0.0039,0,v2: 771 sản phẩm của họ; ví dụ: Bộ đặt nội khí quản và ống đặt nội khí quản
+GT,gang,681,1.0,1,ty_le; v2: 681 sản phẩm của họ; ví dụ: Găng tay phẫu thuật dài 490 - 500mm
+BT,bom,644,0.9938,1,ty_le; v2: 648 sản phẩm của họ; ví dụ: Bơm tiêm 1ml tráng Heparin (Xy lanh)
+MASK,mask,317,0.6167,1,ty_le; v2: 514 sản phẩm của họ; ví dụ: Mask thở CPAP loại dùng nhiều lần
+MASK,mat,155,0.3016,1,"ty_le; v2: 514 sản phẩm của họ; ví dụ: Mặt nạ oxy túi, không thở lại, người lớn"
+MASK,day,21,0.0409,0,v2: 514 sản phẩm của họ; ví dụ: Dây dẫn kèm mask thở
+MASK,binh,17,0.0331,0,v2: 514 sản phẩm của họ; ví dụ: Bình ô xy 10L+ Bộ làm ẩm có đồng hồ + Mask thở ô xy
+SH-DTS,chat,166,0.33,,v2: 503 sản phẩm của họ; ví dụ: Chất kiểm chuẩn Sinh hóa cho các xét nghiệm thường quy (mức 
+SH-DTS,kiem,121,0.2406,,v2: 503 sản phẩm của họ; ví dụ: Hoá chất kiểm chuẩn
+SH-DTS,hieu,53,0.1054,,v2: 503 sản phẩm của họ; ví dụ: Dung dịch hiệu chuẩn
+SH-DTS,noi,38,0.0755,,v2: 503 sản phẩm của họ; ví dụ: Hóa chất nội kiểm sinh hóa mức 2
+SH-DTS,mau,34,0.0676,,"v2: 503 sản phẩm của họ; ví dụ: Mẫu nội kiểm thông minh cho xét nghiệm miễn dịch thường quy,"
+SH-DTS,control,26,0.0517,,v2: 503 sản phẩm của họ; ví dụ: Control sinh hóa
+SH-DTS,vat,16,0.0318,,v2: 503 sản phẩm của họ; ví dụ: Vật liệu kiểm soát mức 1 xét nghiệm định lượng các thông số 
+SH-DTS,qc,15,0.0298,,v2: 503 sản phẩm của họ; ví dụ: QC cho xét nghiệm sinh hóa thường quy mức bình thường
+SH-DTS,calibrator,9,0.0179,,v2: 503 sản phẩm của họ; ví dụ: Calibrator
+SH-DTS,calib,9,0.0179,,v2: 503 sản phẩm của họ; ví dụ: Hóa chất calib
+SH-DTS,chuan,8,0.0159,,v2: 503 sản phẩm của họ; ví dụ: Hoá chất chuẩn cho các xét nghiệm thường quy
+NM,anti,362,0.7589,1,ty_le; v2: 477 sản phẩm của họ; ví dụ: Anti D (IgG)
+NM,huyet,69,0.1447,1,ty_le; v2: 477 sản phẩm của họ; ví dụ: Huyết thanh mẫu Anti A
+NM,dinh,22,0.0461,1,v2: 477 sản phẩm của họ; ví dụ: Hóa chất định nhóm máu( Anti A) | v4: chủ dự án duyệt 24/11 (nhãn AI)
+NM,khang,8,0.0168,1,"v2: 477 sản phẩm của họ; ví dụ: Kháng thể anti-D, loại IgM và IgG | v4: chủ dự án duyệt 24/11 (nhãn AI)"
+NM,nhanh,6,0.0126,1,v2: 477 sản phẩm của họ; ví dụ: Dung dịch xét nghiệm nhanh định danh nhóm máu Anti D | v4: chủ dự án duyệt 24/11 (nhãn AI)
+NM,chat,5,0.0105,1,v2: 477 sản phẩm của họ; ví dụ: Chất thử xác định nhóm máu Anti-A | v4: chủ dự án duyệt 24/11 (nhãn AI)
+NM,nhom,5,0.0105,1,v2: 477 sản phẩm của họ; ví dụ: Hóa chất nhóm máu (Anti D) | v4: chủ dự án duyệt 24/11 (nhãn AI)
+DAY-TRUYENDICH,day,440,0.991,1,ty_le; v2: 444 sản phẩm của họ; ví dụ: Dây truyền dịch 20 giọt
+ONG-NGHIEM,ong,438,1.0,1,ty_le; v2: 438 sản phẩm của họ; ví dụ: Ống nghiệm EDTA
+KIM-CHAMCUU,kim,435,0.9977,1,ty_le; v2: 436 sản phẩm của họ; ví dụ: Kim châm cứu số 5
+PHIM-XQ,phim,367,0.878,1,"ty_le; v2: 418 sản phẩm của họ; ví dụ: Phim X-Quang số hóa 25cm x 30cm (10""x12"")"
+PHIM-XQ,den,23,0.055,0,v2: 418 sản phẩm của họ; ví dụ: Đèn đọc phim Xquang loại 03 phim (thuộc Thiết bị phòng mổ (T
+PHIM-XQ,rua,8,0.0191,0,v2: 418 sản phẩm của họ; ví dụ: Hóa chất rửa phim Xquang
+PHIM-XQ,thuoc,7,0.0167,0,v2: 418 sản phẩm của họ; ví dụ: Thuốc rửa phim X-Quang
+PHIM-XQ,tui,5,0.012,0,v2: 418 sản phẩm của họ; ví dụ: Túi đựng phim Xquang B
+PHIM-XQ,nuoc,3,0.0072,0,v2: 418 sản phẩm của họ; ví dụ: Nước rửa phim Xquang
+KT,khau,406,0.9951,1,ty_le; v2: 408 sản phẩm của họ; ví dụ: Khẩu trang N95
+CON,con,404,0.9975,1,ty_le; v2: 405 sản phẩm của họ; ví dụ: Cồn 70 độ 500ml
+QT-NT,que,258,0.7227,1,ty_le; v2: 357 sản phẩm của họ; ví dụ: Que phân tích nước tiểu ≥10 thông số
+QT-NT,test,96,0.2689,1,ty_le; v2: 357 sản phẩm của họ; ví dụ: Test thử nước tiểu 10 thông số
+QT-NT,hop,3,0.0084,1,v2: 357 sản phẩm của họ; ví dụ: Hộp que thử xét nghiệm tổng phân tích nước tiểu 11 thông số | v4: chủ dự án duyệt 24/11 (nhãn AI)
+FOLEY,sonde,232,0.6744,1,ty_le; v2: 344 sản phẩm của họ; ví dụ: Sonde Foley silicon 3 nhánh
+FOLEY,ong,51,0.1483,1,ty_le; v2: 344 sản phẩm của họ; ví dụ: Ống thông Foley 2 nhánh
+FOLEY,sond,26,0.0756,1,v2: 344 sản phẩm của họ; ví dụ: Sond Foley 2 nhánh | v4: chủ dự án duyệt 24/11 (nhãn AI)
+FOLEY,thong,19,0.0552,1,"v2: 344 sản phẩm của họ; ví dụ: Thông Foley 2 nhánh, các cỡ | v4: chủ dự án duyệt 24/11 (nhãn AI)"
+FOLEY,foley,9,0.0262,1,tu_khoa_ho; v2: 344 sản phẩm của họ; ví dụ: Foley 2 nhánh số 16
+FOLEY,day,5,0.0145,1,v2: 344 sản phẩm của họ; ví dụ: Dây ống thông tiểu Sonde foley 2 nhánh 16Fr | v4: chủ dự án duyệt 24/11 (nhãn AI)
+GIAY-IN-NHIET,giay,337,0.9912,1,ty_le; v2: 340 sản phẩm của họ; ví dụ: Giấy in nhiệt dùng cho máy tiệt khuẩn EO
+BONG,bong,329,0.9821,1,ty_le; v2: 335 sản phẩm của họ; ví dụ: Bông thấm nước
+BONG,dau,4,0.0119,0,"v2: 335 sản phẩm của họ; ví dụ: Dầu bôi trơn, đánh bóng dụng cụ y tế"
+DAY-THO-OXY,day,309,0.9251,1,ty_le; v2: 334 sản phẩm của họ; ví dụ: Dây thở oxy
+DAY-THO-OXY,canula,13,0.0389,1,"tu_khoa_ho; v2: 334 sản phẩm của họ; ví dụ: Canula dùng trong nội soi khớp vai, các loại"
+DAY-THO-OXY,xe,3,0.009,0,v2: 334 sản phẩm của họ; ví dụ: Xe đẩy oxy
+DAY-THO-OXY,2,3,0.009,0,"v2: 334 sản phẩm của họ; ví dụ: 2.13 - Tay bắt Canula đường kính 8,5 mm, chiều dài nằm 70 mm"
+GIAY-DIENTIM,giay,296,1.0,1,ty_le; v2: 296 sản phẩm của họ; ví dụ: Giấy điện tim 6 cần tập
+GEL-SIEUAM,gel,258,0.9961,1,ty_le; v2: 259 sản phẩm của họ; ví dụ: Gel siêu âm
+BANG-CUON,bang,253,1.0,1,ty_le; v2: 253 sản phẩm của họ; ví dụ: Băng cuộn DACC hoặc tương đương sử dụng cho vết thương sâu k
+DAY-NOI-BTD,day,247,0.9763,1,ty_le; v2: 253 sản phẩm của họ; ví dụ: Dây nối bơm tiêm chất cản quang 75cm
+DAY-NOI-BTD,bom,5,0.0198,0,v2: 253 sản phẩm của họ; ví dụ: Bơm tiêm cản quang (kèm dây nối áp lực thấp)
+LAM-KINH,lam,220,0.8943,1,"ty_le; v2: 246 sản phẩm của họ; ví dụ: Lam kính 75 x 25 x 1mm, hệ thống kéo lam tự động"
+LAM-KINH,keo,13,0.0528,0,v2: 246 sản phẩm của họ; ví dụ: Keo gắn lam kính
+LAM-KINH,kit,3,0.0122,0,v2: 246 sản phẩm của họ; ví dụ: Bộ kít xét nghiệm sàng lọc ung thư cổ tử cung sử dụng công n
+QT-DUONG,que,226,0.9187,1,ty_le; v2: 246 sản phẩm của họ; ví dụ: Que thử đường huyết mao mạch
+QT-DUONG,test,14,0.0569,1,tu_khoa_ho; v2: 246 sản phẩm của họ; ví dụ: Test đường huyết
+QT-DUONG,kim,5,0.0203,0,v2: 246 sản phẩm của họ; ví dụ: Kim lấy máu + que thử đường huyết
+DE-LUOI,de,157,0.6826,1,ty_le; v2: 230 sản phẩm của họ; ví dụ: Đè lưỡi gỗ
+DE-LUOI,que,60,0.2609,1,ty_le; v2: 230 sản phẩm của họ; ví dụ: Que đè lưỡi gỗ
+DE-LUOI,cay,6,0.0261,1,v2: 230 sản phẩm của họ; ví dụ: Cây đè lưỡi gỗ tiệt trùng | v4: chủ dự án duyệt 24/11 (nhãn AI)
+GIUONG-BN,giuong,175,0.7812,1,ty_le; v2: 224 sản phẩm của họ; ví dụ: Giường bệnh nhân
+GIUONG-BN,nem,12,0.0536,0,v2: 224 sản phẩm của họ; ví dụ: Nệm giường bệnh nhân
+GIUONG-BN,dem,11,0.0491,0,v2: 224 sản phẩm của họ; ví dụ: Đệm giường bệnh nhân có tay quay
+GIUONG-BN,chat,5,0.0223,0,v2: 224 sản phẩm của họ; ví dụ: Chất thử tích hợp trên thẻ xét nghiệm đồng thời các ch
+GIUONG-BN,can,5,0.0223,0,v2: 224 sản phẩm của họ; ví dụ: Cần điều khiển giường bệnh nhân PSS
+GIUONG-BN,ga,4,0.0179,0,v2: 224 sản phẩm của họ; ví dụ: Ga trải giường bệnh
+KIM-LUON,kim,220,0.991,1,ty_le; v2: 222 sản phẩm của họ; ví dụ: Kim luồn số 18G
+SATKHUAN-TAY,sat,183,0.8318,1,ty_le; v2: 220 sản phẩm của họ; ví dụ: Dung dịch sát khuẩn tay nhanh
+SATKHUAN-TAY,con,12,0.0545,1,v2: 220 sản phẩm của họ; ví dụ: Cồn sát khuẩn tay | v4: chủ dự án duyệt 24/11 (nhãn AI)
+SATKHUAN-TAY,che,8,0.0364,1,v2: 220 sản phẩm của họ; ví dụ: Chế phẩm sát khuẩn tay và tắm sát khuẩn dùng trong y tế | v4: chủ dự án duyệt 24/11 (nhãn AI)
+SATKHUAN-TAY,gel,5,0.0227,1,v2: 220 sản phẩm của họ; ví dụ: Gel sát khuẩn tay nhanh (chai 400ml đến 500ml) | v4: chủ dự án duyệt 24/11 (nhãn AI)
+SATKHUAN-TAY,dd,4,0.0182,1,v2: 220 sản phẩm của họ; ví dụ: DD sát khuẩn tay nhanh | v4: chủ dự án duyệt 24/11 (nhãn AI)
+KIM-CHICHMAU,kim,164,0.948,1,ty_le; v2: 173 sản phẩm của họ; ví dụ: Kim chích máu
+KIM-CHICHMAU,lancet,5,0.0289,1,tu_khoa_ho; v2: 173 sản phẩm của họ; ví dụ: Lancet
+TN-MORP,test,73,0.422,,v2: 173 sản phẩm của họ; ví dụ: Test nhanh phát hiện 4 chất gây nghiện trong nước tiểu (MOP-
+TN-MORP,que,53,0.3064,,v2: 173 sản phẩm của họ; ví dụ: Que thử ma túy tổng hợp 5 chân
+TN-MORP,khay,21,0.1214,,"v2: 173 sản phẩm của họ; ví dụ: Khay thử xét nghiệm định tính 5 chất gây nghiện AMP, COD, MO"
+TN-MORP,trang,8,0.0462,,v2: 173 sản phẩm của họ; ví dụ: Trang thiết bị y tế chẩn đoán nhanh thuốc phiện (Heroin - Mo
+TN-MORP,chat,4,0.0231,,v2: 173 sản phẩm của họ; ví dụ: Chất thử cho xét nghiệm nhanh Morphine trên mẫu nước tiểu
+GAC-PT,gac,162,0.9419,1,ty_le; v2: 172 sản phẩm của họ; ví dụ: Gạc phẫu thuật vô trùng
+GAC-PT,bang,5,0.0291,0,"v2: 172 sản phẩm của họ; ví dụ: Băng gạc phẫu thuật vô khuẩn, kích thước 10cm x 15cm"
+GAC-PT,dem,3,0.0174,0,v2: 172 sản phẩm của họ; ví dụ: Bộ đếm gạc phẫu thuật
+DAY-TRUYENMAU,day,171,1.0,1,"ty_le; v2: 171 sản phẩm của họ; ví dụ: Dây truyền máu 20 giọt/mL, chiều dài 160cm"
+NELATON,sonde,112,0.655,1,ty_le; v2: 171 sản phẩm của họ; ví dụ: Sonde nelaton các số
+NELATON,ong,22,0.1287,1,ty_le; v2: 171 sản phẩm của họ; ví dụ: Ống thông tiểu nelaton số 12
+NELATON,sond,20,0.117,1,ty_le; v2: 171 sản phẩm của họ; ví dụ: Sond nelaton các cỡ
+NELATON,thong,14,0.0819,1,v2: 171 sản phẩm của họ; ví dụ: Thông (sonde) Nelaton các số | v4: chủ dự án duyệt 24/11 (nhãn AI)
+NELATON,nelaton,1,0.0058,1,tu_khoa_ho; v2: 171 sản phẩm của họ; ví dụ: Nelaton Catheter
+TN-DENGUE,test,87,0.521,1,ty_le; v2: 167 sản phẩm của họ; ví dụ: Test nhanh chẩn đoán Kháng nguyên sốt xuất huyết
+TN-DENGUE,khay,44,0.2635,1,ty_le; v2: 167 sản phẩm của họ; ví dụ: Khay thử xét nghiệm định tính kháng thể IgG và IgM kháng vi 
+TN-DENGUE,dengue,10,0.0599,1,tu_khoa_ho; v2: 167 sản phẩm của họ; ví dụ: Dengue NS1 Ag (test nhanh)
+TN-DENGUE,que,9,0.0539,1,v2: 167 sản phẩm của họ; ví dụ: Que thử Dengue IgG/IgM | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-DENGUE,kit,5,0.0299,1,v2: 167 sản phẩm của họ; ví dụ: Kít chẩn đoán nhanh sốt xuất huyết NS1-Ag | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-DENGUE,chan,3,0.018,1,v2: 167 sản phẩm của họ; ví dụ: Chẩn đoán phát hiện kháng thể IgG/IgM của virus sốt xuất huy | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-DENGUE,chat,3,0.018,1,v2: 167 sản phẩm của họ; ví dụ: Chất thử xét nghiệm nhanh Dengue Virus NS1 Antigen | v4: chủ dự án duyệt 24/11 (nhãn AI)
+BANG-KEO,bang,156,1.0,1,ty_le; v2: 156 sản phẩm của họ; ví dụ: Băng keo lụa y tế Durapore/1538-2
+TIP-LOC,dau,95,0.6333,1,ty_le; v2: 150 sản phẩm của họ; ví dụ: Đầu col có lọc 10µL
+TIP-LOC,filter,23,0.1533,1,ty_le; v2: 150 sản phẩm của họ; ví dụ: Filter tip 100µL
+TIP-LOC,hop,17,0.1133,1,"ty_le; v2: 150 sản phẩm của họ; ví dụ: Hộp đầu típ 10µl có lọc, đã tiệt trùng"
+TIP-LOC,tip,11,0.0733,1,"tu_khoa_ho; v2: 150 sản phẩm của họ; ví dụ: Tip lọc 10ul dùng cho Máy RealTime PCR, Hamitol thorne, INC"
+TIP-LOC,fiter,4,0.0267,1,v2: 150 sản phẩm của họ; ví dụ: Fiter tip 10ul có lọc tiệt trùng | v4: chủ dự án duyệt 24/11 (nhãn AI)
+DIEN-CHAM,may,78,0.5571,1,ty_le; v2: 140 sản phẩm của họ; ví dụ: Máy điện châm
+DIEN-CHAM,day,48,0.3429,1,ty_le; v2: 140 sản phẩm của họ; ví dụ: Dây máy điện châm
+DIEN-CHAM,adapter,3,0.0214,0,v2: 140 sản phẩm của họ; ví dụ: Adapter máy điện châm 6 rắc
+TN-HIV,test,103,0.7518,1,ty_le; v2: 137 sản phẩm của họ; ví dụ: Test nhanh chẩn đoán HIV
+TN-HIV,khay,12,0.0876,1,v2: 137 sản phẩm của họ; ví dụ: Khay thử xét nghiệm định tính kháng thể HIV | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-HIV,que,7,0.0511,1,v2: 137 sản phẩm của họ; ví dụ: Que thử HIV | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-HIV,hiv,6,0.0438,1,tu_khoa_ho; v2: 137 sản phẩm của họ; ví dụ: HIV (test nhanh)
+TN-HIV,kit,4,0.0292,1,v2: 137 sản phẩm của họ; ví dụ: Kit thử nhanh phát hiện kháng thể kháng virus HIV 1&2 | v4: chủ dự án duyệt 24/11 (nhãn AI)
+BT-INSULIN,bom,135,0.9926,1,ty_le; v2: 136 sản phẩm của họ; ví dụ: Bơm tiêm Insulin 1ml/100IU
+ONG-THONG-DAHAY,ong,59,0.4574,,v2: 129 sản phẩm của họ; ví dụ: Ống thông dạ dày
+ONG-THONG-DAHAY,sonde,56,0.4341,,v2: 129 sản phẩm của họ; ví dụ: Sonde dạ dày silicon
+ONG-THONG-DAHAY,day,6,0.0465,,v2: 129 sản phẩm của họ; ví dụ: Dây cho ăn (sonde dạ dày)
+ONG-THONG-DAHAY,mo,4,0.031,,v2: 129 sản phẩm của họ; ví dụ: Mô hình đặt ống thông dạ dày
+ATCC,chung,111,0.9407,1,ty_le; v2: 118 sản phẩm của họ; ví dụ: Chủng vi khuẩn kiểm tra chất lượng Escherichia coli ATCC2592
+ATCC,que,7,0.0593,1,v2: 118 sản phẩm của họ; ví dụ: Que cấy chủng chuẩn Staphylococcus aureus ATCC BAA-1026 | v4: chủ dự án duyệt 24/11 (nhãn AI)
+KIM-LAYTHUOC,kim,117,1.0,1,ty_le; v2: 117 sản phẩm của họ; ví dụ: Kim lấy thuốc 18G x 1
+XE-TIEM,xe,113,0.9741,1,ty_le; v2: 116 sản phẩm của họ; ví dụ: Xe tiêm 2 tầng có hộc đựng dụng cụ
+XE-DAY,xe,99,0.8761,1,ty_le; v2: 113 sản phẩm của họ; ví dụ: Xe đẩy bệnh nhân ngồi 4 bánh
+XE-DAY,bang,9,0.0796,0,v2: 113 sản phẩm của họ; ví dụ: Băng ca cấp cứu đa năng
+TU-DAUGIUONG,tu,108,0.9643,1,ty_le; v2: 112 sản phẩm của họ; ví dụ: Tủ đầu giường
+TU-DAUGIUONG,giuong,4,0.0357,0,v2: 112 sản phẩm của họ; ví dụ: Giường y tế + Tủ đầu giường
+TU-THUOC,tu,102,0.9903,1,ty_le; v2: 103 sản phẩm của họ; ví dụ: Tủ thuốc cấp cứu
+FALCON,ong,93,1.0,1,ty_le; v2: 93 sản phẩm của họ; ví dụ: Ống Falcon 15ml tiệt trùng
+GIAY-SIEUAM,giay,89,1.0,1,ty_le; v2: 89 sản phẩm của họ; ví dụ: Giấy in siêu âm màu
+PCR-TC,kit,44,0.4944,,v2: 89 sản phẩm của họ; ví dụ: Bộ kít tách chiết thủ công DNA dùng trong XN HBV-RT.PCR
+PCR-TC,tach,16,0.1798,,"v2: 89 sản phẩm của họ; ví dụ: Bộ tách chiết DNA, RNA tự động"
+PCR-TC,ivd,5,0.0562,,v2: 89 sản phẩm của họ; ví dụ: Bộ IVD chỉ định cho quy trình tách chiết DNA vi khuẩn la
+PCR-TC,lo,5,0.0562,,"v2: 89 sản phẩm của họ; ví dụ: Lô 12. Hóa chất sử dụng cho hệ thống tách chiết, khuếch đại "
+PCR-TC,chi,4,0.0449,,v2: 89 sản phẩm của họ; ví dụ: Bộ xét nghiệm chỉ định cho tách chiết nucleic acid (DNA bộ g
+PCR-TC,dia,3,0.0337,,v2: 89 sản phẩm của họ; ví dụ: Đĩa vi giếng đáy chữ V dùng cho quá trình tách chiết DNA trê
+PCR-TC,tui,3,0.0337,,v2: 89 sản phẩm của họ; ví dụ: Túi rác sinh học dùng cho quá trình tách chiết DNA trên hệ t
+NUOCCAT,nuoc,88,1.0,1,ty_le; v2: 88 sản phẩm của họ; ví dụ: Nước cất 1 lần
+DAY-HUTNHOT,day,71,0.9103,1,ty_le; v2: 78 sản phẩm của họ; ví dụ: Dây hút nhớt loại có kiểm soát các số
+DAY-HUTNHOT,ong,4,0.0513,1,tu_khoa_ho; v2: 78 sản phẩm của họ; ví dụ: Ống hút nhớt số 6 có kiểm soát
+DAY-HUTNHOT,bong,3,0.0385,0,v2: 78 sản phẩm của họ; ví dụ: Bóng hút nhớt mũi trẻ sơ sinh + ống hút nhớt
+TN-HBSAG,test,34,0.5152,1,ty_le; v2: 66 sản phẩm của họ; ví dụ: Test nhanh HBsAg
+TN-HBSAG,khay,14,0.2121,1,ty_le; v2: 66 sản phẩm của họ; ví dụ: Khay thử xét nghiệm định tính HbsAg
+TN-HBSAG,que,8,0.1212,1,ty_le; v2: 66 sản phẩm của họ; ví dụ: Que thử HBsAg
+TN-HBSAG,hbsag,8,0.1212,1,ty_le; v2: 66 sản phẩm của họ; ví dụ: HBsAg test nhanh
+TN-GM,test,49,0.7538,1,ty_le; v2: 65 sản phẩm của họ; ví dụ: Test nhanh chẩn đoán Syphilis 3.0
+TN-GM,khay,5,0.0769,1,v2: 65 sản phẩm của họ; ví dụ: Khay thử xét nghiệm định tính kháng thể kháng Syphilis | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-GM,que,3,0.0462,1,v2: 65 sản phẩm của họ; ví dụ: Que thử xét nghiệm định tính kháng Syphilis | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-GM,syphilis,2,0.0308,1,tu_khoa_ho; v2: 65 sản phẩm của họ; ví dụ: Syphilis Cassette
+TN-GM,rpr,1,0.0154,1,tu_khoa_ho; v2: 65 sản phẩm của họ; ví dụ: RPR (Rapid Plasma Reagin)
+TN-GM,giang,1,0.0154,1,tu_khoa_ho; v2: 65 sản phẩm của họ; ví dụ: Giang mai test nhanh (Syphylis nhanh) RPR
+PCR-HBV,hbv,10,0.1852,,v2: 54 sản phẩm của họ; ví dụ: HBV định lượng Realtime PCR
+PCR-HBV,dna,9,0.1667,,v2: 54 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm định lượng DNA HBV
+PCR-HBV,kit,5,0.0926,,v2: 54 sản phẩm của họ; ví dụ: Bộ kit xét nghiệm định lượng DNA-HBV bằng kỹ thuật realtime 
+PCR-HBV,do,4,0.0741,,v2: 54 sản phẩm của họ; ví dụ: Xét nghiệm đo tải lượng HBV DNA hệ thống tự động
+PCR-HBV,axit,4,0.0741,,v2: 54 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm định lượng axit deoxyribonucleic (DNA) 
+PCR-HBV,ivd,4,0.0741,,v2: 54 sản phẩm của họ; ví dụ: Bộ xét nghiệm IVD định lượng DNA Hepatitis B Virus (HBV)
+PCR-HBV,chat,3,0.0556,,v2: 54 sản phẩm của họ; ví dụ: Bộ chất thử định lượng DNA HBV đóng gói tương thích để
+PCR-ONG,ong,36,0.6667,1,"ty_le; v2: 54 sản phẩm của họ; ví dụ: Ống PCR 0.1 ml, nắp liền"
+PCR-ONG,pcr,7,0.1296,1,"ty_le; v2: 54 sản phẩm của họ; ví dụ: PCR tube 0,2 ml"
+PCR-ONG,hop,3,0.0556,0,v2: 54 sản phẩm của họ; ví dụ: Hộp giữ lạnh ống PCR 0.2ml
+PCR-ONG,dai,3,0.0556,0,"v2: 54 sản phẩm của họ; ví dụ: Dải 8 ống PCR 0,2ml dạng thanh"
+ONG-LYTAM,ong,50,0.9804,1,ty_le; v2: 51 sản phẩm của họ; ví dụ: Ống ly tâm đáy nhọn chia vạch
+TN-HCV,test,26,0.5532,1,ty_le; v2: 47 sản phẩm của họ; ví dụ: Test thử nhanh phát hiện kháng thể virus viêm gan C (HCV)
+TN-HCV,khay,7,0.1489,1,ty_le; v2: 47 sản phẩm của họ; ví dụ: Khay thử xét nghiệm định tính kháng thể kháng HCV
+TN-HCV,hcv,5,0.1064,1,ty_le; v2: 47 sản phẩm của họ; ví dụ: HCV test nhanh
+TN-HCV,que,4,0.0851,1,v2: 47 sản phẩm của họ; ví dụ: Que thử/Khay thử xét nghiệm kháng thể kháng HCV | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-HCV,anti,3,0.0638,1,v2: 47 sản phẩm của họ; ví dụ: Anti HCV test nhanh | v4: chủ dự án duyệt 24/11 (nhãn AI)
+PCR-HCV,kit,8,0.2051,,v2: 39 sản phẩm của họ; ví dụ: Kit định lượng viêm gan C bằng kỹ thuật Realtime PCR
+PCR-HCV,dinh,5,0.1282,,v2: 39 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm định tính và định lượng RNA HCV
+PCR-HCV,do,4,0.1026,,v2: 39 sản phẩm của họ; ví dụ: Xét nghiệm đo tải lượng HCV RNA hệ thống tự động
+PCR-HCV,axit,4,0.1026,,v2: 39 sản phẩm của họ; ví dụ: Thuốc thử xét nghiệm định lượng axit Axit ribonucleic (RNA) 
+PCR-HCV,hcv,4,0.1026,,v2: 39 sản phẩm của họ; ví dụ: Xét nghiệm HCV- RNA PCR Kit
+PCR-HCV,rna,4,0.1026,,v2: 39 sản phẩm của họ; ví dụ: Bộ xét nghiệm định lượng RNA virus viêm gan C
+KEP-RON,kep,34,0.9714,1,ty_le; v2: 35 sản phẩm của họ; ví dụ: Kẹp rốn
+TN-CUM,khay,16,0.4706,,v2: 34 sản phẩm của họ; ví dụ: Khay thử xét nghiệm định tính các kháng nguyên virus cúm A/B
+TN-CUM,test,10,0.2941,,v2: 34 sản phẩm của họ; ví dụ: Test nhanh phát hiện định tính kháng nguyên virus Influenza 
+TN-CUM,que,6,0.1765,,"v2: 34 sản phẩm của họ; ví dụ: Que thử xét nghiệm định tính kháng nguyên Influenza A, Influ"
+DAY-BOM-NHUDONG,day,24,0.96,,v2: 25 sản phẩm của họ; ví dụ: Bộ dây bơm nhu động
+HOP-LUUMAU,hop,20,0.9091,,v2: 22 sản phẩm của họ; ví dụ: Hộp đựng ống cryo 5ml - 100 vị trí
+TN-COVID,khay,13,0.65,,v2: 20 sản phẩm của họ; ví dụ: Khay thử xét nghiệm định tính kháng nguyên nucleocapsid đặc 
+TN-COVID,test,5,0.25,,v2: 20 sản phẩm của họ; ví dụ: Test nhanh kháng nguyên Covid-19
+GIA-FALCON,gia,8,1.0,,v2: 8 sản phẩm của họ; ví dụ: Giá cắm ống falcon 15 mL nhựa
+KHI-ACETYLEN,khi,4,1.0,,v2: 4 sản phẩm của họ; ví dụ: Khí Acetylen
+FOLEY,xong,2,0.0058,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
+DE-LUOI,dung,2,0.0087,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
+KIM-LUON,cartheter,2,0.009,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
+SATKHUAN-TAY,nuoc,2,0.0091,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
+KIM-CHICHMAU,dau,2,0.0116,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-DENGUE,anti,2,0.012,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-DENGUE,nhanh,2,0.012,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-HIV,sinh,2,0.0146,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-HIV,rapid,2,0.0146,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
+TN-GM,kit,2,0.0308,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
+KIM-LUON,catheter,,,1,"v5 29/11: 'catheter' là từ thật (1.918 sản phẩm), không phải lỗi gõ của 'cartheter'; ca nhãn D của v4_dung_sai_claude.csv, dung sai không còn cho qua nên khai báo trực tiếp"

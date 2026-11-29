@@ -17,7 +17,7 @@ def rows():
         yield from chunk
 out = list(product_display_names(rows()))
 TABLE = sys.argv[1] if len(sys.argv) > 1 else "prod2"          # v3: prod3 (prod2 giữ tên hiển thị của v2 để so sánh)
-assert TABLE in ("prod2", "prod3")
+assert TABLE in ("prod2", "prod3", "prod4")
 con.execute(f"drop table if exists {TABLE}"); con.execute(f"create table {TABLE}(comparison_key varchar, ten_hien_thi varchar, ten_cu varchar)")
 con.register("out_arrow", pa.table({"comparison_key": pa.array([r[0] for r in out], pa.string()), "ten_hien_thi": pa.array([r[1] for r in out], pa.string()), "ten_cu": pa.array([r[2] for r in out], pa.string())}))
 con.execute(f"insert into {TABLE} select * from out_arrow")

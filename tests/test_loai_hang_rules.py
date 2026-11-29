@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from loai_hang import default_catalog, item_regex, load_catalog, norm  # noqa: E402
+from loai_hang import default_catalog, item_regex, load_catalog, norm, norm_latin  # noqa: E402
 
 
 def write(path, text):
@@ -84,6 +84,77 @@ class MechanismTests(unittest.TestCase):
         self.assertEqual(cat.classify("xx").ma_loai_hang, "A")                       # ưu tiên nhỏ thắng
         self.assertEqual(cat.classify("yy").ly_do, "nhieu_ho")                        # cùng ưu tiên, khác loại: không gán
 
+
+    def make3(self, fam_rows, axis_rows, openers=(), heads=(), viet=None, accessory=()):
+        """Như make() nhưng có thêm 3 file v3: từ mở đầu, danh từ đầu (ma_ho,dau_danh_tu,so_san_pham,cho_phep) và mã ngắn tiếng Việt."""
+        d = Path(tempfile.mkdtemp())
+        write(d / "r.csv", "ma_ho,ten_ho,tu_bat_buoc,tu_loai_tru,nhom_hang,uu_tien,cho_phep_tu_dau_ten,mau_ten,nguon,ghi_chu,duyet\n" + "\n".join(fam_rows) + "\n")
+        write(d / "a.csv", "ma_ho,ma_truc,ten_truc,ma_gia_tri,ten_gia_tri,mau_nhan_dien,mau_loai_tru,mac_dinh,ghi_chu\n" + "\n".join(axis_rows) + "\n")
+        write(d / "p.csv", "tu_dau_ten,ghi_chu\n" + "\n".join(f"{w}," for w in accessory) + "\n")
+        write(d / "o.csv", "tu_mo_dau,ghi_chu\n" + "\n".join(f"{w}," for w in openers) + "\n")
+        write(d / "h.csv", "ma_ho,dau_danh_tu,so_san_pham,ty_le,cho_phep,ghi_chu\n" + "\n".join(heads) + "\n")
+        write(d / "v.csv", "tu,ghi_chu\n" + "\n".join(f"{w}," for w in (viet or [])) + "\n")
+        return load_catalog(d / "r.csv", d / "a.csv", d / "p.csv", d / "o.csv", d / "h.csv", d / "v.csv" if viet is not None else None)
+
+    def test_latin_code_matches_only_unaccented_words_unless_listed_as_vietnamese(self):
+        fam = ["SH,Hóa chất,,,H,20,0,,t,,"]
+        axes = ["SH,chat,Chất,AST,AST (GOT),ast|got,,0,", "SH,chat,Chất,CON,Cồn,con,,0,"]
+        cat = self.make3(fam, axes, viet=["con"])
+        self.assertEqual(cat.classify("Thuốc thử AST (GOT)").ma_loai_hang, "SH.AST")
+        self.assertEqual(cat.classify("thuoc thu got").ma_loai_hang, "SH.AST")        # tên viết không dấu hoàn toàn vẫn khớp như cũ
+        self.assertIsNone(cat.classify("Nẹp khóa xương gót").ma_loai_hang)           # gót bị bỏ dấu thành got nhưng không khớp mã Latin GOT
+        self.assertEqual(cat.classify("Cồn y tế").ma_loai_hang, "SH.CON")             # 'con' là từ tiếng Việt trong danh sách: khớp cả dạng có dấu
+        self.assertEqual(norm_latin("Nẹp khóa xương gót"), "nep khoa xuong §" .replace("nep khoa xuong §", norm_latin("Nẹp khóa xương gót")))
+        self.assertIn("§", norm_latin("Nẹp khóa xương gót"))
+        self.assertNotIn("§", norm_latin("nep khoa xuong got"))
+
+    def test_latin_rule_is_off_when_no_vietnamese_list_is_given(self):
+        cat = self.make3(["SH,Hóa chất,,,H,20,0,,t,,"], ["SH,chat,Chất,AST,AST (GOT),got,,0,"])
+        self.assertEqual(cat.classify("Nẹp xương gót").ma_loai_hang, "SH.AST")        # không có config/loai_hang_tu_viet.csv: hành vi v2
+
+    def test_head_noun_skips_shared_opening_words(self):
+        cat = self.make3(["A,Họ A,xx,,H,20,0,,t,,"], [], openers=["bo", "hoa chat", "thuoc thu"])
+        self.assertEqual(cat.head_noun("bo thuoc thu glucose"), "glucose")
+        self.assertEqual(cat.head_noun("hoa chat"), "hoa")                              # không bỏ hết: còn từ phía sau thì mới bỏ
+        self.assertEqual(cat.head_noun("giuong benh nhan"), "giuong")
+        self.assertEqual(cat.head_noun(""), "")
+
+    def test_family_head_noun_list_rejects_other_things_with_the_same_words(self):
+        cat = self.make3(["G,Giường bệnh nhân,giuong; benh nhan,,H,20,0,,t,,"], [], heads=["G,giuong,10,0.9,1,"])
+        self.assertEqual(cat.classify("Giường bệnh nhân điều khiển điện").ma_loai_hang, "G")
+        res = cat.classify("Đệm giường bệnh nhân")
+        self.assertIsNone(res.ma_loai_hang)
+        self.assertEqual(res.ly_do, "dau_danh_tu")
+        self.assertEqual(cat.classify("Bộ giường bệnh nhân").ly_do, "dau_danh_tu")      # chưa khai báo 'bo' là từ mở đầu
+        cat2 = self.make3(["G,Giường bệnh nhân,giuong; benh nhan,,H,20,0,,t,,"], [], openers=["bo"], heads=["G,giuong,10,0.9,1,"])
+        self.assertEqual(cat2.classify("Bộ giường bệnh nhân").ma_loai_hang, "G")
+
+    def test_family_without_allowed_heads_is_not_checked(self):
+        cat = self.make3(["G,Giường bệnh nhân,giuong; benh nhan,,H,20,0,,t,,"], [], heads=["G,giuong,3,0.1,,"])        # cho_phep trống: không kiểm
+        self.assertEqual(cat.classify("Đệm giường bệnh nhân").ma_loai_hang, "G")
+
+    def test_combo_needs_two_parts_each_starting_with_a_known_head_noun(self):
+        rows = ["B,Bơm tiêm,bom tiem,,H,20,0,,t,,", "K,Kim,kim,,H,20,0,,t,,", "M,Mặt nạ,mask,,H,20,0,,t,,"]
+        heads = ["B,bom,10,0.9,1,", "K,kim,10,0.9,1,", "M,mask,10,0.9,1,", "M,binh,5,0.1,,", "M,lam,5,0.1,,"]
+        cat = self.make3(rows, [], openers=["bo"], heads=heads)
+        self.assertEqual(cat.classify("Bơm tiêm 5ml").ma_loai_hang, "B")
+        for name in ("Bơm tiêm nhựa 5ml + kim 23G", "Bình oxy + Bộ làm ẩm + Mask thở"):
+            r = cat.classify(name)
+            self.assertIsNone(r.ma_loai_hang, name)
+            self.assertEqual(r.ly_do, "combo", name)
+        for name in ("Mask Anti-D IgM + IgG", "Mask hydrogen peroxide + ion bạc", "Mask D(+)-glucose", "Mask (que + kim)", "Mask CK 5+1"):
+            self.assertEqual(cat.classify(name).ma_loai_hang, "M", name)               # '+' không phải lúc nào cũng là combo
+
+    def test_default_value_with_its_own_pattern_conflicts_with_another_value(self):
+        cat = self.make3(["TT,Thuốc thử,glucose,,H,20,0,{vai_tro} X,t,,"],
+                         ["TT,vai_tro,Vai trò,THUOC_THU,Thuốc thử,thuoc thu,,1,", "TT,vai_tro,Vai trò,CAL,Chất hiệu chuẩn,chat chuan|calib,,0,"])
+        self.assertEqual(cat.classify("Thuốc thử glucose").ma_loai_hang, "TT.THUOC_THU")
+        self.assertEqual(cat.classify("Chất chuẩn glucose").ma_loai_hang, "TT.CAL")
+        self.assertEqual(cat.classify("glucose").ma_loai_hang, "TT.THUOC_THU")          # không nêu gì: mặc định
+        both = cat.classify("Bộ thuốc thử, chất chuẩn glucose")
+        self.assertIsNone(both.ma_loai_hang)
+        self.assertEqual(both.ly_do, "mau_thuan_truc:TT.vai_tro")
+
     def test_value_without_pattern_is_a_config_error(self):
         with self.assertRaises(ValueError):
             self.make(["X,Họ X,x,,H,20,0,,t,,"], ["X,a,Trục,V1,Giá trị 1,,,0,"])
@@ -111,7 +182,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(len(codes), len(set(codes)))
         self.assertTrue(60 <= len(codes) <= 80, len(codes))
         self.assertTrue(all(r["duyet"] == "" for r in self.fam_rows))               # chờ chủ dự án duyệt
-        self.assertTrue(all(r["nguon"] in ("vidu", "tan_suat") for r in self.fam_rows))
+        self.assertTrue(all(r["nguon"] in ("vidu", "tan_suat", "v4") for r in self.fam_rows))
         self.assertTrue(all(r["uu_tien"].isdigit() for r in self.fam_rows))
 
     def test_three_wrong_pairs_of_sample_v1_are_fixed_by_mechanism(self):
@@ -160,7 +231,8 @@ class ConfigTests(unittest.TestCase):
     def test_hematology_roles(self):
         self.assertEqual(self.m("Dung dịch pha loãng dùng cho máy huyết học"), "HH.PHA_LOANG")
         self.assertEqual(self.m("Hóa chất ly giải hồng cầu dùng cho máy phân tích huyết học"), "HH.LY_GIAI")
-        self.assertEqual(self.m("Dung dịch rửa máy xét nghiệm huyết học"), "HH.RUA")
+        self.assertIsNone(self.m("Dung dịch rửa máy xét nghiệm huyết học"))              # DX1 (24/11): tên không ghi loại rửa thì không mặc định (nhóm không rõ tỷ số 4,09)
+        self.assertEqual(self.m("Dung dịch rửa đậm đặc máy huyết học"), "HH-RUA.DINH_KY_DAM_DAC")
 
     def test_family_for_accessory_is_allowed_to_start_with_accessory_word(self):
         self.assertEqual(self.m("Giá đựng ống falcon"), "GIA-FALCON")
@@ -170,6 +242,64 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(self.m("Hóa chất định lượng Urea"), "SH.UREA.THUOC_THU")
         self.assertIsNone(self.m("Bơm bùn"))
 
+
+    def test_v3_config_files_are_consistent(self):
+        cfg = ROOT / "config"
+        fam = {r["ma_ho"] for r in self.fam_rows}
+        rd = lambda name: list(csv.DictReader(open(cfg / name, encoding="utf-8-sig")))      # noqa: E731
+        heads = rd("loai_hang_dau_danh_tu.csv")
+        self.assertTrue(heads)
+        self.assertTrue({r["ma_ho"] for r in heads} <= fam)
+        allowed = {r["ma_ho"] for r in heads if r["cho_phep"] == "1"}
+        self.assertTrue(40 <= len(allowed) <= len(fam))
+        self.assertTrue(all(r["cho_phep"] in ("", "0", "1") for r in heads))
+        self.assertFalse(allowed & {"SH", "SH-DTS", "HH"})                              # họ theo chất phân tích: danh từ đầu phân tán, không kiểm
+        openers = [r["tu_mo_dau"] for r in rd("loai_hang_tu_mo_dau.csv")]
+        for w in ("bo", "hoa chat", "thuoc thu", "dung dich", "dinh luong"):
+            self.assertIn(w, openers)
+        viet = {r["tu"] for r in rd("loai_hang_tu_viet.csv")}
+        for w in ("con", "gac", "bong", "hop", "rua", "tip"):
+            self.assertIn(w, viet)
+        self.assertNotIn("got", viet)                                                    # GOT là mã Latin
+        self.assertNotIn("ast", viet)
+
+    def test_v3_sample_v2_wrong_cases_are_fixed_by_mechanism(self):
+        r4 = self.cat.classify("Đệm giường bệnh nhân")                                  # mẫu v2 stt 4
+        self.assertIsNone(r4.ma_loai_hang)
+        self.assertEqual(r4.ly_do, "dau_danh_tu")
+        r8 = self.cat.classify("Bộ thuốc thử, chất chuẩn xét nghiệm định lượng Glucose")   # mẫu v2 stt 8: hai vai trò
+        self.assertIsNone(r8.ma_loai_hang)
+        self.assertEqual(r8.ly_do, "mau_thuan_truc:SH.vai_tro")
+        self.assertEqual(self.m("Bộ thuốc thử xét nghiệm định lượng Glucose"), "SH.GLU.THUOC_THU")
+        self.assertEqual(self.m("Chất chuẩn xét nghiệm định lượng Glucose"), "SH.GLU.HIEU_CHUAN")
+
+    def test_v3_review_queue_cases_from_head_noun_latin_and_combo(self):
+        self.assertIsNone(self.m("Đèn đọc phim X-quang"))                                # đèn, không phải phim
+        self.assertEqual(self.m("Phim X-quang khô 25x30cm"), "PHIM-XQ")
+        self.assertIsNone(self.m("Dây máy điện châm"))                                   # dây của máy (dòng dữ liệu tu_loai_tru của DIEN-CHAM)
+        self.assertEqual(self.m("Máy điện châm 4 kênh"), "DIEN-CHAM")
+        self.assertIsNone(self.m("Bộ bơm tiêm thuốc cản quang áp lực cao kèm dây nối"))
+        self.assertIsNone(self.m("Bộ nẹp khóa xương gót"))                               # gót ≠ GOT
+        self.assertEqual(self.m("Hóa chất xét nghiệm AST (GOT)"), "SH.AST.THUOC_THU")
+        self.assertIsNone(self.m("Calcium hydroxide"))                                   # vật liệu nha khoa
+        self.assertEqual(self.m("Thuốc thử Calcium Arsenazo"), "SH.CA.THUOC_THU")
+        combo = self.cat.classify("Bình oxy + Bộ làm ẩm có đồng hồ + Mask thở oxy")
+        self.assertIsNone(combo.ma_loai_hang)
+        self.assertTrue(self.cat.is_combo(norm("Bình oxy + Bộ làm ẩm có đồng hồ + Mask thở oxy")))
+        self.assertFalse(self.cat.is_combo(norm("Anti-D IgM + IgG")))
+        self.assertFalse(self.cat.is_combo(norm("Hydrogen peroxide + ion bạc")))
+        self.assertFalse(self.cat.is_combo(norm("D(+)-glucose monohydrate")))
+
+    def test_v3_role_vocabulary(self):
+        self.assertEqual(self.m("Multigent Hemoglobin A1c Controls"), "SH.HBA1C.KIEM_CHUAN")
+        self.assertEqual(self.m("HbA1c (Chuẩn)"), "SH.HBA1C.HIEU_CHUAN")
+        self.assertEqual(self.m("Hóa chất hiệu chứng HbA1c"), "SH.HBA1C.HIEU_CHUAN")
+        self.assertEqual(self.m("CRP Cal"), "SH.CRP.HIEU_CHUAN")
+        self.assertEqual(self.m("Hóa chất xét nghiệm CRP"), "SH.CRP.THUOC_THU")
+
+    def test_accessory_words_still_needed_only_where_head_noun_is_not_checked(self):
+        self.assertIsNone(self.m("Nắp ống PCR 0.1mL"))
+
     def test_crosswalk_covers_every_draft_rule(self):
         draft = {r["ma_loai_hang"] for r in csv.DictReader(open(ROOT / "reports/loai_hang_v1/loai_hang_rules_draft.csv", encoding="utf-8-sig"))}
         cross = {r["ma_luat_nhap"] for r in csv.DictReader(open(ROOT / "reports/loai_hang_v1/crosswalk_draft_to_new.csv", encoding="utf-8-sig"))}
@@ -177,10 +307,14 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(len(draft), 126)                                            # giữ cả 126 luật nháp (quyết định 23/11)
 
     def test_every_axis_value_has_a_pattern_or_is_default(self):
-        defaults = {(r["ma_ho"], r["ma_truc"]) for r in self.axis_rows if r["mac_dinh"] == "1"}
-        self.assertTrue(all(r["mac_dinh"] in ("0", "1") for r in self.axis_rows))
+        col = "mac_dinh_khi_khong_ghi"
+        defaults = {(r["ma_ho"], r["ma_truc"]) for r in self.axis_rows if r[col] == "1"}
+        self.assertTrue(all(r[col] in ("0", "1") for r in self.axis_rows))
         for r in self.axis_rows:
-            if r["mac_dinh"] != "1":
+            if r[col] == "1":
+                self.assertTrue(r["bang_chung_mac_dinh"].strip(), (r["ma_ho"], r["ma_gia_tri"]))        # mặc định phải kèm bằng chứng đo
+                self.assertFalse(r["bang_chung_mac_dinh"].startswith("CHO_DO"), (r["ma_ho"], r["ma_gia_tri"]))
+            elif not r["bang_chung_mac_dinh"].strip():
                 self.assertTrue(r["mau_nhan_dien"].strip(), (r["ma_ho"], r["ma_gia_tri"]))
         self.assertLessEqual(len(defaults), len({(r["ma_ho"], r["ma_truc"]) for r in self.axis_rows}))
 

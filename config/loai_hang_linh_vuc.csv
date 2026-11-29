@@ -1,0 +1,5 @@
+﻿linh_vuc,dau_hieu,ghi_chu
+vi_sinh,khang sinh do|broth|nhuom gram|gram am|gram duong|gram negative|gram positive|vi khuan gram|thach|agar|moi truong,"chủ dự án nêu ví dụ 24/11 (kháng sinh đồ, broth, gram, thạch, môi trường); 'gram' trần bỏ vì là đơn vị khối lượng"
+sinh_hoc_phan_tu,pcr|nat|realtime|real time|real-time|dna|rna|tach chiet,"chủ dự án nêu ví dụ 24/11 (PCR, NAT, realtime, DNA, RNA, tách chiết)"
+chinh_hinh,khop|nep|vit|xuong,"chủ dự án nêu ví dụ 24/11 (khớp, nẹp, vít, xương); khop/nep/vit nằm trong loai_hang_tu_viet.csv để khớp cả dạng có dấu"
+nha_khoa,han rang|han tram|vat lieu han|etching|ong tuy|hydroxide|hydroxit,"chủ dự án nêu ví dụ 24/11 (hàn, etching, ống tủy, hydroxide); 'hàn' trần bỏ vì trùng 'Hàn Quốc' nên dùng cụm hàn răng/hàn trám"

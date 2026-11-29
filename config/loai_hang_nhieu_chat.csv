@@ -1,0 +1,4 @@
+﻿ma_ho,truc_chat,truc_vai_tro,vai_tro,hanh_dong,ho_dich,gan_truc_dich,ghi_chu
+SH,chat,vai_tro,HIEU_CHUAN,da_thong_so,SH-DTS,pham_vi=DA_THONG_SO,tên có >= 2 chất (hoặc danh sách >= 2 mã Latin ngắn sau ':'): chất hiệu chuẩn nhiều chất là đa thông số
+SH,chat,vai_tro,KIEM_CHUAN,da_thong_so,SH-DTS,pham_vi=DA_THONG_SO,tên có >= 2 chất: chất kiểm chuẩn nhiều chất là đa thông số
+SH,chat,vai_tro,THUOC_THU,mau_thuan,,,tên có >= 2 chất: thuốc thử nhiều chất là mâu thuẫn trục (không gán một chất)
