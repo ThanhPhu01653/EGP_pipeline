@@ -1,7 +1,21 @@
 # `run_pipeline.py` + Windows Task Scheduler (task 29/11 phần 2)
 
 Thiết kế: `docs/gold_design.md` mục "Vận hành định kỳ" (D8, D9, đã duyệt 8/11). Làm đúng thiết kế, không thêm tính năng. Hướng dẫn lập lịch: `docs/gold_setup.md` mục 3c.
-**Phạm vi đã chạy thật**: `--dry-run` và test trong sandbox. **Chưa chạy** crawler, Silver hay Gold qua `run_pipeline.py`; chưa chạy trên Windows; `scripts/run_pipeline.ps1` chưa chạy (sandbox không có PowerShell).
+**Cập nhật 29/11 tối**: `run_pipeline.py` và `scripts/run_pipeline.ps1` **đã chạy thật trên Windows** hai lượt (mục "Hai lượt chạy thật" ngay dưới). Phần còn lại của báo cáo là bản viết lúc sandbox chưa chạy thật; các câu "chưa chạy" ở các mục sau đã được thay bằng mục cập nhật này. **Chưa có lượt nào do lịch tự kích hoạt.**
+
+## Hai lượt chạy thật 29/11 (Windows, chủ dự án chạy; số lấy từ log và reconcile)
+
+| | Lượt 1: `20261129_210512` (`--skip-crawl`) | Lượt 2: `20261129_212345` (crawl, silver, gold) |
+| --- | --- | --- |
+| Giờ | 21:05:12 → 21:14:52 | 21:23:45 → 21:42:06 |
+| Crawl | không chạy | 494 s; "Tổng số dòng đã có" 1.031.433; ghi log 3 chunk chạy lại (cảnh báo checkpoint 6.389 ≠ 6.784 dòng ở chunk 09–16/11; lookback 17–24/11 và 25–28/11) |
+| Silver | 283 s; run `20261129_210515_709792`; 187 file, 1.030.452 dòng | 307 s; run `20261129_213201_453812`; 188 file, 1.031.433 dòng |
+| Gold | 295 s; reconcile `20261129_210958` `passed_swapped`, 34/34; RAM đỉnh 1.354,0 MB | 298 s; reconcile `20261129_213709` `passed_swapped`, 34/34; RAM đỉnh 1.360,8 MB |
+| Cờ giá (none / outlier / suspected_total / no_group / not_evaluated) | 472.356 / 754 / 70 / 195.163 / 362.109 | 472.164 / 756 / 70 / 196.126 / 362.317 |
+| `etl.etl_run_log` | `success`, `crawl_rows` rỗng, `silver_rows` = `gold_fact_rows` = 1.030.452, `latest_data_date` 22/11 | `success`, cả ba cột số dòng = 1.031.433, `latest_data_date` 28/11 |
+| `compare_silver.py` | KHỚP HẾT so với run mốc `20261123_231420_184449` (chủ dự án báo; kết quả không lưu trong repo) | không chạy (Bronze đã đổi) |
+
+Số dòng thêm sau crawl: Silver 1.030.452 → 1.031.433 (**+981 dòng** giữa hai lượt). Đo crawl thật 494 s (≈ 8,2 phút) so với ước tính tối thiểu 6,7 phút ở mục 0.1. Gold vẫn dựng lại toàn bộ mỗi lượt (≈ 5 phút).
 
 ## Việc 0: kiểm tra trước
 
@@ -24,7 +38,7 @@ Thiết kế: `docs/gold_design.md` mục "Vận hành định kỳ" (D8, D9, đ
 | Đường dẫn: `resolve_checkpoint_path`, `data/`, dấu `\` | `resolve_checkpoint_path` (dòng 435-447) đọc `PureWindowsPath(...).parts`, lấy từ thành phần `data` đầu tiên trở đi; chạy đúng với đường dẫn thật của checkpoint. Giới hạn đã biết, không sửa: lấy `data` đầu tiên và so phân biệt hoa thường, nên repo nằm dưới một thư mục tên `data` sẽ ánh xạ sai. Đường dẫn Silver/báo cáo dựng bằng `Path /`, không ghi cứng dấu `/` hay `\` |
 | Encoding | Mọi `open`/`.open`/`read_text` trong Silver, các module chuẩn hóa, `display_names.py`, `gold_load.py` có `encoding` tường minh (`utf-8`/`utf-8-sig`); CSV ghi `newline=''` (không sinh `\r\r\n`); `FileHandler` của Silver `encoding='utf-8'`; config đọc bằng `read_bytes().decode('utf-8-sig')` nên không phụ thuộc CRLF/LF |
 | **Tiến trình con chuyển hướng ra file** | **Chỗ phải sửa**: khi stdout/stderr bị chuyển hướng (Task Scheduler, `run_pipeline`), Windows dùng cp1252; `StreamHandler` của Silver và crawler ghi chữ có dấu sẽ lỗi logging (mất dòng trên console, không mất ở file log). `gold_load.py` đã tự `reconfigure(encoding="utf-8")` (dòng 55-59). Đã sửa tối thiểu ở `run_pipeline.py`: tiến trình con chạy với `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8` (có test: con in `utf8_mode = 1` và chữ có dấu, log đọc lại đúng) |
-| Lệnh chỉ có trên Linux | `src/` không gọi `subprocess`, `os.system`, `fcntl`, `chmod`, `/tmp`, `/project`. `import resource` (Linux) đã bọc `try/except ImportError` ở `equipments_silver.py` (dòng 857-861) và `gold_load.py` (có nhánh Windows `PeakWorkingSetSize`, chưa kiểm trên Windows thật) |
+| Lệnh chỉ có trên Linux | `src/` không gọi `subprocess`, `os.system`, `fcntl`, `chmod`, `/tmp`, `/project`. `import resource` (Linux) đã bọc `try/except ImportError` ở `equipments_silver.py` (dòng 857-861) và `gold_load.py` (có nhánh Windows `PeakWorkingSetSize`; đã chạy trên Windows 29/11, `peak_rss_mb` 1.354,0 và 1.360,8) |
 | Thay file | Silver ghi `*.tmp` rồi `Path.replace`; mọi `ParquetFile` đều mở trong `with` và đóng trước khi thay. Windows không cho thay file đang mở: code không vi phạm, nhưng phần mềm diệt virus giữ file vẫn có thể gây `PermissionError` (không kiểm chứng được) |
 | `requirements.txt` | UTF-8 không BOM, LF. Có `pyarrow==26.0.0`, `duckdb==2.0.0`, `requests`, `urllib3`, `pandas`, `numpy`, `tzdata`. Mọi import ngoài thư viện chuẩn của `src/` đều có trong đó (`rapidfuzz` không được `src/` import). Chưa cài thử trên Windows nên chưa xác minh có wheel `cp313` cho Windows của các phiên bản ghim |
 | Băm cấu hình | `hashlib.sha256(read_bytes())` của file config: hash khác nhau giữa checkout CRLF và LF. Chỉ ghi vào báo cáo; không ảnh hưởng dữ liệu. Chỉ cần nhớ khi so hash giữa hai máy |
@@ -45,7 +59,7 @@ Không sửa `src/equipments_silver.py` (mọi điểm cần sửa nằm ở l�
 | `src/run_pipeline.py` | Điều phối. Tham số `--skip-crawl`, `--only {crawl,silver,gold}`, `--dry-run`, `--memory-limit`, `--threads` (hai tham số cuối chỉ truyền cho `gold_load.py`). Mỗi bước là `subprocess` cùng `sys.executable`; log từng bước ở `logs/pipeline_<run_id>.log`; khóa `data/pipeline.lock`; dừng ngay khi một bước lỗi, mã thoát = mã của bước đó |
 | `sql/gold/04_etl_run_log.sql` | DDL `etl.etl_run_log` trong schema `etl` riêng (không nằm trong `gold`, vì `gold` bị thay mỗi lượt mà nhật ký phải giữ cả lượt lỗi). Cột: `run_id`, `started_at`, `finished_at`, `status`, `failed_step`, `crawl_rows`, `silver_rows`, `gold_fact_rows`, `latest_data_date` |
 | `scripts/run_pipeline.ps1` | cd về gốc repo, gọi `.venv\Scripts\python.exe src\run_pipeline.py` với mọi tham số, trả đúng mã thoát. Chỉ ASCII (PowerShell 5.1 đọc `.ps1` không BOM theo ANSI) |
-| `docs/gold_setup.md` mục 3c | `schtasks /Create` hằng tuần Chủ nhật 02:17; `StartWhenAvailable` bằng `Set-ScheduledTask`; xem lịch sử; tắt lịch; ba bước chạy lần đầu |
+| `docs/gold_setup.md` mục 3c | (bản đầu: `schtasks /Create`; **thay 29/11 bằng `Register-ScheduledTask`**, Chủ nhật 02:17, `StartWhenAvailable`; xem lịch sử, chạy thử, tắt lịch bằng cmdlet) |
 | `reports/run_pipeline/compare_silver.py` | Script chỉ đọc so Silver Windows với run mốc (mục dưới) |
 | `reports/run_pipeline/pg_etl_syntax_check.py` | Kiểm DDL, INSERT, UPDATE của `etl.etl_run_log` trên PostgreSQL thật trong `BEGIN ... ROLLBACK` |
 | `tests/test_run_pipeline.py` | 22 test |
@@ -69,12 +83,12 @@ Khóa: file tạo nguyên tử (`O_EXCL`) chứa PID và giờ bắt đầu; cò
 
 ## Chưa làm, chưa kiểm chứng
 
-- Chưa chạy `run_pipeline.py` thật (crawl, Silver, Gold) và chưa chạy trên Windows; `run_pipeline.ps1`, `schtasks`, `Set-ScheduledTask` chưa chạy lần nào (không có PowerShell trong sandbox).
+- (Đã chạy thật 29/11, xem đầu báo cáo.) Còn chưa có: lượt do Task Scheduler tự kích hoạt (Chủ nhật 6/12 02:17).
 - Chưa sửa crawler (chờ duyệt, mục 0.1).
 - `PgEtl` (kết nối PostgreSQL thật qua `.env`) chưa chạy end-to-end; đã kiểm câu lệnh SQL trên PostgreSQL, và `EtlRunLog` qua DuckDB.
-- Đo thời gian crawl là ước tính từ code, chưa đo.
+- (Đã đo 29/11: crawl 494 s.)
 
-## Chủ dự án chạy trên Windows (theo thứ tự)
+## Chủ dự án chạy trên Windows (theo thứ tự) — bản cũ, bước 1 và 2 đã làm 29/11; bước 3 dùng `Register-ScheduledTask` ở `docs/gold_setup.md` mục 3c
 
 1. Giữ bản sao Silver mốc (đã có `data\silver_ref_20261123_231420_184449`, 325 MB; Silver sắp dựng lại sẽ ghi đè `data\silver\equipments`). Rồi:
    ```powershell
