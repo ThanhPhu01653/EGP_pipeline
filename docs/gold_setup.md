@@ -108,7 +108,7 @@ Mỗi lượt ghi `reports/gold_load/reconcile_<yyyymmdd_hhmmss>.json` (giờ Vi
 
 **Tầng 3 và demo**: `sql/gold/02_tang3.sql` (trung vị, `price_flag`: none, price_outlier, suspected_total, no_group, not_evaluated; view `v_tra_cuu_gia`) do `gold_load.py` chạy. Sau lượt nạp đầy đủ trên Windows chạy `.\\.venv\\Scripts\\python.exe reports\\tang3\\demo_tra_gia.py` (chỉ đọc; tùy chọn `--schema`, `--out`) để in và ghi `reports/tang3/demo_tra_gia.md` (đã chạy trên `gold` 15/11). `nhom_phan_tan` chưa làm.
 
-**Loại hàng, tên hiển thị, nhóm nước sản xuất (23/11)**: `gold_load.py` đọc thêm `config/loai_hang_rules.csv`, `loai_hang_truc.csv`, `loai_hang_phu_kien.csv`, `origin_regions.csv`, `manufacturer_display_overrides.csv` và chạy `sql/gold/03_loai_hang.sql` sau Tầng 3. Thiếu một `origin_standard` trong `origin_regions.csv` thì dừng trước khi ghi PostgreSQL (thêm dòng vào config). Reconcile có thêm 11 điều kiện (mỗi sản phẩm một loại hàng, mỗi dòng thống kê một đơn vị gốc, `nhom_nuoc_sx` không NULL...). Dựng tên hiển thị thêm một truy vấn gộp trên Silver; ước lượng thêm vài phút ở lượt đầy đủ.
+**Loại hàng, tên hiển thị, nhóm nước sản xuất (23/11)**: `gold_load.py` đọc thêm `config/loai_hang_rules.csv`, `loai_hang_truc.csv`, `loai_hang_phu_kien.csv`, `origin_regions.csv`, `manufacturer_display_overrides.csv` và chạy `sql/gold/03_loai_hang.sql` sau Tầng 3. Thiếu một `origin_standard` trong `origin_regions.csv` (đổi 23/11, v3) KHÔNG còn dừng lượt nạp: nhóm `Chưa phân nhóm`, ghi `reports/gold_load/origin_regions_missing.csv` (`--sample`: `origin_regions_missing_sample.csv`) và cảnh báo trong `reconcile.warnings` (số giá trị, số dòng); thêm dòng vào config rồi nạp lại để có vùng đúng. Reconcile có thêm 11 điều kiện (mỗi sản phẩm một loại hàng, mỗi dòng thống kê một đơn vị gốc, `nhom_nuoc_sx` không NULL...). Dựng tên hiển thị thêm một truy vấn gộp trên Silver; ước lượng thêm vài phút ở lượt đầy đủ.
 
 **Bảng ánh xạ tỉnh**: `config/reference/tinh_cu_moi.csv` do `reports/gold_prep/build_tinh_cu_moi.py` sinh (căn cứ NQ 202/2025/QH15 và danh sách ghi đè có duyệt `DUYET_GHI_DE`; hiện có một ghi đè: mã `411` -> "Thành phố Huế", NQ 175/2024/QH15, chủ dự án duyệt 9/11). Không còn mã để trống. Đừng sửa tay file CSV (sinh lại sẽ mất): quyết định mới thêm vào `DUYET_GHI_DE` rồi chạy lại script. Mã nào để trống thì điều kiện "mọi mã tỉnh ánh xạ được" không đạt và lượt đầy đủ không đổi tên sang `gold`; danh sách mã trống nằm ở `reports/gold_prep/tinh_chua_xac_dinh.md`.
 
@@ -130,6 +130,68 @@ Chủ dự án chạy `gold_load.py --memory-limit 4GB --threads 4` trên Window
 ### Test
 
 `PYTHONPATH=src .venv-docker/bin/python -m unittest tests.test_gold_load -v` (Windows: `$env:PYTHONPATH = "src"` rồi `.\.venv\Scripts\python.exe -m unittest tests.test_gold_load -v`). Toàn bộ test: `... -m unittest discover -s tests`.
+
+## 3c. Chạy định kỳ: `run_pipeline.py` + Windows Task Scheduler (D8, D9; viết 29/11, **chưa chạy thử trên Windows**)
+
+Thiết kế đã duyệt 8/11 ở `docs/gold_design.md` mục "Vận hành định kỳ". Hermes không tạo task trên Windows; chủ dự án tự chạy các lệnh dưới đây.
+
+**Chuỗi**: `src/run_pipeline.py` chạy lần lượt crawl (`equipments_crawl.py`) → Silver dựng lại toàn bộ (`equipments_silver.py`) → Gold (`gold_load.py`: nạp `gold_staging`, đối chiếu, đổi tên trong một giao dịch) → ghi `etl.etl_run_log`. Mỗi bước là một tiến trình riêng cùng trình thông dịch; bước nào trả mã khác 0 thì dừng ngay, các bước sau không chạy, Gold cũ vẫn phục vụ. Power BI làm mới bằng tay (D10).
+
+```powershell
+.\scripts\run_pipeline.ps1 [--skip-crawl] [--only crawl|silver|gold] [--dry-run] [--memory-limit 4GB] [--threads 4]
+```
+
+- `--dry-run` chỉ in các lệnh sẽ chạy (không khóa, không log, không kết nối PostgreSQL).
+- `--memory-limit`, `--threads` chỉ truyền cho `gold_load.py`.
+- **Mã thoát**: 0 = thành công; bước lỗi = mã thoát của bước đó (log ghi tên bước); 3 = có lượt khác đang chạy; 2 = tham số sai. Task Scheduler hiện giá trị này ở cột "Last Run Result".
+- **Log**: `logs\pipeline_<yyyymmdd_hhmmss>.log` (UTF-8; ghi cả đầu ra của từng bước). Tiến trình con chạy với `PYTHONUTF8=1` vì khi chuyển hướng ra file Windows mặc định dùng cp1252 và sẽ lỗi với tiếng Việt.
+- **Khóa**: `data\pipeline.lock` (PID và giờ bắt đầu). Còn hạn (dưới 12 giờ): lượt mới bị từ chối, mã 3. Cũ hơn 12 giờ: log ghi `KHÓA CHẾT ...` rồi gỡ khóa và chạy tiếp. Máy tắt đột ngột giữa lượt thì khóa còn lại; chắc chắn không có lượt nào đang chạy thì xóa tay file này.
+- **Nhật ký**: `etl.etl_run_log` (schema `etl` riêng, không nằm trong `gold` vì `gold` bị thay mỗi lượt; DDL `sql/gold/04_etl_run_log.sql`, tự tạo). Cột: `run_id`, `started_at`, `finished_at`, `status` (`running` | `success` | `failed`), `failed_step`, `crawl_rows`, `silver_rows`, `gold_fact_rows`, `latest_data_date`. Dòng `running` mà không có tiến trình nào chạy = lượt bị ngắt. Không ghi được nhật ký (PostgreSQL tắt) chỉ cảnh báo trong file log, không đổi mã thoát.
+
+```sql
+SELECT run_id, started_at, finished_at, status, failed_step, silver_rows, gold_fact_rows, latest_data_date
+FROM etl.etl_run_log ORDER BY started_at DESC LIMIT 10;
+```
+
+### Đăng ký lịch hằng tuần (Chủ nhật 02:17)
+
+Chạy trong **PowerShell** (không dùng cmd: đường dẫn repo có chữ có dấu), tại gốc repo. `/TR` tối đa 261 ký tự; nếu đường dẫn repo dài hơn thì chuyển repo hoặc dùng `Register-ScheduledTask`.
+
+```powershell
+cd "<thư mục gốc repo>"
+$ps1 = (Resolve-Path .\scripts\run_pipeline.ps1).Path
+$tr  = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$ps1`" --memory-limit 4GB --threads 4"
+schtasks /Create /TN "EGP\run_pipeline" /SC WEEKLY /D SUN /ST 02:17 /TR $tr /F
+
+# Chạy bù khi lỡ lịch (tương đương "Run task as soon as possible after a scheduled start is missed"), cho chạy khi dùng pin, giới hạn 12 giờ (bằng tuổi khóa chết).
+# schtasks /Create không có tham số cho các mục này nên đặt bằng cmdlet.
+$s = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 12)
+Set-ScheduledTask -TaskPath "\EGP\" -TaskName "run_pipeline" -Settings $s
+
+# Kiểm: phải in True
+(Get-ScheduledTask -TaskPath "\EGP\" -TaskName "run_pipeline").Settings.StartWhenAvailable
+```
+
+- Task chạy bằng tài khoản đang đăng nhập và chỉ chạy khi tài khoản đó đang đăng nhập (mặc định của `schtasks` khi không có `/RU /RP`). Muốn chạy cả khi đăng xuất, thêm `/RU <tài khoản> /RP *` vào lệnh `schtasks /Create`.
+- Điều kiện để lượt chạy được: máy bật, dịch vụ PostgreSQL chạy (cổng 5432), `.env` đủ `PG*`, có mạng (crawl; DuckDB tải extension `postgres` lần đầu). Docker Desktop và Power BI không cần, nên tắt để đỡ RAM.
+- Đường dẫn trong `config\equipments_checkpoint.json` là `D:\1 TaiLieuHocTap\ĐỒ ÁN 2\EGP_pipeline\...`; crawler so đường dẫn này với đường dẫn thật và dừng nếu repo bị chuyển chỗ.
+
+### Xem lịch sử, chạy thử, tắt
+
+```powershell
+schtasks /Query /TN "EGP\run_pipeline" /V /FO LIST      # Last Run Time, Last Result (0 = đạt; 3 = có lượt khác đang chạy; khác = mã bước lỗi), Next Run Time
+schtasks /Run   /TN "EGP\run_pipeline"                   # chạy thử ngay (hoặc bấm Run trong Task Scheduler)
+schtasks /Change /TN "EGP\run_pipeline" /DISABLE         # tắt lịch (bật lại: /ENABLE)
+schtasks /Delete /TN "EGP\run_pipeline" /F               # xóa task
+```
+
+Task Scheduler (giao diện) → chọn task → tab **History** (bật bằng "Enable All Tasks History" ở khung Actions). Chi tiết từng lượt: `logs\pipeline_*.log` và `etl.etl_run_log`.
+
+### Lần đầu trên Windows (chủ dự án chạy theo thứ tự)
+
+1. Giữ bản sao Silver mốc (Silver sẽ bị dựng lại và ghi đè): sandbox đã tạo `data\silver_ref_20261123_231420_184449`; chưa có thì `Copy-Item data\silver\equipments data\silver_ref_20261123_231420_184449 -Recurse`. Rồi: `.\scripts\run_pipeline.ps1 --skip-crawl --memory-limit 4GB --threads 4`. Đây là lần đầu chạy Silver trên Windows và nạp Gold có loại hàng v5. Ổ D: còn khoảng 8 GB trống (29/11), mỗi bản sao Silver 325 MB.
+2. Đối chiếu Silver Windows với run mốc `20261123_231420_184449` (cùng Bronze nên phải giống hệt: 1.030.452 dòng, identified 64,9383%, 211.876 `comparison_key`; từng dòng theo `source_id`, bỏ `transform_run_id`, `source_file`): `.\.venv\Scripts\python.exe reports\run_pipeline\compare_silver.py --ref data\silver_ref_20261123_231420_184449`. Mã thoát 0 = khớp hết. Chỉ ba số tổng quát: bỏ `--ref`.
+3. Đăng ký Task Scheduler bằng các lệnh ở trên, rồi `schtasks /Run /TN "EGP\run_pipeline"` một lần để thử (lần này có crawl).
 
 ## 4. Kết nối Power BI Desktop
 

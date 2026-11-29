@@ -159,7 +159,7 @@ Pipeline chạy tự động theo chu kỳ. Mỗi lượt đi hết chuỗi craw
 | 1. Crawl | Các chunk mới và 2 chunk cuối (lookback, vì kết quả có thể đăng muộn) | Số dòng mỗi chunk = docCount của API |
 | 2. Silver | Dựng lại toàn bộ (lượt 31/10: 183 file trong khoảng 7 phút) | Số dòng = checkpoint; tổng identity\_tier = tổng dòng |
 | 3. Gold | Nạp vào schema `gold_staging`, qua hết đối chiếu ở mục trên mới đổi tên thành `gold` trong một giao dịch | Các điều kiện ở bước Đối chiếu |
-| 4. Nhật ký | Ghi bảng `etl_run_log`: run\_id, giờ chạy, số dòng từng bước, trạng thái, ngày dữ liệu mới nhất | — |
+| 4. Nhật ký | Ghi bảng `etl_run_log` (đã viết 29/11: schema `etl` riêng, `sql/gold/04_etl_run_log.sql`): run\_id, giờ chạy, số dòng từng bước, trạng thái, ngày dữ liệu mới nhất | — |
 | 5. Power BI | Làm mới dữ liệu (D10) | Trang tổng quan hiện "dữ liệu đến ngày …, cập nhật lần cuối …" |
 
 **Vì sao chạy định kỳ vẫn dựng lại toàn bộ (D6 = A):**
@@ -175,7 +175,7 @@ Pipeline chạy tự động theo chu kỳ. Mỗi lượt đi hết chuỗi craw
 **Điều kiện còn phải kiểm tra:**
 
 - Máy phải bật mới chạy được. Task Scheduler bật tùy chọn "chạy ngay khi lỡ lịch" để lượt bị lỡ được chạy bù khi máy mở lại. Khi bảo vệ, nêu rõ môi trường thật sẽ chạy trên máy chủ.
-- Silver chưa chạy toàn bộ trên Windows lần nào (các lượt trước chạy trong sandbox của Hermes); cần một lượt chạy thử trên Windows trước khi bật lịch. Crawler vốn chạy trên Windows nên không cần sửa.
+- Silver chưa chạy toàn bộ trên Windows lần nào (các lượt trước chạy trong sandbox của Hermes); cần một lượt chạy thử trên Windows trước khi bật lịch. Crawler vốn chạy trên Windows nên không cần sửa về nền tảng. Nhưng mỗi lượt crawler vẫn dò `docCount` của MỌI chunk (khoảng 200 request, tối thiểu 6,7 phút), không chỉ chunk mới và 2 chunk cuối như bảng trên; đề xuất sửa nhỏ và đánh đổi ở `reports/run_pipeline/REPORT.md` mục 0.1, chờ chủ dự án duyệt. `src/run_pipeline.py` và hướng dẫn Task Scheduler đã viết 29/11 (`docs/gold_setup.md` mục 3c), chưa chạy thật.
 - Power BI làm mới bằng tay trong Desktop (D10), nên không cần Power BI Service hay gateway.
 
 **Hạ tầng (đã duyệt 8/11, sửa cùng ngày).** Pipeline chạy trên Windows bằng `.venv` trong repo (Task Scheduler gọi thẳng .venv\\Scripts\\python.exe, Python 3.13.5); Docker chỉ dùng để cô lập công cụ AI hỗ trợ lập trình (Hermes), không phải môi trường chạy dự án. Gold dùng PostgreSQL 18.6 cài sẵn trên Windows (cổng 5432; database `egp_gold`, user `egp`, mật khẩu trong `.env`). Lập lịch bằng Windows Task Scheduler gọi `run_pipeline.py`. Hermes thử code với database qua `host.docker.internal:5432`. Phiên bản PostgreSQL và các bước tạo database ghi trong `docs/gold_setup.md`; schema là file SQL trong repo. Extension `postgres` của DuckDB 2.0.0 đã thử ghi và đọc lại đúng kiểu DECIMAL(38,15) trên một PostgreSQL thử; chưa thử với bản trên Windows.

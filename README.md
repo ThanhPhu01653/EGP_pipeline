@@ -103,6 +103,7 @@ python src\equipments_crawl.py      # Bronze: crawl range set by CRAWL_START in 
 python src\equipments_silver.py     # Silver: processes every chunk listed in the checkpoint
 python src\gold_load.py --sample 5  # Gold: dry run on 5 evenly spread files, no swap
 python src\gold_load.py             # Gold: full reload and swap into schema `gold`
+python src\run_pipeline.py --dry-run  # weekly chain crawl -> Silver -> Gold -> etl.etl_run_log: prints the commands only (see docs/gold_setup.md section 3c)
 ```
 
 Notes:
@@ -123,7 +124,7 @@ python -m unittest discover -s tests
 
 - Done: Bronze crawl (to 2026-11-22), Silver re-run on it (23/11: An Phú merge fix, flags for multi-code models and numbered manufacturer lists, fallback product-group keywords), Gold star schema loaded and reconciled on the previous Silver run; Gold reload from the new Silver pending.
 - Done: price-quality flags (outliers, suspected total-instead-of-unit-price) and the price-lookup view `v_tra_cuu_gia` (206,205 products), loaded with the full Gold reload.
-- Written, not yet in the reloaded Gold (v2, 23/11; the Gold loaded at 15:25 on 23/11 predates this layer): a product-type layer ("loại hàng") built from product families + attribute axes (`config/loai_hang_*.csv`, `src/loai_hang.py`): 67 families, 154 product types assigned to 24,497 products / 120,070 identified rows (17.94%); Gold adds `dim_loai_hang`, display names, origin groups (reference only) and the views `v_tra_cuu_loai_hang` / `v_gia_theo_nhom_nuoc`; `reports/tra_danh_muc/check_quotes.py` checks a quote file against them. `gold_load.py --sample 24` passes (42/42 checks), 317 tests OK. Rules not yet reviewed.
+- Loaded in the Gold reload of 18:37 on 23/11 (v2; v3 refinements are written and tested but not yet loaded; head-noun check, Latin short codes, combos): a product-type layer ("loại hàng") built from product families + attribute axes (`config/loai_hang_*.csv`, `src/loai_hang.py`): 67 families, 154 product types assigned to 24,497 products / 120,070 identified rows (17.94%); Gold adds `dim_loai_hang`, display names, origin groups (reference only) and the views `v_tra_cuu_loai_hang` / `v_gia_theo_nhom_nuoc`; `reports/tra_danh_muc/check_quotes.py` checks a quote file against them. `gold_load.py --sample 24` passes (42/42 checks), 317 tests OK. Rules not yet reviewed.
 - Next: Power BI dashboard, tender-pricing lookup page, scheduled weekly refresh; the group-dispersion flag (`nhom_phan_tan`) is not built yet (threshold undecided).
 - Validated on a small sample only: a manual review of 100 rows after the 12–15 Nov fixes found unit merging correct in 40/40 (95% CI 91–100%) and manufacturer merging correct in 55 of 58 judged rows (3 wrong, all from one cluster of two different legal entities with similar names; 2 unsure). Estimated population accuracy for manufacturer merging is about 99% (approximate interval 94–100%). The sample is small. Method: owner-graded; an AI assistant added grading notes on 7 rows the owner had left unsure, and the owner approved them. See `reports/accuracy_sample_identity_v2/accuracy_result.md`.
 - Target completion: December 2026.

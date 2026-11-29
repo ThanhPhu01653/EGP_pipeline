@@ -1,0 +1,25 @@
+{
+  "seed": 20261115,
+  "silver_moi_run": "20261115_184419_043679",
+  "silver_cu_run": "20261031_222552_210629",
+  "so_dong_ghep": 1001706,
+  "quan_the": {
+    "B_nhom (duyệt theo nhóm + ngoài review)": 93226,
+    "B_tay": 7539,
+    "B_tong": 100765,
+    "A_don_vi": 10500
+  },
+  "quan_the_B_theo_nhom": {
+    "duyet_theo_nhom": 70320,
+    "ngoai_review": 22906,
+    "duyet_tay": 7539
+  },
+  "rut": {
+    "B_nhom": 40,
+    "B_tay": 20,
+    "A_don_vi": 40
+  },
+  "so_dong_mau": 100,
+  "tang_A_mau_cung_thuoc_quan_the_B (thông tin; không trùng dòng đã rút)": 5,
+  "md5_sample_to_review": "2141773bba0d508ca1310c8a58440c00"
+}
