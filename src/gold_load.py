@@ -13,7 +13,7 @@ Luồng (mỗi lượt xóa và dựng lại toàn bộ, D6):
      not_evaluated), view v_tra_cuu_gia trong gold_staging (đổi tên thành gold cùng schema). nhom_phan_tan: CHƯA làm (ngưỡng chưa chốt).
   3c. Loại hàng (sql/gold/03_loai_hang.sql, sau Tầng 3): dim_loai_hang (họ hàng + trục thuộc tính trong config/loai_hang_*.csv, src/loai_hang.py),
      tên hiển thị sản phẩm/hãng (src/display_names.py, config/manufacturer_display_overrides.csv), nhóm nước sản xuất (config/origin_regions.csv),
-     view v_tra_cuu_loai_hang, v_gia_theo_nhom_nuoc (cửa sổ tính theo NGÀY MỐC DỮ LIỆU, không theo hôm nay).
+     view v_tra_cuu_loai_hang (kèm cờ khoang_gia_chua_dong_nhat, don_vi_dong_goi), v_gia_theo_nhom_nuoc (cửa sổ tính theo NGÀY MỐC DỮ LIỆU, không theo hôm nay).
 Không đụng Silver, Bronze, config. etl_run_log: làm sau.
 
 Chạy (thư mục gốc repo):
@@ -76,12 +76,15 @@ PROVINCE_CSV = ROOT / "config/reference/tinh_cu_moi.csv"
 SCHEMA_SQL = ROOT / "sql/gold/01_schema.sql"
 TANG3_SQL = ROOT / "sql/gold/02_tang3.sql"
 LOAI_HANG_SQL = ROOT / "sql/gold/03_loai_hang.sql"
+UNITS_RULES_JSON = ROOT / "config/units_rules.json"
 ORIGIN_REGIONS_CSV = ROOT / "config/origin_regions.csv"
 MANUFACTURER_OVERRIDES_CSV = ROOT / "config/manufacturer_display_overrides.csv"
 NO_ORIGIN_REGION = "Chưa xác định"            # dòng không có nước: không phải vùng
+NO_GROUP_ORIGIN = "Chưa phân nhóm"            # có nước (origin_standard) nhưng chưa có trong config/origin_regions.csv: không dừng lượt nạp, ghi file để duyệt
 NO_LOAI_HANG = "Chưa gán loại hàng"           # tên dòng khóa -1 của dim_loai_hang
 PRICE_FLAGS = ("none", "price_outlier", "suspected_total", "no_group", "not_evaluated")   # thứ tự báo cáo
 REPORT_DIR = ROOT / "reports/gold_load"
+ORIGIN_MISSING_CSV = REPORT_DIR / "origin_regions_missing.csv"
 VN_TZ = timezone(timedelta(hours=7))
 
 SILVER_COLUMNS = ("source_id, tender_code, buyer_code, buyer_name_raw, equipment_name_raw, model_raw, manufacturer_raw, "
@@ -400,6 +403,33 @@ def load_origin_regions(path):
     return out
 
 
+def split_origin_regions(origin_rows, regions):
+    """origin_rows: [(origin_standard, số dòng)]; regions: {origin_standard: vùng} -> ({origin_standard: vùng, giá trị thiếu = 'Chưa phân nhóm'}, [(origin_standard, số dòng)] giá trị thiếu).
+    Thiếu một nước trong config KHÔNG dừng cả lượt nạp (v3): nhóm 'Chưa phân nhóm' + cảnh báo trong reconcile + file origin_regions_missing.csv."""
+    mapping, missing = {}, []
+    for origin, n in origin_rows:
+        if origin in regions:
+            mapping[origin] = regions[origin]
+        else:
+            mapping[origin] = NO_GROUP_ORIGIN
+            missing.append((origin, int(n)))
+    return mapping, sorted(missing, key=lambda r: (-r[1], r[0]))
+
+
+def write_origin_missing(path, missing):
+    """Ghi các giá trị xuất xứ chưa có vùng để chủ dự án duyệt (cột vung_xuat_xu_de_xuat để trống: không đoán vùng). Không có giá trị thiếu thì xóa file cũ."""
+    path = Path(path)
+    if not missing:
+        path.unlink(missing_ok=True)
+        return None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["origin_standard", "so_dong_silver", "nhom_tam_thoi", "vung_xuat_xu_de_xuat"])
+        w.writerows([(o, n, NO_GROUP_ORIGIN, "") for o, n in missing])
+    return str(path)
+
+
 def bare_name_checker():
     """Hàm True nếu tên hãng chỉ là địa danh trần (dùng luật của Silver). Không dựng được thì không kiểm (trả None)."""
     try:
@@ -595,11 +625,9 @@ def build_dimensions(con, new_provinces):
           union all select -1, '{UNKNOWN}', '{UNKNOWN}', null""")
     # --- dim_xuat_xu ---
     regions = load_origin_regions(ORIGIN_REGIONS_CSV)
-    origins = [r[0] for r in q("select distinct origin_standard from silver where origin_standard is not null and trim(origin_standard) <> ''").fetchall()]
-    missing = sorted(o for o in origins if o not in regions)
-    if missing:
-        raise SystemExit(f"DỪNG: {len(missing)} origin_standard chưa có trong {ORIGIN_REGIONS_CSV.name}, vd {missing[:5]} (thêm dòng vào config trước khi nạp)")
-    con.register("origin_regions", pa.table({"k": list(regions), "v": list(regions.values())}))
+    origin_rows = q("select origin_standard, count(*) from silver where origin_standard is not null and trim(origin_standard) <> '' group by 1").fetchall()
+    mapping, missing = split_origin_regions(origin_rows, regions)
+    con.register("origin_regions", pa.table({"k": list(mapping), "v": list(mapping.values())}))
     q(f"""create table d_origin as
           select cast(row_number() over (order by o.origin_standard) as integer) origin_key, o.origin_standard,
                  o.origin_standard ten_nuoc, 'da_chuan_hoa' trang_thai, r.v nhom_nuoc_sx
@@ -622,6 +650,7 @@ def build_dimensions(con, new_provinces):
     for i, (name, info) in enumerate(sorted(new_provinces.items(), key=lambda kv: kv[1]["ma_tinh"]), start=1):
         q("insert into d_tinh values (?, ?, ?, ?)", [i, info["ma_tinh"], name, info["loai"]])
     build_products(con)
+    return {"origin_regions_missing": missing}
 
 
 def build_products(con):
@@ -851,6 +880,9 @@ def reconcile(con, pg, silver_run, n_silver, lookups, full_run):
           pg.scalar("""select (select count(*) from gold_staging.v_tra_cuu_loai_hang) - (select count(*) from
                        (select distinct ma_loai_hang, don_vi_goc from gold_staging.v_tra_cuu_loai_hang) x)""")
           + pg.scalar("select count(*) from gold_staging.v_tra_cuu_loai_hang where don_vi_goc is null"))
+    check("v_tra_cuu_loai_hang: hai cột khoang_gia_chua_dong_nhat, don_vi_dong_goi không NULL; cặp có < 10 dòng sạch không bị gắn khoảng giá chưa đồng nhất", 0,
+          pg.scalar("select count(*) from gold_staging.v_tra_cuu_loai_hang where khoang_gia_chua_dong_nhat is null or don_vi_dong_goi is null")
+          + pg.scalar("select count(*) from gold_staging.v_tra_cuu_loai_hang where khoang_gia_chua_dong_nhat and so_dong_sach < 10"))
     check("mỗi dòng v_gia_theo_nhom_nuoc là một bộ (loại hàng, đơn vị gốc, nhóm nước) duy nhất", 0,
           pg.scalar("""select (select count(*) from gold_staging.v_gia_theo_nhom_nuoc) - (select count(*) from
                        (select distinct ma_loai_hang, don_vi_goc, nhom_nuoc_sx from gold_staging.v_gia_theo_nhom_nuoc) x)"""))
@@ -859,9 +891,9 @@ def reconcile(con, pg, silver_run, n_silver, lookups, full_run):
           + pg.scalar("""select count(*) from gold_staging.v_gia_theo_nhom_nuoc where cua_so_thang not in (12, 24, 36) or so_dong_sach < 1"""))
     check("nhom_nuoc_sx không NULL ở mọi dòng xuất xứ", 0,
           pg.scalar("select count(*) from gold_staging.dim_xuat_xu where nhom_nuoc_sx is null"))
-    check("nhom_nuoc_sx là một trong 5 vùng hoặc 'Chưa xác định' (chỉ dòng khóa -1)", 0,
+    check("nhom_nuoc_sx là một trong 5 vùng, 'Chưa phân nhóm' (nước chưa có trong config) hoặc 'Chưa xác định' (chỉ dòng khóa -1)", 0,
           pg.scalar(f"""select count(*) from gold_staging.dim_xuat_xu where nhom_nuoc_sx not in
-                        ('Việt Nam', 'Trung Quốc', 'G7', 'EU ngoài G7', 'Khác', '{NO_ORIGIN_REGION}')""")
+                        ('Việt Nam', 'Trung Quốc', 'G7', 'EU ngoài G7', 'Khác', '{NO_GROUP_ORIGIN}', '{NO_ORIGIN_REGION}')""")
           + pg.scalar(f"select count(*) from gold_staging.dim_xuat_xu where nhom_nuoc_sx = '{NO_ORIGIN_REGION}' and origin_key <> -1"))
     check("mọi sản phẩm có tên gốc đều có ten_hien_thi", 0,
           pg.scalar("select count(*) from gold_staging.dim_san_pham where product_key <> -1 and (ten_hien_thi is null or trim(ten_hien_thi) = '') and ten_thiet_bi is not null"))
@@ -899,14 +931,35 @@ def apply_tang3(pg, timer=None):
     return result
 
 
+def packaging_units(path=None):
+    """Các bao bì (chai, lọ, can, hộp...) của nhóm `package` trong packaging_pattern của config/units_rules.json: đơn vị gốc là bao bì không rõ quy cách."""
+    pattern = json.loads(Path(path or UNITS_RULES_JSON).read_text(encoding="utf-8"))["packaging_pattern"]
+    m = re.search(r"\(\?P<package>([^)]+)\)", pattern)
+    if not m:
+        raise ValueError("units_rules.json: packaging_pattern không có nhóm (?P<package>...)")
+    units = [u.strip() for u in m.group(1).split("|") if u.strip()]
+    if not units:
+        raise ValueError("units_rules.json: nhóm package rỗng")
+    return units
+
+
+def loai_hang_statements(units=None):
+    """Các câu lệnh của sql/gold/03_loai_hang.sql, đã thay {{DON_VI_DONG_GOI}} bằng danh sách bao bì (một nguồn: config/units_rules.json)."""
+    statements, _after = split_schema_sql(LOAI_HANG_SQL.read_text(encoding="utf-8"))
+    literal = ", ".join(sql_literal(u) for u in (units or packaging_units()))
+    return [st.replace("{{DON_VI_DONG_GOI}}", literal) for st in statements]
+
+
 def apply_loai_hang(pg, timer=None):
     """Chạy sql/gold/03_loai_hang.sql trong gold_staging (sau Tầng 3): thống kê giá theo loại hàng và theo nhóm nước sản xuất."""
-    statements, _after = split_schema_sql(LOAI_HANG_SQL.read_text(encoding="utf-8"))
+    statements = loai_hang_statements()
     with timer.step("PostgreSQL: loại hàng (mv_dong_sach_loai_hang, v_tra_cuu_loai_hang, v_gia_theo_nhom_nuoc)") if timer else nullcontext():
         for statement in statements:
             pg.execute(statement)
     return {"loai_hang_co_san_pham": pg.scalar("select count(*) from gold_staging.dim_loai_hang where loai_hang_key <> -1"),
             "dong_thong_ke_loai_hang": pg.scalar("select count(*) from gold_staging.v_tra_cuu_loai_hang"),
+            "cap_khoang_gia_chua_dong_nhat": pg.scalar("select count(*) from gold_staging.v_tra_cuu_loai_hang where khoang_gia_chua_dong_nhat"),
+            "cap_don_vi_dong_goi": pg.scalar("select count(*) from gold_staging.v_tra_cuu_loai_hang where don_vi_dong_goi"),
             "dong_thong_ke_nhom_nuoc": pg.scalar("select count(*) from gold_staging.v_gia_theo_nhom_nuoc")}
 
 
@@ -1038,7 +1091,15 @@ def main(argv=None):
         with timer.step("Dựng bảng tra nhà thầu và địa điểm (hàm split_supplier, province_summary)"):
             lookups = build_lookups(con, code_to_new)
         with timer.step("Dựng 8 bảng chiều trong DuckDB"):
-            build_dimensions(con, new_provinces)
+            dims = build_dimensions(con, new_provinces)
+        origin_missing = dims["origin_regions_missing"]
+        missing_csv = ORIGIN_MISSING_CSV if full_run else ORIGIN_MISSING_CSV.with_name("origin_regions_missing_sample.csv")      # --sample không xóa file của lượt đầy đủ
+        write_origin_missing(missing_csv, origin_missing)
+        report["warnings"] = []
+        if origin_missing:
+            report["warnings"].append({"name": "origin_standard chưa có trong config/origin_regions.csv (nhóm 'Chưa phân nhóm', không dừng lượt nạp)",
+                                       "so_gia_tri": len(origin_missing), "so_dong": sum(n for _, n in origin_missing), "file": f"reports/gold_load/{missing_csv.name}"})
+            print(f"CẢNH BÁO: {len(origin_missing)} xuất xứ ({sum(n for _, n in origin_missing):,} dòng) chưa có vùng trong config/origin_regions.csv -> '{NO_GROUP_ORIGIN}'; xem {missing_csv}")
         report["batch_log"] = write_to_postgres(con, pg, files, args.batch_files, timer)
         report["price_flag_counts"] = apply_tang3(pg, timer)
         print("Tầng 3: " + ", ".join(f"{f} {n:,}" for f, n in report["price_flag_counts"].items()) + " (nhom_phan_tan: chưa làm)")

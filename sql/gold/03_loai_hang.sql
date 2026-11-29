@@ -28,6 +28,9 @@ SET it_du_lieu = (SELECT COUNT(*) FROM gold_staging.mv_dong_sach_loai_hang m WHE
 WHERE l.loai_hang_key <> -1;
 
 -- Giá tham khảo theo (loại hàng, đơn vị gốc).
+-- khoang_gia_chua_dong_nhat (task 29/11, mục D): cặp nằm trong "review_queue" = có >= 10 dòng sạch trong cửa sổ và tỷ số P75/P25 >= ngưỡng,
+--   ngưỡng = max(hàng rào Tukey trên của log tỷ số P75/P25 của MỌI cặp có >= 10 dòng sạch, 5,0); cùng công thức với reports/loai_hang_v1/evaluate_v4.py (review_queue_v4.csv).
+-- don_vi_dong_goi: đơn vị gốc là bao bì không rõ quy cách (danh sách 'package' của packaging_pattern trong config/units_rules.json; gold_load.py thay {{DON_VI_DONG_GOI}} khi chạy).
 CREATE VIEW gold_staging.v_tra_cuu_loai_hang AS
 WITH g AS (
   SELECT loai_hang_key, base_unit,
@@ -35,25 +38,36 @@ WITH g AS (
   FROM gold_staging.mv_dong_sach_loai_hang GROUP BY loai_hang_key, base_unit
 ), w AS (
   SELECT loai_hang_key, base_unit, CASE WHEN n12 >= 3 THEN 12 WHEN n24 >= 3 THEN 24 ELSE 36 END AS cua_so_thang FROM g
+), s AS (
+  SELECT l.ma_loai_hang, l.ten_loai_hang, l.nhom_hang, l.it_du_lieu, w.base_unit AS don_vi_goc, w.cua_so_thang,
+         COUNT(*) AS so_dong_sach,
+         COUNT(DISTINCT m.product_key) AS so_san_pham,
+         COUNT(DISTINCT m.manufacturer_id) FILTER (WHERE m.manufacturer_id <> -1) AS so_hang,
+         COUNT(DISTINCT m.buyer_key) FILTER (WHERE m.buyer_key <> -1) AS so_don_vi_mua,
+         COUNT(DISTINCT m.province_key) FILTER (WHERE m.province_key <> -1) AS so_tinh,
+         percentile_cont(0.25) WITHIN GROUP (ORDER BY m.gia) AS p25,
+         percentile_cont(0.5)  WITHIN GROUP (ORDER BY m.gia) AS trung_vi,
+         percentile_cont(0.75) WITHIN GROUP (ORDER BY m.gia) AS p75,
+         MIN(m.gia) AS gia_min, MAX(m.gia) AS gia_max,
+         MAX(m.ngay) AS ngay_gan_nhat, MAX(m.ngay_moc) AS ngay_moc_du_lieu,
+         (COUNT(*) >= 3) AS du_lieu_du
+  FROM w
+  JOIN gold_staging.mv_dong_sach_loai_hang m
+    ON m.loai_hang_key = w.loai_hang_key AND m.base_unit = w.base_unit
+   AND (w.cua_so_thang = 36 OR (w.cua_so_thang = 24 AND m.t24) OR (w.cua_so_thang = 12 AND m.t12))
+  JOIN gold_staging.dim_loai_hang l ON l.loai_hang_key = w.loai_hang_key
+  GROUP BY l.ma_loai_hang, l.ten_loai_hang, l.nhom_hang, l.it_du_lieu, w.base_unit, w.cua_so_thang
+), r AS (
+  SELECT ln(p75 / p25) AS log_ty_so FROM s WHERE so_dong_sach >= 10 AND p25 > 0
+), t AS (
+  SELECT GREATEST(exp(percentile_cont(0.75) WITHIN GROUP (ORDER BY log_ty_so)
+                      + 1.5 * (percentile_cont(0.75) WITHIN GROUP (ORDER BY log_ty_so) - percentile_cont(0.25) WITHIN GROUP (ORDER BY log_ty_so))), 5.0) AS nguong
+  FROM r
 )
-SELECT l.ma_loai_hang, l.ten_loai_hang, l.nhom_hang, l.it_du_lieu, w.base_unit AS don_vi_goc, w.cua_so_thang,
-       COUNT(*) AS so_dong_sach,
-       COUNT(DISTINCT m.product_key) AS so_san_pham,
-       COUNT(DISTINCT m.manufacturer_id) FILTER (WHERE m.manufacturer_id <> -1) AS so_hang,
-       COUNT(DISTINCT m.buyer_key) FILTER (WHERE m.buyer_key <> -1) AS so_don_vi_mua,
-       COUNT(DISTINCT m.province_key) FILTER (WHERE m.province_key <> -1) AS so_tinh,
-       percentile_cont(0.25) WITHIN GROUP (ORDER BY m.gia) AS p25,
-       percentile_cont(0.5)  WITHIN GROUP (ORDER BY m.gia) AS trung_vi,
-       percentile_cont(0.75) WITHIN GROUP (ORDER BY m.gia) AS p75,
-       MIN(m.gia) AS gia_min, MAX(m.gia) AS gia_max,
-       MAX(m.ngay) AS ngay_gan_nhat, MAX(m.ngay_moc) AS ngay_moc_du_lieu,
-       (COUNT(*) >= 3) AS du_lieu_du
-FROM w
-JOIN gold_staging.mv_dong_sach_loai_hang m
-  ON m.loai_hang_key = w.loai_hang_key AND m.base_unit = w.base_unit
- AND (w.cua_so_thang = 36 OR (w.cua_so_thang = 24 AND m.t24) OR (w.cua_so_thang = 12 AND m.t12))
-JOIN gold_staging.dim_loai_hang l ON l.loai_hang_key = w.loai_hang_key
-GROUP BY l.ma_loai_hang, l.ten_loai_hang, l.nhom_hang, l.it_du_lieu, w.base_unit, w.cua_so_thang;
+SELECT s.*,
+       COALESCE(s.so_dong_sach >= 10 AND s.p25 > 0 AND s.p75 / s.p25 >= t.nguong, FALSE) AS khoang_gia_chua_dong_nhat,
+       (s.don_vi_goc IN ({{DON_VI_DONG_GOI}})) AS don_vi_dong_goi
+FROM s CROSS JOIN t;
 
 -- Giá tham khảo theo (loại hàng, đơn vị gốc, nhóm nước sản xuất): cùng quy tắc cửa sổ, áp cho TỪNG nhóm riêng (nhóm ít dòng có thể dùng cửa sổ rộng hơn).
 -- nhom_nuoc_sx là nhóm tham khảo, không phải phân nhóm theo Thông tư 57/2025; 'Chưa xác định' là dòng không có nước, không phải vùng.

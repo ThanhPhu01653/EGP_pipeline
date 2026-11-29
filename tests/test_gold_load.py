@@ -489,8 +489,7 @@ class LoaiHangSqlTests(unittest.TestCase):
         return con
 
     def run_sql(self, con):
-        statements, _after = g.split_schema_sql(g.LOAI_HANG_SQL.read_text(encoding="utf-8"))
-        for st in statements:
+        for st in g.loai_hang_statements():
             con.execute(st.replace("CREATE MATERIALIZED VIEW", "CREATE TABLE"))
 
     def rows(self, con, view="v_tra_cuu_loai_hang"):
@@ -552,6 +551,50 @@ class LoaiHangSqlTests(unittest.TestCase):
         self.assertFalse(flags["LH2"])            # 10 dòng
         self.assertEqual(g.LOAI_HANG_SQL.read_text(encoding="utf-8").count("CREATE VIEW"), 2)
 
+    def review_scenario(self):
+        rows = [(1, "ml", 1 if i < 5 else 100, 10 + i, "none", 1) for i in range(10)]                    # 10 dòng, P75/P25 = 100: khoảng giá chưa đồng nhất
+        rows += [(1, "hộp", 100 + i, 10 + i, "none", 1) for i in range(10)]                               # 10 dòng, tỷ số ~ 1,1: đồng nhất, và 'hộp' là bao bì
+        rows += [(2, "chai", 1 if i < 5 else 100, 10 + i, "none", 2) for i in range(10)]                  # vừa chưa đồng nhất vừa là bao bì
+        for unit in ("g", "kg", "m", "lít", "ống"):                                                         # thêm cặp đồng nhất để hàng rào Tukey đủ chặt
+            rows += [(1, unit, 100 + i, 10 + i, "none", 1) for i in range(10)]
+        rows += [(2, "cái", 1 if i < 4 else 100, 10 + i, "none", 2) for i in range(9)]                    # chỉ 9 dòng: chưa đủ để xét
+        return rows
+
+    def test_review_queue_and_packaging_flags(self):
+        con = self.make_db(self.review_scenario())
+        self.run_sql(con)
+        v = {(r["ma_loai_hang"], r["don_vi_goc"]): r for r in self.rows(con)}
+        flags = {k: (r["khoang_gia_chua_dong_nhat"], r["don_vi_dong_goi"]) for k, r in v.items()}
+        self.assertEqual(flags[("LH1", "ml")], (True, False))
+        self.assertEqual(flags[("LH1", "hộp")], (False, True))            # bao bì nhưng khoảng giá đồng nhất: chỉ cờ đóng gói
+        self.assertEqual(flags[("LH2", "chai")], (True, True))
+        self.assertEqual(flags[("LH2", "cái")], (False, False))           # < 10 dòng: không xét khoảng giá
+        self.assertTrue(all(isinstance(r["khoang_gia_chua_dong_nhat"], bool) and isinstance(r["don_vi_dong_goi"], bool) for r in v.values()))
+
+    def test_no_pair_has_enough_rows_means_no_flag_not_null(self):
+        con = self.make_db(self.scenario()[:8])
+        self.run_sql(con)
+        self.assertTrue(all(r["khoang_gia_chua_dong_nhat"] is False for r in self.rows(con)))
+
+    def test_threshold_is_at_least_5_even_when_all_pairs_are_uniform(self):
+        rows = [(1, "ml", 100 + i, 10 + i, "none", 1) for i in range(10)] + [(2, "ml", 100 + 3 * i, 10 + i, "none", 1) for i in range(10)]
+        rows += [(1, "cái", 10 if i < 5 else 40, 10 + i, "none", 1) for i in range(10)]                    # tỷ số 4 < 5: không gắn dù cao hơn các cặp khác
+        con = self.make_db(rows)
+        self.run_sql(con)
+        self.assertTrue(all(not r["khoang_gia_chua_dong_nhat"] for r in self.rows(con)))
+
+    def test_packaging_units_come_from_units_rules_json(self):
+        self.assertEqual(g.packaging_units(), ["chai", "lọ", "can", "hộp", "túi", "gói", "bộ", "bình", "thùng"])
+        import json
+        import tempfile
+        d = Path(tempfile.mkdtemp())
+        (d / "u.json").write_text(json.dumps({"packaging_pattern": "(?P<package>xô|chậu)\\s+(?P<amount>\\d+)"}), encoding="utf-8")
+        self.assertEqual(g.packaging_units(d / "u.json"), ["xô", "chậu"])
+        (d / "bad.json").write_text(json.dumps({"packaging_pattern": "abc"}), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            g.packaging_units(d / "bad.json")
+        self.assertNotIn("{{", "\n".join(g.loai_hang_statements()))        # mọi chỗ giữ chỗ đã được thay
+
     def test_sql_statements_split_cleanly(self):
         statements, after = g.split_schema_sql(g.LOAI_HANG_SQL.read_text(encoding="utf-8"))
         self.assertEqual(after, [])
@@ -574,6 +617,40 @@ class OriginRegionTests(unittest.TestCase):
             path.write_text("origin_standard,vung_xuat_xu\nmỹ,G7\nmỹ,Khác\n", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 g.load_origin_regions(path)
+
+
+class OriginRegionMissingTests(unittest.TestCase):
+    REGIONS = {"việt nam": "Việt Nam", "mỹ": "G7"}
+
+    def test_missing_origin_is_grouped_not_fatal(self):
+        mapping, missing = g.split_origin_regions([("việt nam", 100), ("mỹ", 50), ("thổ nhĩ kỳ", 7), ("peru", 20)], self.REGIONS)
+        self.assertEqual(mapping["việt nam"], "Việt Nam")
+        self.assertEqual(mapping["thổ nhĩ kỳ"], g.NO_GROUP_ORIGIN)
+        self.assertEqual(g.NO_GROUP_ORIGIN, "Chưa phân nhóm")
+        self.assertNotEqual(g.NO_GROUP_ORIGIN, g.NO_ORIGIN_REGION)                           # khác 'Chưa xác định' (dòng không có nước)
+        self.assertEqual(missing, [("peru", 20), ("thổ nhĩ kỳ", 7)])                        # sắp theo số dòng giảm dần
+
+    def test_nothing_missing(self):
+        mapping, missing = g.split_origin_regions([("việt nam", 1)], self.REGIONS)
+        self.assertEqual((mapping, missing), ({"việt nam": "Việt Nam"}, []))
+
+    def test_missing_file_is_written_for_review_and_removed_when_nothing_is_missing(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "gold_load" / "origin_regions_missing.csv"
+            self.assertIsNone(g.write_origin_missing(path, []))
+            self.assertFalse(path.exists())
+            self.assertEqual(g.write_origin_missing(path, [("peru", 20), ("thổ nhĩ kỳ", 7)]), str(path))
+            lines = path.read_text(encoding="utf-8-sig").splitlines()
+            self.assertEqual(lines[0], "origin_standard,so_dong_silver,nhom_tam_thoi,vung_xuat_xu_de_xuat")
+            self.assertEqual(lines[1], "peru,20,Chưa phân nhóm,")                              # cột vùng đề xuất để trống: không đoán
+            g.write_origin_missing(path, [])
+            self.assertFalse(path.exists())
+
+    def test_every_real_silver_country_would_map_to_one_of_five_regions_or_the_missing_group(self):
+        regions = g.load_origin_regions(g.ORIGIN_REGIONS_CSV)
+        mapping, missing = g.split_origin_regions([(o, 1) for o in list(regions) + ["nước chưa có"]], regions)
+        self.assertEqual(missing, [("nước chưa có", 1)])
+        self.assertEqual(set(mapping.values()) - {g.NO_GROUP_ORIGIN}, {"Việt Nam", "Trung Quốc", "G7", "EU ngoài G7", "Khác"})
 
 
 class ResourceSettingTests(unittest.TestCase):
