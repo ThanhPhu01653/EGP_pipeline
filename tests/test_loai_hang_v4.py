@@ -189,14 +189,16 @@ class RealConfigV5Tests(unittest.TestCase):
             label = r[col].strip()
             if label not in ("D", "S") or r["ma_ho"] not in self.cat.heads:
                 continue
+            if (r["ma_ho"], r["tu_trong_ten"]) == ("KIM-LUON", "catheter"):
+                continue                       # v6 29/11 (chủ dự án chốt): bỏ khai báo trực tiếp 'catheter' của KIM-LUON, ca D này không còn được giữ
             ok, how = self.cat.head_allowed(r["ma_ho"], norm(r["vi_du"]), r["vi_du"])
             passed = ok and how.startswith("dung_sai:")
             if (label == "S" and passed) or (label == "D" and not (passed or how == "dung")):
                 bad.append((label, r["ma_ho"], r["tu_trong_ten"], how))
         self.assertEqual(bad, [])
 
-    def test_real_words_catheter_and_thanh_are_exact_heads(self):
-        self.assertEqual(self.cat.head_allowed("KIM-LUON", "bo catheter do altmtt kim luon 16g", "Bộ catheter đo ALTMTT kim luồn 16G")[1], "dung")
+    def test_real_words_catheter_and_thanh_are_exact_heads(self):                # (tên cũ) v6: chỉ còn 'thanh' là danh từ đầu thật; 'catheter' đã bỏ khỏi KIM-LUON
+        self.assertNotEqual(self.cat.head_allowed("KIM-LUON", "bo catheter do altmtt kim luon 16g", "Bộ catheter đo ALTMTT kim luồn 16G")[1], "dung")      # v6: không còn khai báo trực tiếp
         self.assertEqual(self.cat.head_allowed("TN-DENGUE", "thanh thu nhanh dengue igm/igg", "Thanh thử nhanh Dengue IgM/IgG")[1], "dung")
 
     def test_common_words_file_shape(self):

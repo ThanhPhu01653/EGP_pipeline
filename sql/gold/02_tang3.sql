@@ -30,7 +30,7 @@ SET price_flag = CASE
 FROM gold_staging.mv_gia_san_pham m
 WHERE f.product_key = m.product_key AND f.identity_tier = 'identified' AND f.don_gia > 0;
 
--- Tra cứu giá: mỗi sản phẩm một dòng. Giá thống kê chỉ từ dòng sạch (price_flag = 'none'); số tỉnh, số đơn vị mua, ngày gần nhất tính trên mọi dòng của sản phẩm.
+-- Tra cứu giá: mỗi sản phẩm một dòng. gia_min_sach, gia_max_sach là double precision (29/11: numeric không giới hạn scale có thể không vừa System.Decimal của Power BI). Giá thống kê chỉ từ dòng sạch (price_flag = 'none'); số tỉnh, số đơn vị mua, ngày gần nhất tính trên mọi dòng của sản phẩm.
 -- ten_hang_hoa_dai_dien = lower(tên hàng hóa gốc xuất hiện nhiều nhất của product_key; hòa thì theo thứ tự chữ) lấy từ dim_san_pham.ten_thiet_bi (mode_sql trong gold_load.py);
 -- model_hien_thi = model gốc xuất hiện nhiều nhất (dim_san_pham.model_goc, cùng luật hòa). Fact không giữ tên/model gốc nên view đọc từ dim.
 -- ten_hien_thi, ma_loai_hang, ten_loai_hang: tên hiển thị và loại hàng của sản phẩm (dim_san_pham, dim_loai_hang). du_dieu_kien_so_gia = có từ 3 dòng sạch
@@ -44,8 +44,8 @@ WITH a AS (
          percentile_cont(0.25) WITHIN GROUP (ORDER BY f.don_gia::double precision) FILTER (WHERE f.price_flag = 'none') AS p25_sach,
          percentile_cont(0.5)  WITHIN GROUP (ORDER BY f.don_gia::double precision) FILTER (WHERE f.price_flag = 'none') AS trung_vi_sach,
          percentile_cont(0.75) WITHIN GROUP (ORDER BY f.don_gia::double precision) FILTER (WHERE f.price_flag = 'none') AS p75_sach,
-         MIN(f.don_gia) FILTER (WHERE f.price_flag = 'none') AS gia_min_sach,
-         MAX(f.don_gia) FILTER (WHERE f.price_flag = 'none') AS gia_max_sach,
+         MIN(f.don_gia::double precision) FILTER (WHERE f.price_flag = 'none') AS gia_min_sach,
+         MAX(f.don_gia::double precision) FILTER (WHERE f.price_flag = 'none') AS gia_max_sach,
          MAX(f.date_key) AS ngay_gan_nhat_key,
          COUNT(DISTINCT f.province_key) FILTER (WHERE f.province_key <> -1) AS so_tinh,
          COUNT(DISTINCT f.buyer_key) FILTER (WHERE f.buyer_key <> -1) AS so_don_vi_mua,

@@ -76,6 +76,7 @@ PROVINCE_CSV = ROOT / "config/reference/tinh_cu_moi.csv"
 SCHEMA_SQL = ROOT / "sql/gold/01_schema.sql"
 TANG3_SQL = ROOT / "sql/gold/02_tang3.sql"
 LOAI_HANG_SQL = ROOT / "sql/gold/03_loai_hang.sql"
+POWERBI_SQL = ROOT / "sql/gold/05_powerbi.sql"
 UNITS_RULES_JSON = ROOT / "config/units_rules.json"
 ORIGIN_REGIONS_CSV = ROOT / "config/origin_regions.csv"
 MANUFACTURER_OVERRIDES_CSV = ROOT / "config/manufacturer_display_overrides.csv"
@@ -963,6 +964,15 @@ def apply_loai_hang(pg, timer=None):
             "dong_thong_ke_nhom_nuoc": pg.scalar("select count(*) from gold_staging.v_gia_theo_nhom_nuoc")}
 
 
+def apply_powerbi(pg, timer=None):
+    """Chạy sql/gold/05_powerbi.sql trong gold_staging (sau loại hàng): view v_fact_trung_thau_pbi cho Power BI (numeric -> double precision). Tạo lại mỗi lượt cùng schema nên đổi tên gold_staging -> gold mang theo view."""
+    statements, _after = split_schema_sql(POWERBI_SQL.read_text(encoding="utf-8"))
+    with timer.step("PostgreSQL: view Power BI (v_fact_trung_thau_pbi)") if timer else nullcontext():
+        for statement in statements:
+            pg.execute(statement)
+    return {"dong_v_fact_trung_thau_pbi": pg.scalar("select count(*) from gold_staging.v_fact_trung_thau_pbi")}
+
+
 def expected_price_flag_counts(con):
     """Đếm cờ giá tính ĐỘC LẬP trong DuckDB từ view `silver` (cùng luật, engine khác) để đối chiếu với kết quả SQL trong PostgreSQL."""
     rows = con.execute("""
@@ -1105,6 +1115,8 @@ def main(argv=None):
         print("Tầng 3: " + ", ".join(f"{f} {n:,}" for f, n in report["price_flag_counts"].items()) + " (nhom_phan_tan: chưa làm)")
         report["loai_hang"] = apply_loai_hang(pg, timer)
         print("Loại hàng: " + ", ".join(f"{k} {v:,}" for k, v in report["loai_hang"].items()))
+        report["powerbi"] = apply_powerbi(pg, timer)
+        print("Power BI: " + ", ".join(f"{k} {v:,}" for k, v in report["powerbi"].items()))
 
         print("Đối chiếu:")
         with timer.step("Đối chiếu Silver <-> gold_staging"):

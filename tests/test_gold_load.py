@@ -761,5 +761,36 @@ class ProvinceMapFileTests(unittest.TestCase):
         self.assertEqual(len({i["ma_tinh"] for i in new.values()}), 36)
 
 
+class PowerBiViewTests(unittest.TestCase):
+    """sql/gold/05_powerbi.sql: view cho Power BI giữ nguyên số dòng, ép năm cột numeric(38,15) sang double precision (DuckDB, không cần PostgreSQL)."""
+
+    NUMERIC = ["so_luong", "don_gia", "gia_tri_uoc_tinh", "gia_don_vi_goc", "so_luong_goc"]
+
+    def test_view_casts_numeric_columns_and_keeps_rows(self):
+        import duckdb
+        con = duckdb.connect()
+        con.execute("create schema gold_staging")
+        con.execute("create table gold_staging.fact_trung_thau (fact_id bigint, source_id text, date_key int, buyer_key int, product_key int, manufacturer_id int, "
+                    "group_key int, origin_key int, contractor_key int, province_key int, nhieu_tinh boolean, ma_tbmt text, decision_date date, "
+                    "so_luong decimal(38,15), don_gia decimal(38,15), gia_tri_uoc_tinh decimal(38,15), base_unit text, base_factor bigint, "
+                    "gia_don_vi_goc decimal(38,15), so_luong_goc decimal(38,15), identity_tier text, price_flag text)")
+        con.execute("insert into gold_staging.fact_trung_thau values (1,'a',20260101,1,1,1,1,1,1,1,false,'T1','2026-01-01',2,1500.5,1.7e15,'cai',1,1500.5,2,'unidentified','not_evaluated'), "
+                    "(2,'b',20260102,1,1,1,1,1,1,1,false,null,null,null,null,null,null,null,null,null,'identified','none')")
+        statements, after = g.split_schema_sql(g.POWERBI_SQL.read_text(encoding="utf-8"))
+        self.assertEqual((len(statements), after), (1, []))
+        for st in statements:
+            con.execute(st)
+        cur = con.execute("select * from gold_staging.v_fact_trung_thau_pbi order by fact_id")
+        rows = cur.fetchall()
+        types = {d[0]: str(d[1]) for d in cur.description}
+        for c in self.NUMERIC:
+            self.assertEqual(types[c], "DOUBLE", c)
+        self.assertEqual([d[0] for d in cur.description],
+                         [r[0] for r in con.execute("describe gold_staging.fact_trung_thau").fetchall()])   # cùng cột, cùng thứ tự
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][15], 1.7e15)
+        self.assertIsNone(rows[1][14])                       # NULL giữ NULL
+
+
 if __name__ == "__main__":
     unittest.main()

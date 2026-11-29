@@ -330,4 +330,3 @@ TN-DENGUE,nhanh,2,0.012,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: ch�
 TN-HIV,sinh,2,0.0146,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
 TN-HIV,rapid,2,0.0146,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
 TN-GM,kit,2,0.0308,1,thêm v4 từ dau_danh_tu_review_claude.csv | v4: chủ dự án duyệt 24/11 (nhãn AI)
-KIM-LUON,catheter,,,1,"v5 29/11: 'catheter' là từ thật (1.918 sản phẩm), không phải lỗi gõ của 'cartheter'; ca nhãn D của v4_dung_sai_claude.csv, dung sai không còn cho qua nên khai báo trực tiếp"

@@ -19,7 +19,7 @@ QT-NT,Que thử nước tiểu,nuoc tieu; que thu|test thu|que|test,,"Hóa chấ
 CON,Cồn,con,iod|iot|sat khuan tay|gel|tuyet doi,N01,20,0,Cồn {do} độ,tan_suat,,,vat_tu_chung,
 NUOCCAT,Nước cất,nuoc cat,tiem|truyen|pha tiem|rua|may,Vật tư phòng xét nghiệm,20,0,Nước cất {so_lan} lần,tan_suat,1 lần và 2 lần là hai mặt hàng khác nhau; tên không nêu số lần thì không gán.,,vat_tu_chung,
 SATKHUAN-TAY,Dung dịch sát khuẩn tay nhanh,sat khuan tay,phau thuat|rua tay|xa phong|giay|khan,N01,20,0,,tan_suat,,,vat_tu_chung,
-BT,Bơm tiêm,bom tiem,insulin|cho an|nuoi|rua|kim luon|pha thuoc,N03,20,0,Bơm tiêm {co},tan_suat,Mỗi cỡ là một loại hàng; tên liệt kê nhiều cỡ không được gán.,,vat_tu_chung,
+BT,Bơm tiêm,bom tiem,insulin|cho an|nuoi|rua|kim luon|pha thuoc|khi mau,N03,20,0,Bơm tiêm {co},tan_suat,"Mỗi cỡ là một loại hàng; tên liệt kê nhiều cỡ không được gán. v6 29/11: loại trừ 'khí máu': bơm tiêm lấy khí máu (có heparin) là sản phẩm khác, giá cao hơn bơm tiêm thường (mẫu 5 của sample_to_review_v5_claude.csv, Claude chấm S, chủ dự án chốt dùng)",,vat_tu_chung,
 BT-INSULIN,Bơm tiêm insulin,bom tiem; insulin,,N03,15,0,,tan_suat,,,vat_tu_chung,
 KIM-LAYTHUOC,Kim lấy thuốc,kim lay thuoc,,N03,20,0,,tan_suat,,,vat_tu_chung,
 KIM-LUON,Kim luồn tĩnh mạch,kim luon,,N03,20,0,Kim luồn tĩnh mạch {co},tan_suat,Mỗi cỡ G là một loại hàng; tên liệt kê nhiều cỡ hoặc cỡ chưa khai báo không được gán.,,vat_tu_chung,

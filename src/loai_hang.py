@@ -22,6 +22,11 @@ Cấu hình (sửa ở config/, KHÔNG viết ngoại lệ trong code; thêm bi�
                                          trong danh sách này (từ phổ biến là từ thật), và so khoảng cách sửa trên dạng CÓ DẤU. Không nạp file này = không dung sai.
   loai_hang_truc.csv: cột khi_nhieu_gia_tri = mac_dinh (đặt ở một dòng của trục): tên nhận ra >= 2 giá trị của trục (vd huyết thanh VÀ nước tiểu) thì dùng giá trị mặc định, không phải mâu thuẫn.
   loai_hang_truc.csv: mac_dinh_khi_khong_ghi (1 = giá trị dùng khi tên không ghi giá trị trục) PHẢI kèm bang_chung_mac_dinh (đo giá theo luật P75/P25).
+  v6 (29/11, mỗi cơ chế một file config; công tắc ở FEATURES để đo từng cái):
+  config/loai_hang_muc_khong_phai_chat.csv  từ KHÔNG thuộc tên chất (mức, huyết thanh, hộp, chữ đệm...): danh sách >= 2 CHẤT KHÁC NHAU sau dấu ':' hoặc sau từ chỉ vai trò, cách nhau
+                                         bởi ',', ';', '/', 'và', là đa thông số (cho vai trò hiệu chuẩn/kiểm chuẩn), kể cả mục chưa có trong từ điển chất
+  config/loai_hang_tach_camel.csv         từ vai trò viết liền theo kiểu CamelCase với tên khác (TruCal, CalSet): tách ra trước khi khớp (không tách 'medical', 'decal', 'calcium')
+  config/loai_hang_dau_danh_tu_chan.csv   danh từ đầu một họ KHÔNG nhận (họ không có danh sách cho_phep, vd họ theo chất phân tích: tên bắt đầu 'ống ...' là ống, không phải thuốc thử)
   Khớp một mục: bỏ khi (a) nằm sau từ phủ định, (b) nằm trong cụm ghép gạch nối >= 3 đoạn (glucose-6-phosphate); norm() tách khoảng "a-b đv" thành "a đv-b đv".
 Mẫu nhận diện (tu_bat_buoc, mau_nhan_dien): các mục cách nhau ';' (TẤT CẢ phải có); mỗi mục có thể có lựa chọn '|' (chỉ cần một). tu_loai_tru,
 mau_loai_tru: các mục như vậy, CÓ MỘT là loại. Khớp trên tên đã bỏ dấu/chữ thường (norm), theo ranh giới chữ-số (5ml không khớp 15ml hay 0,5ml).
@@ -43,7 +48,8 @@ from typing import NamedTuple, Optional
 from list_label import strip_list_label
 
 # Công tắc để ĐO TỪNG CƠ CHẾ (reports/loai_hang_v1/evaluate_v4.py): mặc định bật hết; chỉ script đo mới tắt.
-FEATURES = {"khoang_gia_tri": True, "cum_ghep": True, "nhan_danh_sach": True, "dung_sai_dau": True, "ranh_gioi_mo_dau": True}
+FEATURES = {"khoang_gia_tri": True, "cum_ghep": True, "nhan_danh_sach": True, "dung_sai_dau": True, "ranh_gioi_mo_dau": True,
+            "nhieu_chat_cau_truc": True, "tach_camel": True, "chan_dau": True}
 
 _DEC = str.maketrans({"đ": "d", "Đ": "d", "µ": "u", "μ": "u"})
 _UNITS = r"(ml|ul|l|mm|cm|g|mg|kg|ug|mcl|cc|gauge|inch|in|fr|ch|f)(?![a-z])"
@@ -246,10 +252,15 @@ def code_list_size(name):
 
 
 class Catalog:
-    def __init__(self, families, accessory_words, openers=(), heads=None, all_heads=frozenset(), head_groups=None, domains=None, multi_rules=(), common_words=None):
+    def __init__(self, families, accessory_words, openers=(), heads=None, all_heads=frozenset(), head_groups=None, domains=None, multi_rules=(), common_words=None,
+                 not_substance=None, camel_cues=(), blocked_heads=None):
         """openers: các từ/cụm mở đầu chung; heads: {ma_ho: {danh từ đầu được phép (chuỗi, nhiều từ cách nhau bằng khoảng trắng)}} (họ không có khóa thì không kiểm);
         all_heads: mọi danh từ đầu của mọi họ (nhận combo); head_groups: {nhóm: {danh từ đầu}} dùng chung (họ khai báo nhóm); domains: {lĩnh vực: [Pattern]} dấu hiệu lĩnh vực;
         common_words: tập từ CÓ DẤU phổ biến (chữ thường, NFC); None = không dung sai lỗi gõ."""
+        self.not_substance = frozenset(norm(w) for w in (not_substance or ()))          # v6: từ đầu của mục KHÔNG phải tên chất; rỗng = mọi mục đều tính
+        self.camel_cues = [c.strip() for c in camel_cues if c.strip()]
+        self.camel_rx = [(re.compile(r"(?<=[a-z])" + re.escape(c.capitalize()) + r"(?![a-z])"), re.compile(r"(?<![A-Za-z])" + re.escape(c.capitalize()) + r"(?=[A-Z])")) for c in self.camel_cues]
+        self.blocked_heads = {code: {tuple(norm(h).split()) for h in hs} for code, hs in (blocked_heads or {}).items()}
         self.common_words = frozenset(common_words) if common_words is not None else None
         self.common_by_norm = {}            # norm(từ) -> các dạng có dấu phổ biến: dạng có dấu của danh từ đầu (config chỉ ghi dạng bỏ dấu)
         for w in self.common_words or ():
@@ -328,6 +339,65 @@ class Catalog:
                     return True, f"dung_sai:{h[0]}:{toks[p]}"
         return False, ""
 
+    def split_camel(self, name):
+        """v6: 'TruCal' -> 'Tru Cal', 'CalSet' -> 'Cal Set' (chỉ khi từ vai trò viết hoa chữ đầu và dính CamelCase; 'Medical', 'decal', 'Calcium' giữ nguyên)."""
+        if not FEATURES["tach_camel"] or not self.camel_rx:
+            return name
+        for after, before in self.camel_rx:
+            name = after.sub(lambda m: " " + m.group(0), name)
+            name = before.sub(lambda m: m.group(0) + " ", name)
+        return name
+
+    def head_blocked(self, fam_code, text):
+        """v6: danh từ đầu của tên (tại bất kỳ ranh giới mở đầu nào) nằm trong danh sách họ KHÔNG nhận."""
+        blocked = self.blocked_heads.get(fam_code)
+        if not blocked or not FEATURES["chan_dau"]:
+            return False
+        toks = re.findall(r"[a-z0-9]+", text)
+        return any(tuple(toks[p:p + len(h)]) == h for p in self.head_positions(toks) for h in blocked)
+
+    _LIST_SPLIT = re.compile(r"\s*[,;/]\s*|\s+va\s+")
+    _ITEM_TOKEN = re.compile(r"[a-z][a-z0-9.\-]*")
+
+    def list_size(self, fam, rule, text):
+        """v6: số chất KHÁC NHAU trong danh sách của tên vai trò hiệu chuẩn/kiểm chuẩn, theo CẤU TRÚC (không cần chất có trong từ điển).
+        Danh sách = phần sau dấu ':' cuối cùng, hoặc (không có ':') phần sau từ chỉ vai trò (mẫu chữ thường của giá trị vai trò); các mục cách nhau bởi ',', ';', '/', 'và'.
+        Một mục tính khi: (a) mục đầu (không có ':') chỉ lấy TỪ CUỐI (phần trước là chữ đệm: 'xét nghiệm Cholinesterase'); các mục khác có 1-3 từ; (b) không từ nào thuộc
+        loai_hang_muc_khong_phai_chat.csv (mức, huyết thanh, hộp, ...: mức nồng độ, loại mẫu, bao bì không phải chất); nội dung trong ngoặc bỏ.
+        Mỗi mục quy về một danh tính: giá trị của trục chất mà mục khớp (Urea và BUN cùng một chất; CRP và CRP-hs cùng một chất), không khớp thì từ gốc của mục (trước '-'). 0 nếu không có danh sách."""
+        if not FEATURES["nhieu_chat_cau_truc"]:
+            return 0
+        colon = ":" in text
+        if colon:
+            seg = text.rsplit(":", 1)[1]
+        else:
+            seg, end = "", None
+            axis = fam.axes.get(rule.truc_vai_tro)
+            value = axis.values.get(rule.vai_tro) if axis else None
+            for pat in (value["patterns"] if value else ()):
+                for item in pat.req:
+                    m = item.rx.search(text) if item.rx is not None else None
+                    if m and (end is None or m.end() > end):
+                        end = m.end()
+            if end is not None:
+                seg = text[end:]
+        seg = re.sub(r"\([^)]*\)", " ", seg)
+        chat_axis = fam.axes.get(rule.truc_chat)
+        identities = set()
+        for k, part in enumerate(self._LIST_SPLIT.split(seg)):
+            toks = self._ITEM_TOKEN.findall(part)
+            if not colon and k == 0:
+                toks = toks[-1:]
+            if not toks or len(toks) > 3 or any(t in self.not_substance for t in toks) or len(toks[-1]) < 2:
+                continue
+            ident = None
+            if chat_axis is not None:
+                hit = chat_axis.match(" ".join(toks))
+                if hit:
+                    ident = hit[0]
+            identities.add(ident or re.split(r"[-.]", toks[-1] if (not colon and k == 0) else toks[0])[0])
+        return len(identities)
+
     @staticmethod
     def _split_plus(text):
         """Tách tên theo dấu '+' nằm NGOÀI ngoặc (trong ngoặc: ghi chú, công thức hoặc thành phần của một sản phẩm, vd 'D(+)-glucose', '(que + kim)')."""
@@ -356,6 +426,7 @@ class Catalog:
     def classify(self, name):
         """Gán loại hàng cho một tên sản phẩm (nên là tên hiển thị đã làm sạch)."""
         name = strip_list_label(name or "") if FEATURES["nhan_danh_sach"] else (name or "")
+        name = self.split_camel(name)
         text, latin = norm(name), norm_latin(name)
         lead = re.sub(r"^[^a-z0-9]+", "", text)
         accessory = bool(self.accessory_rx and self.accessory_rx.match(lead))
@@ -371,13 +442,16 @@ class Catalog:
             if fam.code in self.heads and not self.head_allowed(fam.code, text, name)[0]:
                 acc_reason = acc_reason or "dau_danh_tu"
                 continue
+            if self.head_blocked(fam.code, text):
+                acc_reason = acc_reason or "dau_danh_tu"
+                continue
             if fam.domain and fam.domain != "vat_tu_chung" and (signals - {fam.domain}):
                 acc_reason = acc_reason or "khac_linh_vuc"
                 continue
             matches = [(axis, axis.match(text, latin)) for axis in fam.axes.values()]
             signal = bool(fam.req) or any(m for _, m in matches)      # họ không có tu_bat_buoc chỉ "có tín hiệu" khi một trục nhận ra giá trị
             by_axis = {axis.code: m for axis, m in matches}
-            multi = self._multi(fam, by_axis, name)
+            multi = self._multi(fam, by_axis, name, text)
             if multi is not None:
                 kind, payload = multi
                 if kind == "mau_thuan":
@@ -425,11 +499,13 @@ class Catalog:
         fam, vals, used_default = top[0]
         return Result(self.code_of(fam, vals), self.name_of(fam, vals), fam.group, fam.code, None, len(resolved), used_default)
 
-    def _multi(self, fam, by_axis, name):
+    def _multi(self, fam, by_axis, name, text=None):
         """Tên có >= 2 chất phân tích (>= 2 giá trị của trục chất, hoặc danh sách >= 2 mã Latin ngắn sau dấu ':'): theo vai trò -> chuyển họ đa thông số hoặc mâu thuẫn trục.
         Trả (loai, dữ liệu) hoặc None khi không áp dụng."""
         for rule in fam.multi:
             n = max(len(by_axis.get(rule.truc_chat, ())), code_list_size(name))
+            if n < 2 and rule.hanh_dong == "da_thong_so" and text is not None:
+                n = self.list_size(fam, rule, text)                       # v6: danh sách theo CẤU TRÚC (chỉ để chuyển sang họ đa thông số)
             if n < 2:
                 continue
             role_axis = fam.axes[rule.truc_vai_tro]
@@ -472,7 +548,8 @@ def _read_csv(path):
 
 
 def load_catalog(rules_path, axes_path, accessory_path, openers_path=None, heads_path=None, viet_path=None,
-                 neg_path=None, groups_path=None, domain_path=None, multi_path=None, common_path=None):
+                 neg_path=None, groups_path=None, domain_path=None, multi_path=None, common_path=None,
+                 not_substance_path=None, camel_path=None, blocked_heads_path=None):
     viet = frozenset(norm(r["tu"]) for r in _read_csv(viet_path)) if viet_path else None          # None = không áp quy tắc mã Latin
     neg = negation_regex([r["tu_phu_dinh"] for r in _read_csv(neg_path)]) if neg_path else None    # None = không áp phủ định
     openers = [r["tu_mo_dau"] for r in _read_csv(openers_path)] if openers_path else []
@@ -539,7 +616,14 @@ def load_catalog(rules_path, axes_path, accessory_path, openers_path=None, heads
             if axis.multi_default and not axis.default:
                 raise ValueError(f"trục {fam.code}.{axis.code} có khi_nhieu_gia_tri = mac_dinh nhưng không có giá trị mặc định")
     common = {unicodedata.normalize("NFC", r["tu"]).lower() for r in _read_csv(common_path)} if common_path else None
-    return Catalog(families, words, openers, heads, all_heads, head_groups, domains, multi_rules, common)
+    not_substance = [r["tu"] for r in _read_csv(not_substance_path)] if not_substance_path and Path(not_substance_path).exists() else None
+    camel = [r["tu_vai_tro"] for r in _read_csv(camel_path)] if camel_path and Path(camel_path).exists() else ()
+    blocked = {}
+    for r in (_read_csv(blocked_heads_path) if blocked_heads_path and Path(blocked_heads_path).exists() else []):
+        if r["ma_ho"] not in families:
+            raise ValueError(f"danh từ đầu bị chặn khai báo cho họ không tồn tại: {r['ma_ho']}")
+        blocked.setdefault(r["ma_ho"], set()).add(r["dau_danh_tu"])
+    return Catalog(families, words, openers, heads, all_heads, head_groups, domains, multi_rules, common, not_substance, camel, blocked)
 
 
 COMBO_MIN_PRODUCTS = 3          # danh từ đầu phải có >= 3 sản phẩm trong dữ liệu mới được dùng để nhận ra vế của combo
@@ -550,4 +634,5 @@ def default_catalog(root):
     return load_catalog(cfg / "loai_hang_rules.csv", cfg / "loai_hang_truc.csv", cfg / "loai_hang_phu_kien.csv",
                         cfg / "loai_hang_tu_mo_dau.csv", cfg / "loai_hang_dau_danh_tu.csv", cfg / "loai_hang_tu_viet.csv",
                         cfg / "loai_hang_phu_dinh.csv", cfg / "loai_hang_nhom_dau_danh_tu.csv", cfg / "loai_hang_linh_vuc.csv", cfg / "loai_hang_nhieu_chat.csv",
-                        cfg / "loai_hang_tu_pho_bien.csv")
+                        cfg / "loai_hang_tu_pho_bien.csv", cfg / "loai_hang_muc_khong_phai_chat.csv", cfg / "loai_hang_tach_camel.csv",
+                        cfg / "loai_hang_dau_danh_tu_chan.csv")
