@@ -47,3 +47,6 @@ src/full2\
 
 # Local crawler state (recreated automatically when absent)
 config/*_checkpoint.json
+
+logs/
+reports/gold_load/*_sample.json

@@ -1,0 +1,486 @@
+{
+  "silver_run": "20261115_184419_043679",
+  "silver_run_requested": false,
+  "mode": "full",
+  "started_at": "2026-11-17T10:35:42+07:00",
+  "status": "passed_swapped",
+  "swapped": true,
+  "memory_limit": "1GB",
+  "threads": 2,
+  "batch_files": 20,
+  "server_version": "PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "silver_invariants": [
+    {
+      "name": "mỗi comparison_key (identified) có đúng 1 hãng, 1 model_loose, 1 unit_compare, 1 base_unit",
+      "ok": true,
+      "value": 0,
+      "expected": 0,
+      "examples": []
+    },
+    {
+      "name": "  - số comparison_key có hơn 1 hãng",
+      "ok": true,
+      "value": 0,
+      "expected": 0,
+      "examples": []
+    },
+    {
+      "name": "  - số comparison_key có hơn 1 model_loose",
+      "ok": true,
+      "value": 0,
+      "expected": 0,
+      "examples": []
+    },
+    {
+      "name": "  - số comparison_key có hơn 1 unit_compare",
+      "ok": true,
+      "value": 0,
+      "expected": 0,
+      "examples": []
+    },
+    {
+      "name": "  - số comparison_key có hơn 1 base_unit",
+      "ok": true,
+      "value": 0,
+      "expected": 0,
+      "examples": []
+    },
+    {
+      "name": "comparison_key = hãng|model_loose|unit_compare ở mọi dòng identified",
+      "ok": true,
+      "value": 0,
+      "expected": 0,
+      "examples": []
+    },
+    {
+      "name": "dòng không identified có comparison_key",
+      "ok": true,
+      "value": 0,
+      "expected": 0,
+      "examples": []
+    },
+    {
+      "name": "dòng identified thiếu base_unit hoặc base_factor <= 0",
+      "ok": true,
+      "value": 0,
+      "expected": 0,
+      "examples": []
+    },
+    {
+      "name": "source_id không trùng trong toàn bộ Silver (số dòng - số source_id phân biệt)",
+      "ok": true,
+      "value": 0,
+      "expected": 0,
+      "examples": []
+    }
+  ],
+  "silver_rows": 1001706,
+  "silver_files_read": 183,
+  "silver_files_total": 183,
+  "first_file": "equipments_2023-01-01_2023-01-08.parquet",
+  "last_file": "equipments_2026-10-17_2026-10-24.parquet",
+  "batch_log": [
+    {
+      "batch": 1,
+      "files": 20,
+      "rows": 10818
+    },
+    {
+      "batch": 2,
+      "files": 20,
+      "rows": 105908
+    },
+    {
+      "batch": 3,
+      "files": 20,
+      "rows": 135765
+    },
+    {
+      "batch": 4,
+      "files": 20,
+      "rows": 96080
+    },
+    {
+      "batch": 5,
+      "files": 20,
+      "rows": 152539
+    },
+    {
+      "batch": 6,
+      "files": 20,
+      "rows": 146643
+    },
+    {
+      "batch": 7,
+      "files": 20,
+      "rows": 101872
+    },
+    {
+      "batch": 8,
+      "files": 20,
+      "rows": 120372
+    },
+    {
+      "batch": 9,
+      "files": 20,
+      "rows": 116211
+    },
+    {
+      "batch": 10,
+      "files": 3,
+      "rows": 15498
+    }
+  ],
+  "price_flag_counts": {
+    "none": 450805,
+    "price_outlier": 765,
+    "suspected_total": 70,
+    "no_group": 190424,
+    "not_evaluated": 359642
+  },
+  "checks": [
+    {
+      "name": "số dòng fact = số dòng Silver đã đọc",
+      "expected": "1001706",
+      "actual": "1001706",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "mỗi source_id đúng 1 lần (distinct = số dòng fact)",
+      "expected": "1001706",
+      "actual": "1001706",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "tổng so_luong khớp Silver",
+      "expected": "19543150347.278812862154670",
+      "actual": "19543150347.278812862154670",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "tổng don_gia khớp Silver",
+      "expected": "40189858911123.721055555565600",
+      "actual": "40189858911123.721055555565600",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "số dòng so_luong NULL khớp Silver",
+      "expected": "242",
+      "actual": "242",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "số dòng don_gia NULL khớp Silver",
+      "expected": "1565",
+      "actual": "1565",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "không có khóa ngoại NULL trong fact",
+      "expected": "[0, 0, 0, 0, 0, 0, 0, 0]",
+      "actual": "[0, 0, 0, 0, 0, 0, 0, 0]",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "dim_san_pham = số comparison_key (identified) trong Silver (+1 dòng khóa -1)",
+      "expected": "206206",
+      "actual": "206206",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "dim_san_pham không có comparison_key trùng",
+      "expected": "206205",
+      "actual": "206205",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "dim_don_vi_mua = số buyer_code phân biệt (+1 dòng khóa -1)",
+      "expected": "1891",
+      "actual": "1891",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "dim_hang = số manufacturer_key accepted (+1 dòng khóa -1)",
+      "expected": "19757",
+      "actual": "19757",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "dim_nha_thau = số mã nhà thầu phân biệt (+1 dòng khóa -1)",
+      "expected": "2712",
+      "actual": "2712",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "không có dòng nhiều hơn 1 mã nhà thầu",
+      "expected": "0",
+      "actual": "0",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "mọi mã tỉnh trong Silver ánh xạ được sang tỉnh mới",
+      "expected": "{}",
+      "actual": "{}",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "fact có province_key = -1 gồm đúng các dòng thiếu địa điểm (+ dòng có mã tỉnh đầu tiên chưa ánh xạ)",
+      "expected": "417",
+      "actual": "417",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "số dòng nhieu_tinh khớp tính từ locations_raw",
+      "expected": "844",
+      "actual": "844",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "gia_tri_uoc_tinh có đúng ở các dòng đủ điều kiện (đơn vị chuẩn hóa, cả hai > 0)",
+      "expected": "981426",
+      "actual": "981426",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "không còn price_flag NULL",
+      "expected": "0",
+      "actual": "0",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "tổng các loại price_flag = số dòng fact",
+      "expected": "1001706",
+      "actual": "1001706",
+      "ok": true,
+      "note": "none 450805, price_outlier 765, suspected_total 70, no_group 190424, not_evaluated 359642"
+    },
+    {
+      "name": "số dòng từng price_flag khớp tính độc lập trong DuckDB từ Silver",
+      "expected": "{'none': 450805, 'price_outlier': 765, 'suspected_total': 70, 'no_group': 190424, 'not_evaluated': 359642}",
+      "actual": "{'none': 450805, 'price_outlier': 765, 'suspected_total': 70, 'no_group': 190424, 'not_evaluated': 359642}",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "view v_tra_cuu_gia có đúng 1 dòng cho mỗi sản phẩm (không tính khóa -1)",
+      "expected": "206205",
+      "actual": "206205",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "is_generic_model khớp tính lại từ dim_san_pham (model_loose có từ 3 hãng)",
+      "expected": "20427",
+      "actual": "20427",
+      "ok": true,
+      "note": ""
+    }
+  ],
+  "info": {
+    "rows_per_dimension": {
+      "dim_thoi_gian": 1357,
+      "dim_don_vi_mua": 1891,
+      "dim_hang": 19757,
+      "dim_nhom_hang": 21,
+      "dim_xuat_xu": 78,
+      "dim_nha_thau": 2712,
+      "dim_tinh": 37,
+      "dim_san_pham": 206206
+    },
+    "fact_rows_with_key_minus_one": {
+      "buyer_key": 1,
+      "product_key": 358848,
+      "manufacturer_id": 336108,
+      "group_key": 0,
+      "origin_key": 187038,
+      "contractor_key": 1,
+      "province_key": 417
+    },
+    "identity_tier": {
+      "identified": 642858,
+      "pending": 32338,
+      "unidentified": 326510
+    },
+    "is_generic_model_products": 20427,
+    "base_key_null_products": 0,
+    "supplier_status_rows": {
+      "ok": 1001705,
+      "missing": 1
+    },
+    "locations": {
+      "unmapped_codes_rows": {},
+      "no_location_rows": 417,
+      "first_province_unmapped_rows": 0,
+      "nhieu_tinh_rows": 844
+    }
+  },
+  "duckdb_memory_mb_at_end": 79.8,
+  "gold_fact_rows_after_swap": 1001706,
+  "finished_at": "2026-11-17T10:38:12+07:00",
+  "timings": [
+    {
+      "step": "DuckDB: nạp extension postgres và ATTACH PostgreSQL",
+      "seconds": 1.1,
+      "peak_rss_mb_so_far": 69.7
+    },
+    {
+      "step": "Silver: kiểm tra mọi file chỉ có đúng một run (trùng --silver-run nếu có truyền)",
+      "seconds": 0.15,
+      "peak_rss_mb_so_far": 145.6
+    },
+    {
+      "step": "Silver: kiểm tra bất biến trên toàn bộ file (truy vấn gộp)",
+      "seconds": 1.97,
+      "peak_rss_mb_so_far": 290.3
+    },
+    {
+      "step": "Silver: mở 183/183 file (view, không nạp vào RAM)",
+      "seconds": 0.27,
+      "peak_rss_mb_so_far": 290.3
+    },
+    {
+      "step": "Dựng bảng tra nhà thầu và địa điểm (hàm split_supplier, province_summary)",
+      "seconds": 1.66,
+      "peak_rss_mb_so_far": 290.3
+    },
+    {
+      "step": "Dựng 8 bảng chiều trong DuckDB",
+      "seconds": 4.31,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "PostgreSQL: tạo schema gold_staging (DDL)",
+      "seconds": 0.3,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "PostgreSQL: nạp dim_thoi_gian",
+      "seconds": 0.05,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "PostgreSQL: nạp dim_don_vi_mua",
+      "seconds": 0.01,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "PostgreSQL: nạp dim_hang",
+      "seconds": 0.11,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "PostgreSQL: nạp dim_nhom_hang",
+      "seconds": 0.0,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "PostgreSQL: nạp dim_xuat_xu",
+      "seconds": 0.0,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "PostgreSQL: nạp dim_nha_thau",
+      "seconds": 0.02,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "PostgreSQL: nạp dim_tinh",
+      "seconds": 0.0,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "PostgreSQL: nạp dim_san_pham",
+      "seconds": 1.77,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Fact lô 1/10 (20 file)",
+      "seconds": 0.65,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Fact lô 2/10 (20 file)",
+      "seconds": 5.85,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Fact lô 3/10 (20 file)",
+      "seconds": 7.31,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Fact lô 4/10 (20 file)",
+      "seconds": 5.3,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Fact lô 5/10 (20 file)",
+      "seconds": 8.65,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Fact lô 6/10 (20 file)",
+      "seconds": 8.41,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Fact lô 7/10 (20 file)",
+      "seconds": 6.17,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Fact lô 8/10 (20 file)",
+      "seconds": 7.55,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Fact lô 9/10 (20 file)",
+      "seconds": 7.03,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Fact lô 10/10 (3 file)",
+      "seconds": 1.02,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "PostgreSQL: tạo chỉ mục trên khóa ngoại của fact",
+      "seconds": 3.6,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "PostgreSQL: Tầng 3 (trung vị, price_flag, v_tra_cuu_gia)",
+      "seconds": 64.42,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Đối chiếu Silver <-> gold_staging",
+      "seconds": 10.2,
+      "peak_rss_mb_so_far": 793.3
+    },
+    {
+      "step": "Đổi tên gold_staging -> gold trong một giao dịch",
+      "seconds": 0.13,
+      "peak_rss_mb_so_far": 793.3
+    }
+  ],
+  "peak_rss_mb": 793.3
+}
