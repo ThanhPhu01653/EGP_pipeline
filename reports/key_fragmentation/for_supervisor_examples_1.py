@@ -1,0 +1,23 @@
+import duckdb
+c = duckdb.connect(); c.execute("SET memory_limit='1GB'"); c.execute("SET threads=1")
+cols = "source_id, equipment_name, manufacturer_raw, manufacturer_key, model_raw, model_loose, unit_compare, unit_price, comparison_key, identity_tier"
+c.execute(f"create view n as select {cols} from read_parquet('data/silver/equipments/**/*.parquet', union_by_name=true)")
+c.execute(f"create view o as select {cols} from read_parquet('data/silver_backup_20261031_222552_210629/equipments/**/*.parquet', union_by_name=true)")
+q = lambda sql: c.execute(sql).fetchall()
+print("ROCHE suzhou models:")
+for r in q("""select s.model_loose, o.comparison_key, count(*) from n s join o using(source_id) where s.identity_tier='identified' and s.manufacturer_key='roche diagnostic'
+   and s.model_loose in (select s2.model_loose from n s2 join o o2 using(source_id) where o2.manufacturer_key like 'roche diagnostic suzhou%' and s2.identity_tier='identified' group by 1)
+   group by 1,2 order by 1,3 desc limit 20"""): print(r)
+print("new key counts for those:")
+for r in q("""select s.comparison_key, count(*), count(distinct o.manufacturer_key), string_agg(distinct o.manufacturer_raw, ' ; ') filter (where o.manufacturer_key like '%suzhou%') from n s join o using(source_id)
+   where s.identity_tier='identified' and s.manufacturer_key='roche diagnostic' and s.model_loose in (select s2.model_loose from n s2 join o o2 using(source_id) where o2.manufacturer_key like 'roche diagnostic suzhou%' and s2.identity_tier='identified' group by 1) group by 1 order by 2 desc limit 5"""): print(r)
+print("ROCHE tong: key truoc/sau cho cac dong Roche (new mk=roche diagnostic):")
+print(q("select count(distinct o.manufacturer_key), count(distinct o.comparison_key), count(distinct s.comparison_key), count(*) from n s join o using(source_id) where s.identity_tier='identified' and s.manufacturer_key='roche diagnostic'"))
+print("MPV / saigon:")
+for r in q("""select comparison_key, count(*), median(unit_price) filter (where unit_price>0) from n where identity_tier='identified' and model_loose='kr' and manufacturer_key like 'nhựa y tế%' group by 1 order by 2 desc"""): print(r)
+print("raws saigon:", q("select distinct manufacturer_raw from n where manufacturer_key='nhựa y tế sài gòn' limit 4"))
+print("raws mpv:", q("select manufacturer_raw, count(*) from n where manufacturer_key='nhựa y tế việt nam' group by 1 order by 2 desc limit 3"))
+print("cai/bo pair: DTD01")
+for r in q("""select s.comparison_key, count(*), median(s.unit_price) filter (where s.unit_price>0), min(s.equipment_name) from n s where s.identity_tier='identified' and s.manufacturer_key='nhựa y tế việt nam' and s.model_loose in ('dtd01mpv','dtd02mpv') group by 1 order by 1"""): print(r)
+print("before:")
+for r in q("""select o.comparison_key, count(*), median(o.unit_price) filter (where o.unit_price>0) from o join n s using(source_id) where s.identity_tier='identified' and s.manufacturer_key='nhựa y tế việt nam' and s.model_loose in ('dtd01mpv','dtd02mpv') and s.model_loose=o.model_loose group by 1 order by 1"""): print(r)
