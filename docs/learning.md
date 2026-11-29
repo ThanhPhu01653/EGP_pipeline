@@ -27,7 +27,7 @@ Gold  PostgreSQL 18.6 trên Windows (database egp_gold):  gold_staging --đối 
 Phân tích / dashboard: Power BI Desktop đọc từ PostgreSQL, bấm Refresh bằng tay (D10)   [CHƯA làm]
 ```
 
-Nơi chạy (đã duyệt 8/11, `docs/gold_design.md` mục "Vận hành định kỳ"): pipeline dự định chạy trên **Windows** (`.venv` trong repo, Task Scheduler gọi `scripts/run_pipeline.ps1` → `src/run_pipeline.py`, đã viết 29/11 nhưng chưa chạy thật trên Windows); **Docker chỉ để cô lập công cụ AI hỗ trợ lập trình (Hermes)**, không phải môi trường chạy dự án. Thực tế đã chạy đến hôm nay: Silver (lượt cuối 31/10) chạy trong sandbox Docker; `gold_load.py` chạy mẫu từ sandbox tới PostgreSQL trên Windows qua `host.docker.internal`. **Chưa chạy Silver hay `gold_load.py` bằng `.venv` trên Windows lần nào.**
+Nơi chạy (đã duyệt 8/11, `docs/gold_design.md` mục "Vận hành định kỳ"): pipeline dự định chạy trên **Windows** (`.venv` trong repo, Task Scheduler gọi `scripts/run_pipeline.ps1` → `src/run_pipeline.py`, đã viết 29/11 và chạy thật trên Windows tối 29/11); **Docker chỉ để cô lập công cụ AI hỗ trợ lập trình (Hermes)**, không phải môi trường chạy dự án. Thực tế: từ 29/11 pipeline (crawl, Silver, Gold) đã chạy bằng `.venv` trên Windows hai lượt; sandbox Docker chỉ chạy thử và kiểm (ví dụ `gold_load.py --sample` tới PostgreSQL trên Windows qua `host.docker.internal`).
 
 Ví dụ đời thường cho cả luồng: kho hàng siêu thị. Xe tải chở hàng về còn nguyên kiện, tem lộn xộn (Bronze = nhập kho thô, giữ nguyên như nhận được). Nhân viên kho mở kiện, phân loại, dán nhãn chuẩn, xếp lên kệ theo mã (Silver = làm sạch, chuẩn hóa, gắn trạng thái). Sau đó sắp theo gian hàng theo nhu cầu bán (Gold = mô hình phân tích). Cuối cùng màn hình bán hàng đọc từ gian hàng (dashboard). Không có khâu nhập kho thô trung thực thì mọi khâu sau đều nghi ngờ; không có khâu dán nhãn chuẩn thì tìm hàng trong kho như mò kim đáy bể.
 
@@ -64,7 +64,7 @@ Ví dụ đời thường cho cả luồng: kho hàng siêu thị. Xe tải ch�
 | Loại hàng v3: danh từ đầu, mã Latin có dấu, combo, vai trò, tên hiển thị (23/11) | **Đã viết, 339 test, `--sample 24` 42/42; chưa nạp Gold đầy đủ; chưa duyệt** | Mục 5.16 | `src/loai_hang.py`, `src/display_names.py`, `config/loai_hang_{tu_mo_dau,dau_danh_tu,tu_viet}.csv`, `reports/loai_hang_v1/REPORT_v3.md` |
 | Khảo sát định hướng bệnh viện (danh mục, độ tin cậy giá theo nhóm, xuất xứ, crawler; 17/11) | **Đã đo chỉ đọc**; chưa quyết thiết kế | Mục 5.10 | `reports/hospital_orientation/REPORT.md` |
 | Tầng 3 giá: `price_flag`, `mv_gia_san_pham`, view `v_tra_cuu_gia` | **Đã viết và ĐÃ NẠP ĐẦY ĐỦ** (22/22; `price_flag` không còn NULL, `v_tra_cuu_gia` 206.205 dòng); `nhom_phan_tan` chưa làm | Mục 5.9 | `sql/gold/02_tang3.sql`, `reports/tang3/` |
-| `etl.etl_run_log`, `run_pipeline.py`, `scripts/run_pipeline.ps1` | **Đã viết 29/11** (403 test; `--dry-run` trong sandbox); chưa chạy thật, chưa chạy trên Windows | Mục 5.19 | `src/run_pipeline.py`, `sql/gold/04_etl_run_log.sql`, `reports/run_pipeline/REPORT.md` |
+| `etl.etl_run_log`, `run_pipeline.py`, `scripts/run_pipeline.ps1` | **Đã viết và chạy thật trên Windows 29/11** (404 test; hai lượt `success`); chưa có lượt do lịch tự kích hoạt | Mục 5.19 | `src/run_pipeline.py`, `sql/gold/04_etl_run_log.sql`, `reports/run_pipeline/REPORT.md` |
 | Đăng ký Task Scheduler, dashboard Power BI, trang hỗ trợ lập giá gói thầu | **Chưa làm**; hạn nộp cuối 12/2026 | Mục 3.7 | `docs/gold_design.md`, `docs/gold_setup.md` mục 3c |
 | Contracts Silver, OLAP | Kế hoạch | Mục 4 | `docs/project_context.md` |
 
@@ -315,7 +315,7 @@ Mục này giải thích phần đã làm; thiết kế đầy đủ nằm ở [
 | `src/gold_load.py` | Đã viết; 31 test (hàm thuần) OK, toàn suite 179 test OK; chạy mẫu `--sample 5` (80 dòng) và `--sample 24` (25.041 dòng), cả hai đạt 18/18 điều kiện | Đã nạp đầy đủ trên Windows 15/11 và đổi tên `gold_staging` → `gold` (xem 5.7); số test hiện 237 |
 | `config/reference/tinh_cu_moi.csv` | Đã sinh bằng script, 105 cặp (mã, tên), 0 cặp trống | Mã 411 do chủ dự án duyệt 9/11; các dòng còn lại khớp theo tên, chưa có ghi nhận soát toàn bộ |
 | Tầng 3 giá (`price_flag`, `mv_gia_san_pham`, `v_tra_cuu_gia`) | **Đã viết, chạy mẫu và đã nạp đầy đủ** (xem 5.9) | `nhom_phan_tan` chưa làm |
-| `etl.etl_run_log`, `run_pipeline.py`, `scripts/run_pipeline.ps1` | **Đã viết 29/11**, chưa chạy thật trên Windows (mục 5.19) | |
+| `etl.etl_run_log`, `run_pipeline.py`, `scripts/run_pipeline.ps1` | **Đã viết và chạy thật trên Windows 29/11** (mục 5.19) | |
 | Task Scheduler (đăng ký), Power BI, trang lập giá gói thầu | **Chưa làm** | |
 
 ### 3.1 Star schema, grain và 8 bảng chiều
@@ -422,7 +422,7 @@ Bảng đầy đủ (phương án, đề xuất) ở [`docs/gold_design.md`](gol
 | D5 | Phần mở rộng là trang hỗ trợ lập giá gói thầu (so với mức BHYT chỉ làm ví dụ) | Phục vụ mục tiêu tra cứu giá để mua sắm | **Chưa làm** (thiết kế ở `gold_design.md`) |
 | D6 | Mỗi lượt xóa và dựng lại toàn bộ Gold | Silver cũng dựng lại toàn bộ; cờ giá dựa trung vị cả nhóm; KISS | Đã viết (`DROP SCHEMA gold CASCADE` khi đổi tên) |
 | D7 | `comparison_key` vẫn là khóa chính; thêm `base_key` = hãng \| `model_loose` \| `base_unit` làm chế độ xem phụ | So giá theo đơn vị gốc mà không đổi nhóm tính cờ giá | Đã viết (`base_key()`); 0 dòng identified có `base_unit` NULL, nên mọi sản phẩm có `base_key` |
-| D8 | Lập lịch bằng `run_pipeline.py` + Windows Task Scheduler | Dự án chạy trên Windows; có chạy bù khi lỡ lịch | **Đã viết 29/11** (`run_pipeline.py`, lệnh `schtasks` ở `gold_setup.md` 3c); chưa đăng ký task, chưa chạy trên Windows |
+| D8 | Lập lịch bằng `run_pipeline.py` + Windows Task Scheduler | Dự án chạy trên Windows; có chạy bù khi lỡ lịch | **Đã viết và chạy thật 29/11** (`run_pipeline.py`; `Register-ScheduledTask` ở `gold_setup.md` 3c, đã đăng ký task); chưa có lượt do lịch tự kích hoạt |
 | D9 | Chạy hằng tuần | Khớp chunk khoảng 8 ngày; giá trúng thầu không cần theo ngày | **Chưa đăng ký lịch** (lệnh Chủ nhật 02:17 đã viết ở `gold_setup.md` 3c) |
 | D10 | Làm mới Power BI bằng tay trong Desktop | Không cần Power BI Service và gateway | **Chưa làm**; Power BI nối PostgreSQL chưa kiểm |
 
@@ -844,7 +844,7 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 
 **Câu hỏi giảng viên có thể hỏi**: vì sao không đặt N = 3 hay 100? (N = 10 nằm giữa tần suất cao nhất của lỗi gõ thật nhãn D là 5 và thấp nhất của từ thật phổ biến); vì sao lỗi dung sai nặng mà độ phủ gần như không đổi? (lỗi nằm ở bước kiểm danh từ đầu của hàng nghìn sản phẩm, nhưng chỉ 1 sản phẩm không bị điều kiện trục chặn sau đó); đã kiểm cách nào rằng bản dựng lại v4 là v4? (khớp đúng 23.351 sản phẩm / 116.143 dòng của lần đo trước, có assert).
 
-### 5.19 `run_pipeline.py`: điều phối định kỳ và lập lịch Windows (29/11) — **đã viết, 22 test, `--dry-run` trong sandbox; chưa chạy thật, chưa chạy trên Windows**
+### 5.19 `run_pipeline.py`: điều phối định kỳ và lập lịch Windows (29/11) — **đã viết, 22 test, đã chạy thật trên Windows 29/11 (hai lượt); chưa có lượt do lịch tự kích hoạt**
 
 **Bài toán và vai trò**: mỗi tuần phải kéo dữ liệu mới, dựng lại Silver, nạp Gold và để lại dấu vết lượt chạy. Làm thủ công dễ bỏ sót bước hoặc chạy chồng; một bước lỗi mà vẫn chạy tiếp thì Gold có thể nạp từ Silver hỏng. `run_pipeline.py` là lớp mỏng nối ba lệnh đã có (D8, D9).
 
@@ -856,9 +856,41 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 
 **Kết quả đo**: 22 test (thứ tự bước, dừng khi lỗi, khóa, `--dry-run`, UTF-8, nhật ký); DDL trên DuckDB và PostgreSQL thật (trong `BEGIN ... ROLLBACK`); `compare_silver.py` chỉ đọc: Silver hiện tại khớp hết bản sao run mốc (73 cột, 0 khác biệt), và báo đúng số khác biệt khi so với run cũ.
 
-**Hạn chế**: chưa chạy thật và chưa chạy trên Windows (`schtasks`, `run_pipeline.ps1`, DuckDB đọc đường dẫn có chữ có dấu, wheel Windows của `pyarrow==26.0.0` và `duckdb==2.0.0` chưa kiểm); khóa theo tuổi, không kiểm tiến trình còn sống; số `crawl_rows` lấy từ checkpoint; Power BI vẫn làm mới bằng tay (D10).
+**Kết quả chạy thật 29/11 (Windows)**: lượt `--skip-crawl` silver 283 s, gold 295 s; lượt đủ bước crawl 494 s, silver 307 s, gold 298 s, 1.031.433 dòng; `etl.etl_run_log` ghi đủ hai dòng. Đường dẫn có chữ có dấu, wheel Windows của `pyarrow==26.0.0` và `duckdb==2.0.0` chạy được.
+
+**Hạn chế**: `schtasks` bị bỏ vì PowerShell 5.1 làm rơi dấu nháy kép (dùng `Register-ScheduledTask`); task chỉ chạy khi người dùng đăng nhập; chưa có lượt do lịch tự kích hoạt; khóa theo tuổi, không kiểm tiến trình còn sống; số `crawl_rows` lấy từ checkpoint; Power BI vẫn làm mới bằng tay (D10).
 
 **Câu hỏi giảng viên có thể hỏi**: vì sao nhật ký nằm ngoài `gold`? (`gold` bị `DROP`/đổi tên mỗi lượt, nhật ký sẽ mất); nếu máy tắt giữa chừng? (khóa còn lại; sau 12 giờ lượt sau báo khóa chết rồi chạy; dòng `running` trong nhật ký cho biết lượt bị ngắt); vì sao mỗi lượt vẫn dựng lại toàn bộ? (D6: Silver và cờ giá đều tính trên toàn tập).
+
+### 5.20 Vì sao Power BI nạp view `v_fact_trung_thau_pbi` thay vì bảng fact (29/11) — **đã viết SQL + test, `--sample 24` đạt; chưa nạp vào `gold`; chưa tái hiện lỗi trong Power BI**
+
+**Bài toán**: ba lần import fact vào Power BI lỗi mà không rõ vì sao. Power BI Desktop đọc PostgreSQL bằng Npgsql 4.0.17, và đổi kiểu `numeric` của PostgreSQL thành `System.Decimal` của .NET. `System.Decimal` là số nguyên 96 bit (tối đa khoảng 7,9e28) chia cho 10 mũ scale. Cột `numeric(38,15)` luôn gửi kèm scale 15, nên giá trị từ khoảng 7,92e13 trở lên cần số nguyên lớn hơn 96 bit và Npgsql ném `OverflowException`. Phần này kiểm trên mã nguồn Npgsql v4.0.17 và issue #3627.
+
+**Đo**: trong `gold.fact_trung_thau` (1.031.433 dòng) đúng 3 dòng `gia_tri_uoc_tinh` vượt ngưỡng (9,2e13; 1,47e14; 1,7e15), cả ba là dòng chưa định danh, không vào thống kê giá. Bốn cột numeric còn lại 0 dòng.
+
+**Cách sửa**: view `v_fact_trung_thau_pbi` ép các cột số sang `double precision` (số thực 64 bit, ~15 chữ số có nghĩa) và Power BI nạp view. View phải nằm trong `gold_staging` và được tạo lại mỗi lượt, vì `gold` bị thay bằng đổi tên schema và view gắn với bảng theo OID, không theo tên.
+
+**Ví dụ đời thường (tự tạo)**: một máy tính bỏ túi chỉ hiện được 12 chữ số; số lớn kèm 15 chữ số lẻ thì tràn màn hình dù số nghe không quá lớn. Đổi sang ghi dạng khoa học (double) thì hiện được, đổi lại bỏ bớt chữ số lẻ cuối.
+
+**Hạn chế**: lỗi suy ra từ mã nguồn và số liệu, chưa tái hiện; double làm tròn ở chữ số thứ 15–17 (đo trên `gold`: 2 đến 266 dòng mỗi cột đổi giá trị); DAX trong `docs/powerbi_guide.md` chưa chạy.
+
+**Câu hỏi giảng viên có thể hỏi**: vì sao không xóa 3 dòng? (mất dữ liệu; dòng thuộc nhóm chưa định danh nhưng vẫn là bản ghi thật); vì sao không dùng `numeric(20,4)`? (cắt phần lẻ, đổi giá trị 291 dòng `gia_don_vi_goc`).
+
+### 5.21 Loại hàng v6: danh sách nhiều chất theo cấu trúc, "Cal" CamelCase, chặn danh từ đầu theo họ (29/11) — **đã viết, 19 test, `--sample 24` đạt; mẫu v6 chưa chấm; chưa duyệt, chưa nạp Gold đầy đủ**
+
+**Bài toán**: mẫu v5 (30 cặp, nhãn AI) còn 5 ca sai: hai chất hiệu chuẩn nhiều chất mà từ điển không nhận hết chất (Iron, Cholinesterase, P.Amy), một chất hiệu chuẩn tên "TruCal" bị coi là thuốc thử, một ống nghiệm đựng mẫu bị coi là thuốc thử ALT vì tên có "máy Alt", một bơm tiêm lấy khí máu bị gộp với bơm tiêm thường.
+
+**Cách làm (mỗi cơ chế một dòng config + một công tắc để đo riêng)**: (1) tên hiệu chuẩn/kiểm chuẩn có danh sách (sau dấu ":" hoặc sau từ vai trò, cách nhau bằng , ; / và) từ 2 chất KHÁC NHAU thì là đa thông số, kể cả chất chưa có trong từ điển; mục như "mức 1", "huyết thanh", "hộp" không phải chất; hai tên cùng một chất (CRP và CRP-hs) tính một. (2) "Cal" viết hoa chữ đầu và dính CamelCase thì tách ra để khớp từ vai trò "cal" (không dùng quy tắc "chứa cal" vì sẽ bắt nhầm calcium, medical, decal). (3) họ như SH không có danh sách danh từ đầu cho phép, nên có thêm danh sách danh từ đầu bị CHẶN theo họ ("ống"). (4) loại trừ "khí máu" khỏi bơm tiêm. (5) bỏ khai báo trực tiếp "catheter" của KIM-LUON.
+
+**Ví dụ đời thường (tự tạo)**: người thủ kho xếp hàng theo tên thuốc nhưng gặp cái ống nghiệm có dán nhãn "Glucose" cũng bỏ vào kệ thuốc thử; cách sửa là dán thêm biển "không nhận ống" ở kệ đó, chứ không bắt thủ kho học thêm từng tên.
+
+**Kết quả đo**: độ phủ 17,41% → 18,07%; 5/5 ca sai của mẫu v5 hết sai, 25/25 ca đúng giữ đúng; thử bỏ mọi token Hoa chữ đầu để loại "Alt" làm mất 1.244 sản phẩm nên bỏ cách đó.
+
+**Hạn chế**: danh sách theo cấu trúc còn gán oan khoảng 5–10% trong các ca tôi xem (nhãn AI, chưa duyệt), và hai tên một chất ("HCG, beta-HCG") bị đếm hai; tên viết hoa toàn bộ (AUTOCAL) không tách; **mã v6 nằm trong thư mục làm việc nên lịch Chủ nhật sẽ nạp nó nếu không chặn** (`REPORT_v6.md` mục 5).
+
+**Câu hỏi giảng viên có thể hỏi**: vì sao không dùng quy tắc "chứa cal"? (đo 91 token chứa cal: calcium 330 sản phẩm, medical, decal...); vì sao danh sách theo cấu trúc không chỉ dựa vào từ điển chất? (từ điển luôn thiếu chất, hàng mới xuất hiện mỗi tuần).
+
+**Ghi chú 29/11 (task code freeze)**: task đóng phạm vi chỉ sửa tài liệu, không có kiến thức kỹ thuật mới nên không thêm mục 5.22; điều cần nhớ khi bảo vệ là danh sách hạn chế đã biết ở `data_rules.md` và việc chọn "không thêm tính năng" để chốt một mốc số liệu duy nhất (13/12).
 
 ## Trạng thái xác minh của tài liệu này
 
