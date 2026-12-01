@@ -1,0 +1,37 @@
+/// Nước sản xuất và nhóm nước sản xuất (tham khảo, không phải phân nhóm theo TT 57/2025)
+table dim_xuat_xu
+	lineageTag: 597df0be-1c55-5bd1-a52d-c5a2818a9023
+
+	column origin_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7c77e3b3-7ae9-569f-9269-f6fa83599d5a
+		summarizeBy: none
+		sourceColumn: origin_key
+
+	column ten_nuoc
+		dataType: string
+		lineageTag: 8ed03aad-6318-5c4a-af08-707ad0e3145f
+		summarizeBy: none
+		sourceColumn: ten_nuoc
+
+	column nhom_nuoc_sx
+		dataType: string
+		lineageTag: e8c96b05-facd-5fc1-9a1d-59bef60824cd
+		summarizeBy: none
+		sourceColumn: nhom_nuoc_sx
+
+	partition dim_xuat_xu = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "gold", Item = "dim_xuat_xu"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"origin_key", "ten_nuoc", "nhom_nuoc_sx"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"origin_key", Int64.Type}, {"ten_nuoc", type text}, {"nhom_nuoc_sx", type text}})
+				in
+				    Kieu
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,69 @@
+/// Nhà thầu trúng thầu; khóa -1 là Không xác định
+table dim_nha_thau
+	lineageTag: 532d111d-f2c1-5f2b-b58f-88a8aa9f8082
+
+	column contractor_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 15636793-1170-5d9d-ab9e-a6d708fe346f
+		summarizeBy: none
+		sourceColumn: contractor_key
+
+	column ma_nha_thau
+		dataType: string
+		isHidden
+		lineageTag: be93ffd6-bb6e-55f5-bb5f-9ec91105e4f4
+		summarizeBy: none
+		sourceColumn: ma_nha_thau
+
+	column ten_nha_thau
+		dataType: string
+		lineageTag: e8f17048-54a3-5f57-b46e-56ef1a435033
+		summarizeBy: none
+		sourceColumn: ten_nha_thau
+
+	/// Tên nhà thầu để hiển thị: bỏ hình thức pháp nhân ở đầu tên (CÔNG TY TNHH, CÔNG TY CỔ PHẦN, CÔNG TY CP, CÔNG TY, CTY, TNHH...) theo một danh sách chung trong biểu thức này; tên gốc (ten_nha_thau) không đổi. Tên Liên danh giữ nguyên.
+	column ten_hien_thi =
+			VAR ds =
+			    {
+			        "CÔNG TY TRÁCH NHIỆM HỮU HẠN MỘT THÀNH VIÊN",
+			        "CÔNG TY TRÁCH NHIỆM HỮU HẠN",
+			        "CÔNG TY TNHH MỘT THÀNH VIÊN",
+			        "CÔNG TY TNHH MTV",
+			        "CÔNG TY TNHH",
+			        "CÔNG TY. TNHH",
+			        "CÔNG TY CỔ PHẦN",
+			        "CÔNG TY CP",
+			        "CÔNG TY",
+			        "CTY TNHH MTV",
+			        "CTY TNHH",
+			        "CTY CỔ PHẦN",
+			        "CTY CP",
+			        "CTY",
+			        "DOANH NGHIỆP TƯ NHÂN",
+			        "DNTN",
+			        "TNHH MTV",
+			        "TNHH",
+			        "CP"
+			    }
+			VAR t = TRIM ( dim_nha_thau[ten_nha_thau] )
+			VAR u = UPPER ( t )
+			VAR dai = MAXX ( FILTER ( ds, LEFT ( u, LEN ( [Value] ) + 1 ) = [Value] & " " ), LEN ( [Value] ) )
+			RETURN IF ( dai > 0 && LEN ( t ) > dai + 1, TRIM ( MID ( t, dai + 2, LEN ( t ) ) ), t )
+		lineageTag: 192cda1a-e64b-5483-90ac-dc414d7f8990
+		summarizeBy: none
+
+	partition dim_nha_thau = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "gold", Item = "dim_nha_thau"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"contractor_key", "ma_nha_thau", "ten_nha_thau"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"contractor_key", Int64.Type}, {"ma_nha_thau", type text}, {"ten_nha_thau", type text}})
+				in
+				    Kieu
+
+	annotation PBI_ResultType = Table
+

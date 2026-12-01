@@ -1,0 +1,150 @@
+/// View v_tra_cuu_loai_hang: dùng để lấy cờ đơn vị đóng gói, cờ khoảng giá chưa đồng nhất và để đối chiếu số
+table tra_cuu_loai_hang
+	isHidden
+	lineageTag: c71b80d2-d86f-5526-af7e-9bd94cb003be
+
+	column ma_loai_hang
+		dataType: string
+		lineageTag: 554cdb49-9d96-59d4-9edf-988a6a3b674c
+		summarizeBy: none
+		sourceColumn: ma_loai_hang
+
+	column ten_loai_hang
+		dataType: string
+		lineageTag: 3896c621-7fd9-55e9-8ef4-23bebf947ad3
+		summarizeBy: none
+		sourceColumn: ten_loai_hang
+
+	column nhom_hang
+		dataType: string
+		lineageTag: 934eef30-07b4-5963-89a7-01ceeb2e98fa
+		summarizeBy: none
+		sourceColumn: nhom_hang
+
+	column it_du_lieu
+		dataType: boolean
+		lineageTag: 80cec5c8-dda3-5060-8b96-dd8477af9335
+		summarizeBy: none
+		sourceColumn: it_du_lieu
+
+	column don_vi_goc
+		dataType: string
+		lineageTag: a561932e-0c48-5fad-b6e6-7bccc4477499
+		summarizeBy: none
+		sourceColumn: don_vi_goc
+
+	column cua_so_thang
+		dataType: int64
+		lineageTag: 967a2cf9-dab2-5474-9ee1-29c40aafc0be
+		summarizeBy: none
+		sourceColumn: cua_so_thang
+
+	column so_dong_sach
+		dataType: int64
+		lineageTag: 8f05f54a-ea44-5470-b005-8ff87cbec9b9
+		summarizeBy: none
+		sourceColumn: so_dong_sach
+
+	column so_san_pham
+		dataType: int64
+		lineageTag: 32b0d5e5-3f15-5f0c-a315-f9b138b0739d
+		summarizeBy: none
+		sourceColumn: so_san_pham
+
+	column so_hang
+		dataType: int64
+		lineageTag: 13138587-4710-57bf-9e1a-59104d612f1c
+		summarizeBy: none
+		sourceColumn: so_hang
+
+	column so_don_vi_mua
+		dataType: int64
+		lineageTag: 40dfe4f1-1a04-5f5c-9b21-a74009678284
+		summarizeBy: none
+		sourceColumn: so_don_vi_mua
+
+	column so_tinh
+		dataType: int64
+		lineageTag: 5e2157ed-7c8d-5ab5-8fe5-94270f0dae52
+		summarizeBy: none
+		sourceColumn: so_tinh
+
+	column p25
+		dataType: double
+		lineageTag: ddb4cd84-ce91-5faf-bbf5-5af16bc325d1
+		summarizeBy: none
+		sourceColumn: p25
+
+	column trung_vi
+		dataType: double
+		lineageTag: dda95469-38a4-5b63-b2bb-dff8bd2296ed
+		summarizeBy: none
+		sourceColumn: trung_vi
+
+	column p75
+		dataType: double
+		lineageTag: b7599fb9-ce06-59c7-be43-55e1617bc465
+		summarizeBy: none
+		sourceColumn: p75
+
+	column gia_min
+		dataType: double
+		lineageTag: 068e4a29-b527-5614-bf15-6ddd0698b704
+		summarizeBy: none
+		sourceColumn: gia_min
+
+	column gia_max
+		dataType: double
+		lineageTag: 4a62dff0-3f95-53fe-a7da-4c0a40cd249e
+		summarizeBy: none
+		sourceColumn: gia_max
+
+	column ngay_gan_nhat
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 8d20f823-9c3a-57a5-825f-9ab5d3b8a27e
+		summarizeBy: none
+		sourceColumn: ngay_gan_nhat
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ngay_moc_du_lieu
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: cdb1ae8f-a525-536c-8b4f-5fb0442af0b1
+		summarizeBy: none
+		sourceColumn: ngay_moc_du_lieu
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column du_lieu_du
+		dataType: boolean
+		lineageTag: 722eac29-1e78-5e45-b6e2-bbfbf0dc5b25
+		summarizeBy: none
+		sourceColumn: du_lieu_du
+
+	column khoang_gia_chua_dong_nhat
+		dataType: boolean
+		lineageTag: 9322e2da-d132-5f4e-a619-d2665c2da00a
+		summarizeBy: none
+		sourceColumn: khoang_gia_chua_dong_nhat
+
+	column don_vi_dong_goi
+		dataType: boolean
+		lineageTag: a2614191-d6da-5ed6-b0a3-356357a41630
+		summarizeBy: none
+		sourceColumn: don_vi_dong_goi
+
+	partition tra_cuu_loai_hang = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "gold", Item = "v_tra_cuu_loai_hang"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"ma_loai_hang", "ten_loai_hang", "nhom_hang", "it_du_lieu", "don_vi_goc", "cua_so_thang", "so_dong_sach", "so_san_pham", "so_hang", "so_don_vi_mua", "so_tinh", "p25", "trung_vi", "p75", "gia_min", "gia_max", "ngay_gan_nhat", "ngay_moc_du_lieu", "du_lieu_du", "khoang_gia_chua_dong_nhat", "don_vi_dong_goi"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"ma_loai_hang", type text}, {"ten_loai_hang", type text}, {"nhom_hang", type text}, {"it_du_lieu", type logical}, {"don_vi_goc", type text}, {"cua_so_thang", Int64.Type}, {"so_dong_sach", Int64.Type}, {"so_san_pham", Int64.Type}, {"so_hang", Int64.Type}, {"so_don_vi_mua", Int64.Type}, {"so_tinh", Int64.Type}, {"p25", type number}, {"trung_vi", type number}, {"p75", type number}, {"gia_min", type number}, {"gia_max", type number}, {"ngay_gan_nhat", type date}, {"ngay_moc_du_lieu", type date}, {"du_lieu_du", type logical}, {"khoang_gia_chua_dong_nhat", type logical}, {"don_vi_dong_goi", type logical}})
+				in
+				    Kieu
+
+	annotation PBI_ResultType = Table
+

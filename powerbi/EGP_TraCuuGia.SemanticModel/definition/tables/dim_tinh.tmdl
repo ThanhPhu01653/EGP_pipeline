@@ -1,0 +1,38 @@
+/// Tỉnh theo 34 tỉnh sau sáp nhập 2025 cùng các dòng đặc biệt
+table dim_tinh
+	lineageTag: 1207c00b-f68d-5a8c-8c43-10de879c89d2
+
+	column province_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2f3b49a3-a2cd-5820-89a4-adfddf0fd7e2
+		summarizeBy: none
+		sourceColumn: province_key
+
+	column ten_tinh
+		dataType: string
+		lineageTag: 35f1feab-e60a-52fd-b5bd-26aab6144a78
+		summarizeBy: none
+		sourceColumn: ten_tinh
+
+	column loai
+		dataType: string
+		isHidden
+		lineageTag: e4fa8979-0a03-503d-ada4-a46ff5e36704
+		summarizeBy: none
+		sourceColumn: loai
+
+	partition dim_tinh = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "gold", Item = "dim_tinh"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"province_key", "ten_tinh", "loai"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"province_key", Int64.Type}, {"ten_tinh", type text}, {"loai", type text}})
+				in
+				    Kieu
+
+	annotation PBI_ResultType = Table
+

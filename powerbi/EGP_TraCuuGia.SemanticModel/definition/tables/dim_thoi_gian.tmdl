@@ -1,0 +1,94 @@
+/// Chiều thời gian theo ngày đăng kết quả; bỏ dòng khóa -1 (không có ngày) để đánh dấu được là bảng ngày
+table dim_thoi_gian
+	lineageTag: f4307258-6c2a-5ae5-9729-6b0c7fb07cb5
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3826c8b6-30e5-522e-bdba-8e38ae4a0206
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column ngay
+		dataType: dateTime
+		isKey
+		formatString: dd/MM/yyyy
+		lineageTag: 64cd5510-5731-5998-9c3f-a4985c707fdf
+		summarizeBy: none
+		sourceColumn: ngay
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column thang
+		dataType: int64
+		formatString: 0
+		lineageTag: 77a24513-b95e-513a-9d6a-a5022c934d03
+		summarizeBy: none
+		sourceColumn: thang
+
+	column quy
+		dataType: int64
+		formatString: 0
+		lineageTag: 877f59b9-0448-5e5a-b0f6-66443742edcd
+		summarizeBy: none
+		sourceColumn: quy
+
+	column nam
+		dataType: int64
+		formatString: 0
+		lineageTag: bcc672f1-7ed7-5076-b452-89d641181e4a
+		summarizeBy: none
+		sourceColumn: nam
+
+	column nam_thang
+		dataType: string
+		lineageTag: a6e24577-4744-580f-9c33-50f0de6dc20e
+		summarizeBy: none
+		sourceColumn: nam_thang
+		sortByColumn: 'Năm tháng sắp xếp'
+
+	column 'Năm quý' = dim_thoi_gian[nam] & "-Q" & dim_thoi_gian[quy]
+		lineageTag: 2f9fabf9-1ac1-5748-a09e-798f7ef2a44d
+		summarizeBy: none
+		sortByColumn: 'Năm quý sắp xếp'
+
+	column 'Năm quý sắp xếp' = dim_thoi_gian[nam] * 10 + dim_thoi_gian[quy]
+		isHidden
+		formatString: 0
+		lineageTag: 499a9e98-6303-5154-838e-4cf7128a8a05
+		summarizeBy: none
+
+	column 'Năm tháng sắp xếp' = dim_thoi_gian[nam] * 100 + dim_thoi_gian[thang]
+		isHidden
+		formatString: 0
+		lineageTag: 16cfa839-c1f3-58fc-a826-3357356cd1b2
+		summarizeBy: none
+
+	/// Nhãn quý dạng ngắn (Q2/25) cho trục thời gian: ngắn để đủ chỗ, xếp theo Năm quý sắp xếp.
+	column 'Quý ngắn' = "Q" & dim_thoi_gian[quy] & "/" & FORMAT ( MOD ( dim_thoi_gian[nam], 100 ), "00" )
+		lineageTag: 34b02b33-38c7-58ce-9a45-f9aff2b7cd1c
+		summarizeBy: none
+		sortByColumn: 'Năm quý sắp xếp'
+
+	/// Ngày đầu tháng (kiểu ngày, hiển thị MM/yy): dùng làm trục liên tục của biểu đồ giá theo tháng để Power BI tự giãn cách nhãn, không xoay chéo.
+	column 'Tháng (đầu tháng)' = DATE ( dim_thoi_gian[nam], dim_thoi_gian[thang], 1 )
+		formatString: MM/yy
+		lineageTag: a1d5b887-8ebc-5e24-b4a1-03f6f5622d2b
+		summarizeBy: none
+
+	partition dim_thoi_gian = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "gold", Item = "dim_thoi_gian"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"date_key", "ngay", "thang", "quy", "nam", "nam_thang"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"date_key", Int64.Type}, {"ngay", type date}, {"thang", Int64.Type}, {"quy", Int64.Type}, {"nam", Int64.Type}, {"nam_thang", type text}}),
+				    BoDongKhongNgay = Table.SelectRows(Kieu, each [date_key] <> -1)
+				in
+				    BoDongKhongNgay
+
+	annotation PBI_ResultType = Table
+

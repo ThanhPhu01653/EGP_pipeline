@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "EGP_TraCuuGia"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "df7170fd-320a-596e-84ea-e661ee81c43a"
+  }
+}

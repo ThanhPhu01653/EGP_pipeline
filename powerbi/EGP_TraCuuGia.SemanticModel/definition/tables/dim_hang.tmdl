@@ -1,0 +1,37 @@
+/// Hãng sản xuất (tên hiển thị); khóa -1 là Không xác định
+table dim_hang
+	lineageTag: 42210495-6cfa-549d-be9a-b148224c9084
+
+	column manufacturer_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 358b97c1-912a-51a7-a552-4ed91f19f988
+		summarizeBy: none
+		sourceColumn: manufacturer_id
+
+	column ten_hien_thi
+		dataType: string
+		lineageTag: cd228bcf-ce51-58de-8ac3-3e84e360d8bf
+		summarizeBy: none
+		sourceColumn: ten_hien_thi
+
+	/// Bản sao của tên hãng, chỉ dùng cho ô tìm theo hãng ở trang Tra theo sản phẩm: để biểu đồ nhóm theo hãng (trang Tra giá theo loại hàng) không bị tính là đang tìm kiếm.
+	column ten_tim_hang = dim_hang[ten_hien_thi]
+		isHidden
+		lineageTag: e37e4654-585d-5888-84ae-23a8c5a1a095
+		summarizeBy: none
+
+	partition dim_hang = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "gold", Item = "dim_hang"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"manufacturer_id", "ten_hien_thi"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"manufacturer_id", Int64.Type}, {"ten_hien_thi", type text}})
+				in
+				    Kieu
+
+	annotation PBI_ResultType = Table
+

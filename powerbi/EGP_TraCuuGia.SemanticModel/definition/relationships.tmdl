@@ -1,0 +1,32 @@
+relationship 6f5b6322-7c09-5758-a48f-8913115e374a
+	fromColumn: fact.date_key
+	toColumn: dim_thoi_gian.date_key
+
+relationship ee2d21da-c1cd-52bb-bcc9-26d28d5059ec
+	fromColumn: fact.buyer_key
+	toColumn: dim_don_vi_mua.buyer_key
+
+relationship d4f075f3-404b-5e0b-842b-41f5f5050bf8
+	fromColumn: fact.product_key
+	toColumn: dim_san_pham.product_key
+
+relationship 43c83fcd-27b0-57ac-9791-7e82f794cff8
+	fromColumn: fact.manufacturer_id
+	toColumn: dim_hang.manufacturer_id
+
+relationship 894824c0-1889-59b9-9613-b7ee3c26f5f7
+	fromColumn: fact.origin_key
+	toColumn: dim_xuat_xu.origin_key
+
+relationship 6daa3e0b-09b7-53a6-a815-d63132257396
+	fromColumn: fact.province_key
+	toColumn: dim_tinh.province_key
+
+relationship 996b10b1-81ea-5ce3-98d2-fef3af1640b7
+	fromColumn: fact.contractor_key
+	toColumn: dim_nha_thau.contractor_key
+
+relationship cbbb8ee1-8660-5c6d-ac2f-4d775c6b6c60
+	fromColumn: dim_san_pham.loai_hang_key
+	toColumn: dim_loai_hang.loai_hang_key
+

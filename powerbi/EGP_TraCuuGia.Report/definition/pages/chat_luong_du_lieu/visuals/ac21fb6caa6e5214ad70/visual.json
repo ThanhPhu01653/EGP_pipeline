@@ -1,0 +1,152 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "ac21fb6caa6e5214ad70",
+  "position": {
+    "x": 16,
+    "y": 618,
+    "z": 16000,
+    "height": 446,
+    "width": 1888,
+    "tabOrder": 16000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Dòng sạch là kết quả có giá bình thường, có đơn vị gốc và giá lớn hơn 0; giá tính theo đơn vị gốc, không trộn đơn vị.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "14pt",
+                      "color": "#1F2A37"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Cửa sổ là 12 tháng tính từ ngày dữ liệu mới nhất; dưới 3 kết quả thì mở rộng lên 24, rồi 36 tháng.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "14pt",
+                      "color": "#1F2A37"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Dưới 3 kết quả là chưa đủ dữ liệu để so giá; sản phẩm có model gộp nhiều mã thì chưa đủ điều kiện so giá.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "14pt",
+                      "color": "#1F2A37"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Nhiều đơn vị gốc: giá tính theo đơn vị có nhiều dòng sạch nhất và được ghi rõ dưới thẻ số.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "14pt",
+                      "color": "#1F2A37"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Màu: xanh là tốt, vàng là chú ý, đỏ là cảnh báo, xám là không có dữ liệu; màu luôn đi kèm chữ.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "14pt",
+                      "color": "#1F2A37"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Hạn chế: loại hàng mới phủ khoảng 17% số dòng đã xác định sản phẩm; mặt hàng còn lại tra ở trang Tra theo sản phẩm.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "14pt",
+                      "color": "#1F2A37"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "annotations": [
+    {
+      "name": "key",
+      "value": "explain"
+    },
+    {
+      "name": "kind",
+      "value": "explain"
+    },
+    {
+      "name": "lines",
+      "value": "8"
+    }
+  ]
+}

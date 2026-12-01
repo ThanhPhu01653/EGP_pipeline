@@ -1,0 +1,1022 @@
+/// Bảng chứa các measure (không có dữ liệu); measure xếp theo thư mục hiển thị
+table _Measures
+	lineageTag: 5f65b282-fc75-56dd-b30a-6774225e9620
+
+	/// Ngày đăng kết quả lớn nhất trong bảng giao dịch; dùng làm ngày mốc dự phòng và để đối chiếu với nhật ký chạy.
+	measure 'Ngày dữ liệu cuối trong giao dịch' =
+			VAR k = CALCULATE ( MAX ( fact[date_key] ), REMOVEFILTERS () )
+			RETURN DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 ) )
+		formatString: dd/MM/yyyy
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: e83573d8-72f9-5f05-aed4-c5f4a42f1af6
+
+	/// Ngày dữ liệu mới nhất của lượt chạy thành công gần nhất (latest_data_date trong etl_run_log); nếu nhật ký để trống thì lấy ngày cuối trong giao dịch. Mọi cửa sổ 12/24/36 tháng tính lùi từ ngày này, không phải ngày hôm nay.
+	measure 'Ngày mốc dữ liệu' =
+			VAR d =
+			    MAXX (
+			        TOPN ( 1, FILTER ( ALL ( etl_run_log ), etl_run_log[status] = "success" ), etl_run_log[finished_at], DESC ),
+			        etl_run_log[latest_data_date]
+			    )
+			RETURN IF ( ISBLANK ( d ), [Ngày dữ liệu cuối trong giao dịch], d )
+		formatString: dd/MM/yyyy
+		displayFolder: 1 Giá tham khảo
+		lineageTag: dd1de3c8-09cc-5723-bf4c-cf2522a65e70
+
+	/// Số dòng sạch (giá bình thường, có đơn vị gốc, giá lớn hơn 0) trong 12 tháng tính đến ngày mốc, theo bộ lọc hiện tại; không bị bộ lọc năm ghi đè.
+	measure 'Số dòng sạch 12 tháng' =
+			VAR du = [Đơn vị tính giá]
+			VAR d0 = EDATE ( [Ngày mốc dữ liệu], -12 )
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( fact ),
+			        fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			        REMOVEFILTERS ( dim_thoi_gian ),
+			        dim_thoi_gian[ngay] >= d0
+			    )
+		formatString: #,0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: fc961894-e3de-50b8-b511-e95b227804b3
+
+	/// Số dòng sạch (giá bình thường, có đơn vị gốc, giá lớn hơn 0) trong 24 tháng tính đến ngày mốc, theo bộ lọc hiện tại; không bị bộ lọc năm ghi đè.
+	measure 'Số dòng sạch 24 tháng' =
+			VAR du = [Đơn vị tính giá]
+			VAR d0 = EDATE ( [Ngày mốc dữ liệu], -24 )
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( fact ),
+			        fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			        REMOVEFILTERS ( dim_thoi_gian ),
+			        dim_thoi_gian[ngay] >= d0
+			    )
+		formatString: #,0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: df1b0b3b-cc17-5485-ad96-412f57500cf8
+
+	/// Số dòng sạch (giá bình thường, có đơn vị gốc, giá lớn hơn 0) trong 36 tháng tính đến ngày mốc, theo bộ lọc hiện tại; không bị bộ lọc năm ghi đè.
+	measure 'Số dòng sạch 36 tháng' =
+			VAR du = [Đơn vị tính giá]
+			VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 )
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( fact ),
+			        fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			        REMOVEFILTERS ( dim_thoi_gian ),
+			        dim_thoi_gian[ngay] >= d0
+			    )
+		formatString: #,0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: 77a6b01a-329c-5f6d-8edf-8b2dc0fad635
+
+	/// Cửa sổ thời gian đã dùng: 12 tháng; nếu dưới 3 dòng sạch thì mở rộng 24 tháng, vẫn dưới 3 thì 36 tháng (NĐ 214/2025 cho phép dùng các năm trước khi không có dữ liệu 12 tháng).
+	measure 'Cửa sổ (tháng)' =
+			VAR n12 = [Số dòng sạch 12 tháng]
+			VAR n24 = [Số dòng sạch 24 tháng]
+			RETURN IF ( n12 >= 3, 12, IF ( n24 >= 3, 24, 36 ) )
+		formatString: 0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: 136244d1-cc0e-514f-a0d2-c82eabe22c90
+
+	/// Ngày đầu của cửa sổ đã dùng (ngày mốc lùi 12, 24 hoặc 36 tháng).
+	measure 'Ngày bắt đầu cửa sổ' = EDATE ( [Ngày mốc dữ liệu], -[Cửa sổ (tháng)] )
+		formatString: dd/MM/yyyy
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: 15cd1ea0-5cb0-58ed-9fa5-f7d2723c945f
+
+	/// Đúng khi đang xem đúng một loại hàng thật, hoặc đã tìm theo tên sản phẩm, hãng hoặc model (các ô tìm dùng cột bản sao ten_tim_kiem, ten_tim_hang, model_tim_kiem), hoặc mỗi dòng của bảng là một sản phẩm thuộc các loại hàng đã chọn. Ngoài các trường hợp này các số về giá để trống, để không trộn mọi sản phẩm vào một trung vị và để bảng sản phẩm không phải tính cho hàng trăm nghìn sản phẩm.
+	measure 'Phạm vi hợp lệ' =
+			NOT ISBLANK ( SELECTEDVALUE ( dim_loai_hang[ma_loai_hang] ) )
+			    || ISFILTERED ( dim_san_pham[ten_tim_kiem] )
+			    || ISFILTERED ( dim_san_pham[model_tim_kiem] )
+			    || ISFILTERED ( dim_hang[ten_tim_hang] )
+			    || ( ISFILTERED ( dim_san_pham[product_key] ) && ISCROSSFILTERED ( dim_loai_hang ) )
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: f3e553f2-0ddf-5233-aa17-8215eba73723
+
+	/// Số đơn vị gốc khác nhau trong các dòng sạch 36 tháng của bối cảnh hiện tại (chỉ tính dòng sạch nên dòng không có đơn vị gốc không làm sai kết quả).
+	measure 'Số đơn vị gốc trong phạm vi' =
+			VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 )
+			VAR n =
+			    CALCULATE (
+			        DISTINCTCOUNT ( fact[base_unit] ),
+			        fact[dong_sach] = TRUE (),
+			        REMOVEFILTERS ( dim_thoi_gian ),
+			        dim_thoi_gian[ngay] >= d0
+			    )
+			RETURN COALESCE ( n, 0 )
+		formatString: 0
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: dac36f09-f1f8-5f6e-8243-a2a8dfe07af9
+
+	/// Đơn vị gốc dùng để tính giá trong ngữ cảnh hiện tại: nếu chỉ có một đơn vị gốc có dòng sạch (36 tháng đến ngày mốc) thì lấy đơn vị đó; nếu có nhiều thì lấy đơn vị có NHIỀU DÒNG SẠCH NHẤT, hòa thì theo thứ tự chữ. Không bao giờ trộn đơn vị trong một trung vị. Mọi measure giá dùng chung measure này (không lặp điều kiện); không bị bộ lọc năm, quý, tháng chi phối nên mọi điểm trên trục thời gian dùng cùng một đơn vị.
+	measure 'Đơn vị tính giá' =
+			VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 )
+			VAR dv =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( VALUES ( fact[base_unit] ), REMOVEFILTERS ( dim_thoi_gian ) ),
+			        "n",
+			            CALCULATE (
+			                COUNTROWS ( fact ),
+			                fact[dong_sach] = TRUE (),
+			                REMOVEFILTERS ( dim_thoi_gian ),
+			                dim_thoi_gian[ngay] >= d0
+			            )
+			    )
+			VAR best = TOPN ( 1, FILTER ( dv, [n] > 0 ), [n], DESC, fact[base_unit], ASC )
+			RETURN MAXX ( best, fact[base_unit] )
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: 9eff0ab7-3352-5e69-b486-0cdc78e04486
+
+	/// Đơn vị tính giá của cả loại hàng (bỏ lọc hãng, nhóm nước và nhà thầu): mọi nhóm trong biểu đồ so sánh hãng và nhóm nước dùng chung đơn vị này để so sánh công bằng.
+	measure 'Đơn vị tính giá của loại hàng' = CALCULATE ( [Đơn vị tính giá], REMOVEFILTERS ( dim_hang ), REMOVEFILTERS ( dim_xuat_xu ), REMOVEFILTERS ( dim_nha_thau ) )
+		displayFolder: 2 So sánh hãng và xuất xứ
+		lineageTag: d48fbb28-6f9c-5504-9384-658db1e9363c
+
+	/// Dòng nhỏ dưới thẻ Số lần trúng: ghi đơn vị đang tính; khi loại hàng hoặc sản phẩm có nhiều đơn vị gốc thì nói rõ đơn vị phổ biến nhất được chọn (ngắn để vừa một dòng thẻ) và còn bao nhiêu đơn vị khác (các đơn vị khác xem ở bảng, mỗi đơn vị một dòng).
+	measure 'Ghi chú đơn vị thẻ' =
+			VAR du = [Đơn vị tính giá]
+			VAR n = [Số đơn vị gốc trong phạm vi]
+			RETURN
+			    IF (
+			        ISBLANK ( du ), "",
+			        IF ( n > 1, "theo " & du & ", phổ biến nhất · còn " & ( n - 1 ) & " đơn vị khác", "kết quả hợp lệ" )
+			    )
+		displayFolder: 1 Giá tham khảo\Nhãn hiển thị
+		lineageTag: 10d0386c-2351-5c81-81ed-e065735fc19b
+
+	/// Điều kiện chung để hiện số về giá: đúng phạm vi và có ít nhất một đơn vị gốc có dòng sạch (đơn vị tính giá được tự chọn, không bắt người dùng chọn).
+	measure 'Đủ bối cảnh giá' = [Phạm vi hợp lệ] && NOT ISBLANK ( [Đơn vị tính giá] )
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: 8ff05b7c-e1a5-59d2-8687-a375fcd19a65
+
+	/// Nhãn đơn vị của giá, dạng đ/ml, đ/cái; dùng dưới các thẻ giá để giá luôn ghi kèm đơn vị.
+	measure 'Đơn vị giá' =
+			VAR du = [Đơn vị tính giá]
+			RETURN IF ( ISBLANK ( du ), "", "đ/" & du )
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: 11ca4411-f7a6-5c12-973c-d0113645cc44
+
+	/// Q6: dòng chữ thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước, đủ nghĩa khi đứng một mình; rỗng khi chưa đủ dữ liệu.
+	measure 'Dòng chữ thay đổi 12 tháng' =
+			VAR x = [% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước]
+			RETURN IF ( ISBLANK ( x ), "", "Trung vị 12 tháng gần nhất so với 12 tháng trước: " & FORMAT ( x, "+0.0%;-0.0%;0.0%" ) )
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: bbf748cf-25ef-520d-8960-8e734c4190ab
+
+	/// Q6: dòng chữ chênh giá đơn số lượng lớn so với nhỏ, kèm lưu ý so trên cả loại hàng, chưa tách theo hãng; rỗng khi chưa đủ dữ liệu.
+	measure 'Dòng chữ số lượng lớn so với nhỏ' =
+			VAR x = [% chênh giá mua số lượng lớn so với nhỏ]
+			RETURN IF ( ISBLANK ( x ), "", "Đơn số lượng lớn so với nhỏ: " & FORMAT ( x, "+0.0%;-0.0%;0.0%" ) & " (cả loại hàng, chưa tách hãng)" )
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: 12e6c301-6ece-5852-8e63-a3671ed2896d
+
+	/// Lý do chung khiến thẻ số ở trang Tra giá theo loại hàng trống (một measure dùng cho mọi lớp chữ): chưa chọn một dòng trong Danh mục đang rà; các ô lọc không còn lần trúng nào; không có lần trúng hợp lệ trong 36 tháng. Rỗng khi tính được giá.
+	measure 'Lý do trống (tra theo loại hàng)' =
+			IF (
+			    [Đủ bối cảnh giá], "",
+			    IF (
+			        ISEMPTY ( fact ), "Không có sản phẩm khớp đồng thời các ô đã nhập. Bỏ bớt một ô.",
+			        IF ( NOT [Phạm vi hợp lệ], "Chọn một dòng trong Danh mục đang rà", "Không có lần trúng hợp lệ trong 36 tháng" )
+			    )
+			)
+		displayFolder: 1 Giá tham khảo\Nhãn hiển thị
+		lineageTag: 72f3585a-1fe3-5fc7-8889-f92256d6110e
+
+	/// Lớp chữ giữa vùng biểu đồ ở trang Tra giá theo loại hàng: dùng lý do chung của trang; nếu đã tính được giá mà dưới 3 kết quả thì ghi Dưới 3 kết quả; rỗng khi vẽ được.
+	measure 'Thông báo biểu đồ (tra theo loại hàng)' =
+			VAR ly_do = [Lý do trống (tra theo loại hàng)]
+			RETURN
+			    IF ( ly_do <> "", ly_do, IF ( [Số lần trúng] < 3, "Dưới 3 kết quả", "" ) )
+		displayFolder: 1 Giá tham khảo\Nhãn hiển thị
+		lineageTag: 81319f94-5d1a-541d-8b21-5bba00a592d0
+
+	/// Bằng 1 khi thẻ số có giá trị để hiện; dùng làm bộ lọc cấp thẻ để thẻ trống hẳn (không hiện (Blank)) và lớp chữ lý do nằm gọn trên nền trống.
+	measure 'Thẻ có số liệu' = IF ( NOT ISBLANK ( [Số lần trúng] ), 1 )
+		displayFolder: 1 Giá tham khảo\Nhãn hiển thị
+		lineageTag: 7faad8c7-9a08-5376-bbd1-ca0bf9c3ed08
+
+	/// Ngữ cảnh của trang ẩn Chi tiết loại hàng (đích drill-through từ trang 1): tên loại hàng và đơn vị gốc đang xem, hiện ở thanh trên cùng để người dùng thấy mình đang xem gì (khung Filters bị ẩn). Dùng SELECTEDVALUE trên ma_loai_hang chứ không dùng ISFILTERED: bộ lọc từ trang 1 có thể đến qua cột Loại hàng hiển thị.
+	measure 'Ngữ cảnh loại hàng' =
+			VAR ma = SELECTEDVALUE ( dim_loai_hang[ma_loai_hang] )
+			VAR ten = CONCATENATEX ( VALUES ( dim_loai_hang[Loại hàng hiển thị] ), dim_loai_hang[Loại hàng hiển thị], ", " )
+			VAR dv = CONCATENATEX ( VALUES ( fact[base_unit] ), fact[base_unit], ", " )
+			RETURN IF ( NOT ISBLANK ( ma ), ten & IF ( ISFILTERED ( fact[base_unit] ), " · " & dv, "" ), "" )
+		displayFolder: 1 Giá tham khảo\Nhãn hiển thị
+		lineageTag: df25e279-2838-5854-ab42-38bf696fcede
+
+	/// Lý do chung khiến bảng và biểu đồ ở trang Tra theo sản phẩm trống, dùng cho mọi lớp chữ trên trang: chưa tìm gì thì nhắc nhập; đã chọn nhưng các ô không có sản phẩm nào khớp đồng thời thì nói rõ để bỏ bớt một ô; còn lại rỗng.
+	measure 'Lý do trống (tra theo sản phẩm)' =
+			IF (
+			    NOT [Phạm vi hợp lệ], "Nhập tên, hãng hoặc model để tra",
+			    IF ( ISEMPTY ( fact ), "Không có sản phẩm khớp đồng thời các ô đã nhập. Bỏ bớt một ô.", "" )
+			)
+		displayFolder: 1 Giá tham khảo\Nhãn hiển thị
+		lineageTag: f21778aa-8242-5e20-8413-9044bf1758f0
+
+	/// Lớp chữ giữa vùng biểu đồ ở trang Tra theo sản phẩm và trang Chi tiết loại hàng: dùng lý do chung của trang; nếu đã tính được giá mà dưới 3 kết quả thì ghi Dưới 3 kết quả; rỗng khi vẽ được.
+	measure 'Thông báo biểu đồ (tra theo sản phẩm)' =
+			VAR ly_do = [Lý do trống (tra theo sản phẩm)]
+			RETURN
+			    IF (
+			        ly_do <> "", ly_do,
+			        IF (
+			            NOT [Đủ bối cảnh giá], "Không có lần trúng hợp lệ trong 36 tháng",
+			            IF ( [Số lần trúng] < 3, "Dưới 3 kết quả", "" )
+			        )
+			    )
+		displayFolder: 1 Giá tham khảo\Nhãn hiển thị
+		lineageTag: 3f8f3c4c-768b-5d04-879b-8b4cf38ed3b5
+
+	/// Cờ có sẵn trong v_tra_cuu_loai_hang: đơn vị gốc là bao bì không rõ quy cách (hộp, lọ...), giá không so được với giá theo ml hay test. Lấy nguyên, không tự tính lại; theo toàn quốc, không đổi khi lọc tỉnh.
+	measure 'Cờ đơn vị đóng gói' =
+			IF (
+			    NOT ISBLANK ( [Đơn vị tính giá] ) && NOT ISBLANK ( SELECTEDVALUE ( dim_loai_hang[ma_loai_hang] ) ),
+			    LOOKUPVALUE (
+			        tra_cuu_loai_hang[don_vi_dong_goi],
+			        tra_cuu_loai_hang[ma_loai_hang], SELECTEDVALUE ( dim_loai_hang[ma_loai_hang] ),
+			        tra_cuu_loai_hang[don_vi_goc], [Đơn vị tính giá]
+			    )
+			)
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: 4e03a910-c746-505d-879a-851fa47a8fbc
+
+	/// Cờ có sẵn trong v_tra_cuu_loai_hang: khoảng giá phân tán bất thường (thường do hệ máy đóng và mở lẫn nhau). Lấy nguyên, không tự tính lại; theo toàn quốc, không đổi khi lọc tỉnh.
+	measure 'Cờ khoảng giá chưa đồng nhất' =
+			IF (
+			    NOT ISBLANK ( [Đơn vị tính giá] ) && NOT ISBLANK ( SELECTEDVALUE ( dim_loai_hang[ma_loai_hang] ) ),
+			    LOOKUPVALUE (
+			        tra_cuu_loai_hang[khoang_gia_chua_dong_nhat],
+			        tra_cuu_loai_hang[ma_loai_hang], SELECTEDVALUE ( dim_loai_hang[ma_loai_hang] ),
+			        tra_cuu_loai_hang[don_vi_goc], [Đơn vị tính giá]
+			    )
+			)
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: 9eec929d-2caf-5f11-96c8-af18e71f9405
+
+	/// Cột Đóng gói không rõ quy cách của bảng: chỉ hiện Có khi đơn vị gốc là bao bì không rõ quy cách (cờ có sẵn trong v_tra_cuu_loai_hang); còn lại để trống.
+	measure 'Cờ đóng gói (hiển thị)' = IF ( [Cờ đơn vị đóng gói] = TRUE (), "Có" )
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: 1d1af2e0-6ec2-5fae-85de-654afb57a469
+
+	/// Cột Giá phân tán của bảng: chỉ hiện Có khi khoảng giá chưa đồng nhất (cờ có sẵn trong v_tra_cuu_loai_hang); còn lại để trống.
+	measure 'Cờ khoảng giá (hiển thị)' = IF ( [Cờ khoảng giá chưa đồng nhất] = TRUE (), "Có" )
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: 348c389b-9899-5387-af07-c6925a02e9e9
+
+	/// Bằng 1 khi dòng có ít nhất một kết quả sạch; dùng làm bộ lọc của bảng chính để ẩn dòng không có số liệu.
+	measure 'Hiện dòng' = IF ( [Số lần trúng] > 0, 1, 0 )
+		formatString: 0
+		displayFolder: 1 Giá tham khảo\Điều kiện nền
+		lineageTag: f63cf0e1-d130-5db6-b675-f51294dee7b8
+
+	/// Số kết quả trúng thầu sạch trong cửa sổ đã dùng (NĐ 214/2025: hàng tương tự trong 12 tháng).
+	measure 'Số lần trúng' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR d0 = [Ngày bắt đầu cửa sổ]
+			    RETURN
+			        CALCULATE (
+			            COUNTROWS ( fact ),
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			)
+		formatString: #,0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: 2120bbad-2469-5251-a5a5-6288e8cea23a
+
+	/// Số đơn vị mua (bên mời thầu) khác nhau trong cửa sổ đã dùng; bỏ dòng không xác định.
+	measure 'Số đơn vị mua' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR d0 = [Ngày bắt đầu cửa sổ]
+			    RETURN
+			        CALCULATE (
+			            DISTINCTCOUNT ( fact[buyer_key] ),
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            fact[buyer_key] <> -1,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			)
+		formatString: #,0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: 33116b20-3303-543d-bcdb-131ae6e4fb87
+
+	/// Số nhà thầu khác nhau từng trúng trong cửa sổ đã dùng; bỏ dòng không xác định.
+	measure 'Số nhà thầu' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR d0 = [Ngày bắt đầu cửa sổ]
+			    RETURN
+			        CALCULATE (
+			            DISTINCTCOUNT ( fact[contractor_key] ),
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            fact[contractor_key] <> -1,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			)
+		formatString: #,0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: a2918327-7d18-53e0-a7f5-d7c2a43def74
+
+	/// Số sản phẩm (hãng + model + quy cách) khác nhau trong cửa sổ đã dùng; bỏ dòng chưa xác định sản phẩm.
+	measure 'Số sản phẩm' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR d0 = [Ngày bắt đầu cửa sổ]
+			    RETURN
+			        CALCULATE (
+			            DISTINCTCOUNT ( fact[product_key] ),
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            fact[product_key] <> -1,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			)
+		formatString: #,0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: 46b7d1e2-6660-5089-a5e1-34c4c231d7ee
+
+	/// Số tỉnh khác nhau có đơn vị mua trong cửa sổ đã dùng; bỏ dòng không xác định.
+	measure 'Số tỉnh' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR d0 = [Ngày bắt đầu cửa sổ]
+			    RETURN
+			        CALCULATE (
+			            DISTINCTCOUNT ( fact[province_key] ),
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            fact[province_key] <> -1,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			)
+		formatString: #,0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: 3df09767-7511-527c-b9b1-cd3b30ce5b96
+
+	/// Mức 25% (P25) của giá theo đơn vị gốc trên các dòng sạch trong cửa sổ đã dùng; nội suy tuyến tính như percentile_cont của SQL. Dùng được ở mức loại hàng, nhóm (hãng, nhóm nước) và từng sản phẩm.
+	measure P25 =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR d0 = [Ngày bắt đầu cửa sổ]
+			    VAR t =
+			        CALCULATETABLE (
+			            fact,
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			    RETURN PERCENTILEX.INC ( t, fact[gia_don_vi_goc], 0.25 )
+			)
+		formatString: #,0" đ"
+		displayFolder: 1 Giá tham khảo
+		lineageTag: 3820ee20-88c2-5d87-b4a3-5105eee785c9
+
+	/// Trung vị của giá theo đơn vị gốc trên các dòng sạch trong cửa sổ đã dùng; nội suy tuyến tính như percentile_cont của SQL. Dùng được ở mức loại hàng, nhóm (hãng, nhóm nước) và từng sản phẩm.
+	measure 'Trung vị' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR d0 = [Ngày bắt đầu cửa sổ]
+			    VAR t =
+			        CALCULATETABLE (
+			            fact,
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			    RETURN PERCENTILEX.INC ( t, fact[gia_don_vi_goc], 0.5 )
+			)
+		formatString: #,0" đ"
+		displayFolder: 1 Giá tham khảo
+		lineageTag: 3238c1fb-f43a-5dde-9517-945a88f58941
+
+	/// Mức 75% (P75) của giá theo đơn vị gốc trên các dòng sạch trong cửa sổ đã dùng; nội suy tuyến tính như percentile_cont của SQL. Dùng được ở mức loại hàng, nhóm (hãng, nhóm nước) và từng sản phẩm.
+	measure P75 =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR d0 = [Ngày bắt đầu cửa sổ]
+			    VAR t =
+			        CALCULATETABLE (
+			            fact,
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			    RETURN PERCENTILEX.INC ( t, fact[gia_don_vi_goc], 0.75 )
+			)
+		formatString: #,0" đ"
+		displayFolder: 1 Giá tham khảo
+		lineageTag: e641dc1f-73c3-509f-a9d9-9b24702c7474
+
+	/// P75 chia P25: càng lớn thì khoảng giá càng rộng, nên đọc kèm chi tiết từng sản phẩm.
+	measure 'Hệ số phân tán (P75/P25)' = DIVIDE ( [P75], [P25] )
+		formatString: 0.0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: b483ea99-fd52-509f-a60b-3754da75eda9
+
+	/// Ngày đăng kết quả sạch gần nhất trong cửa sổ đã dùng.
+	measure 'Ngày trúng gần nhất' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR d0 = [Ngày bắt đầu cửa sổ]
+			    VAR k =
+			        CALCULATE (
+			            MAX ( fact[date_key] ),
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			    RETURN IF ( NOT ISBLANK ( k ), DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 ) ) )
+			)
+		formatString: dd/MM/yyyy
+		displayFolder: 1 Giá tham khảo
+		lineageTag: 2cae0c45-e903-5ad6-8e82-74e3fc5ce220
+
+	/// Khoảng cách (ngày) từ lần trúng gần nhất đến ngày mốc dữ liệu.
+	measure 'Số ngày từ lần trúng gần nhất' = IF ( NOT ISBLANK ( [Ngày trúng gần nhất] ), DATEDIFF ( [Ngày trúng gần nhất], [Ngày mốc dữ liệu], DAY ) )
+		formatString: 0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: eb12154f-432d-549d-a7b1-07023026c0a0
+
+	/// Dưới 3 kết quả trong 36 tháng thì ghi Chưa đủ dữ liệu để so giá; từ 3 kết quả trở lên thì Đủ dữ liệu để so giá (mức loại hàng).
+	measure 'Nhãn so giá' =
+			VAR n = [Số lần trúng]
+			RETURN
+			    IF (
+			        [Đủ bối cảnh giá],
+			        IF ( ISBLANK ( n ) || n < 3, "Chưa đủ dữ liệu để so giá", "Đủ dữ liệu để so giá" )
+			    )
+		displayFolder: 1 Giá tham khảo
+		lineageTag: b99443ae-936e-5861-827f-3bdb3d279d2e
+
+	/// Cửa sổ (12, 24 hoặc 36 tháng) đã dùng cho dòng hoặc sản phẩm đang xem; rỗng khi không có kết quả sạch, để bảng tự ẩn dòng không có số liệu.
+	measure 'Cửa sổ đã dùng' = IF ( NOT ISBLANK ( [Số lần trúng] ), [Cửa sổ (tháng)] )
+		formatString: 0
+		displayFolder: 1 Giá tham khảo
+		lineageTag: b9c1d370-783e-5fb7-b289-c2eaf0fd2985
+
+	/// Trung vị giá của một nhóm (một hãng hoặc một nhóm nước sản xuất) trong cửa sổ của cả loại hàng và đơn vị gốc. Nhóm dưới 3 dòng sạch để trống (xem Nhãn nhóm: Ít dữ liệu).
+	measure 'Trung vị nhóm' =
+			IF (
+			    [Đủ bối cảnh giá] && [Số lần trúng của nhóm] >= 3,
+			    VAR du = [Đơn vị tính giá của loại hàng]
+			    VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa sổ của loại hàng] )
+			    VAR t =
+			        CALCULATETABLE (
+			            fact,
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			    RETURN PERCENTILEX.INC ( t, fact[gia_don_vi_goc], 0.5 )
+			)
+		formatString: #,0" đ"
+		displayFolder: 2 So sánh hãng và xuất xứ
+		lineageTag: c69ff247-678d-5f88-861a-3a1c6b9ca018
+
+	/// Trung vị của cả cặp loại hàng và đơn vị gốc (bỏ lọc hãng và nhóm nước), cùng cửa sổ với các nhóm.
+	measure 'Trung vị chung của loại hàng' = CALCULATE ( [Trung vị], REMOVEFILTERS ( dim_hang ), REMOVEFILTERS ( dim_xuat_xu ) )
+		formatString: #,0" đ"
+		displayFolder: 2 So sánh hãng và xuất xứ
+		lineageTag: d577146d-5925-56e0-bd8e-3dce5ad3e235
+
+	/// Số kết quả sạch của một nhóm (một hãng hoặc một nhóm nước sản xuất) trong cửa sổ của cả loại hàng. Nhóm nước sản xuất chỉ để tham khảo, không phải phân nhóm theo TT 57/2025.
+	measure 'Số lần trúng của nhóm' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá của loại hàng]
+			    VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa sổ của loại hàng] )
+			    RETURN
+			        CALCULATE (
+			            COUNTROWS ( fact ),
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			)
+		formatString: #,0
+		displayFolder: 2 So sánh hãng và xuất xứ
+		lineageTag: 05ab0639-2bf9-5bef-b1c6-5531f0ba3990
+
+	/// Số lần trúng của nhóm cộng một phần rất nhỏ theo khóa hãng, chỉ để Top 10 chọn đúng 10 hãng khi nhiều hãng đồng hạng. Không hiển thị.
+	measure 'Điểm xếp hạng hãng' =
+			VAR n = [Số lần trúng của nhóm]
+			RETURN IF ( NOT ISBLANK ( n ), n + MAX ( dim_hang[manufacturer_id] ) / 10000000 )
+		formatString: 0.0000000
+		isHidden
+		displayFolder: 2 So sánh hãng và xuất xứ
+		lineageTag: 8b9278e4-366d-59ca-9f22-c5623b7832b1
+
+	/// Mức 25% (P25) của một nhóm trong cửa sổ của cả loại hàng; dùng làm cận dưới của vạch lỗi trong biểu đồ so sánh. Nhóm dưới 3 dòng để trống.
+	measure 'P25 nhóm' =
+			IF (
+			    [Đủ bối cảnh giá] && [Số lần trúng của nhóm] >= 3,
+			    VAR du = [Đơn vị tính giá của loại hàng]
+			    VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa sổ của loại hàng] )
+			    VAR t =
+			        CALCULATETABLE (
+			            fact,
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			    RETURN PERCENTILEX.INC ( t, fact[gia_don_vi_goc], 0.25 )
+			)
+		formatString: #,0" đ"
+		displayFolder: 2 So sánh hãng và xuất xứ
+		lineageTag: e62d7a53-7e46-5b24-b922-cbf739258ed4
+
+	/// Mức 75% (P75) của một nhóm trong cửa sổ của cả loại hàng; dùng làm cận trên của vạch lỗi trong biểu đồ so sánh. Nhóm dưới 3 dòng để trống.
+	measure 'P75 nhóm' =
+			IF (
+			    [Đủ bối cảnh giá] && [Số lần trúng của nhóm] >= 3,
+			    VAR du = [Đơn vị tính giá của loại hàng]
+			    VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa sổ của loại hàng] )
+			    VAR t =
+			        CALCULATETABLE (
+			            fact,
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			    RETURN PERCENTILEX.INC ( t, fact[gia_don_vi_goc], 0.75 )
+			)
+		formatString: #,0" đ"
+		displayFolder: 2 So sánh hãng và xuất xứ
+		lineageTag: 7941bca3-50f9-50fa-bdc7-3e7f3bf186e9
+
+	/// Nhóm (hãng hoặc nhóm nước) có dưới 3 kết quả sạch trong cửa sổ của loại hàng thì ghi Ít dữ liệu và không có trung vị.
+	measure 'Nhãn nhóm' =
+			VAR n = [Số lần trúng của nhóm]
+			RETURN IF ( [Đủ bối cảnh giá], IF ( ISBLANK ( n ) || n < 3, "Ít dữ liệu", "Đủ dữ liệu" ) )
+		displayFolder: 2 So sánh hãng và xuất xứ
+		lineageTag: 6883a543-6c81-5393-8fb5-efe4a183ffd8
+
+	/// Trung vị của nhóm cao hơn (số dương) hoặc thấp hơn (số âm) bao nhiêu phần trăm so với trung vị chung của loại hàng; cùng một cửa sổ nên so sánh được.
+	measure '% chênh trung vị nhóm so với chung' =
+			VAR g = [Trung vị nhóm]
+			VAR c = [Trung vị chung của loại hàng]
+			RETURN IF ( NOT ISBLANK ( g ) && NOT ISBLANK ( c ) && c <> 0, g / c - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 So sánh hãng và xuất xứ
+		lineageTag: ec839d66-174a-56a0-9b0b-8fa2c8a1fefa
+
+	/// Cửa sổ (12, 24 hoặc 36 tháng) của cả cặp loại hàng và đơn vị gốc, tính khi bỏ lọc hãng, nhóm nước và nhà thầu; mọi nhóm trong biểu đồ so sánh dùng chung cửa sổ này để so sánh công bằng.
+	measure 'Cửa sổ của loại hàng' = CALCULATE ( [Cửa sổ (tháng)], REMOVEFILTERS ( dim_hang ), REMOVEFILTERS ( dim_xuat_xu ), REMOVEFILTERS ( dim_nha_thau ) )
+		formatString: 0
+		displayFolder: 2 So sánh hãng và xuất xứ
+		lineageTag: 40691638-13be-5ff0-91e0-bdd9708fb071
+
+	/// Trung vị giá của dòng sạch trong từng quý (đặt trên trục năm-quý). Quý dưới 3 dòng sạch để trống. Chịu bộ lọc năm của trang; không áp cửa sổ 12/24/36 tháng.
+	measure 'Trung vị theo quý' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit] = du )
+			    RETURN IF ( COUNTROWS ( t ) >= 3, PERCENTILEX.INC ( t, fact[gia_don_vi_goc], 0.5 ) )
+			)
+		formatString: #,0" đ"
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: f4859978-5bc8-5773-8341-a2d459d55c0c
+
+	/// Mức 25% (P25) của giá theo đơn vị gốc trong từng kỳ (quý hoặc tháng) trên trục; kỳ dưới 3 dòng sạch để trống. Dùng trong tooltip của biểu đồ xu hướng.
+	measure 'P25 theo kỳ' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit] = du )
+			    RETURN IF ( COUNTROWS ( t ) >= 3, PERCENTILEX.INC ( t, fact[gia_don_vi_goc], 0.25 ) )
+			)
+		formatString: #,0" đ"
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: b5f8fab9-63e6-5816-a889-5265e64f1f0c
+
+	/// Mức 75% (P75) của giá theo đơn vị gốc trong từng kỳ (quý hoặc tháng) trên trục; kỳ dưới 3 dòng sạch để trống. Dùng trong tooltip của biểu đồ xu hướng.
+	measure 'P75 theo kỳ' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit] = du )
+			    RETURN IF ( COUNTROWS ( t ) >= 3, PERCENTILEX.INC ( t, fact[gia_don_vi_goc], 0.75 ) )
+			)
+		formatString: #,0" đ"
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: 83d1efbd-bca6-52e5-8e4b-d4fc55adcd7e
+
+	/// Trung vị giá của dòng sạch trong từng tháng (đặt trên trục năm-tháng, dùng cho trang chi tiết sản phẩm). Chịu bộ lọc năm của trang.
+	measure 'Trung vị theo tháng' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    RETURN PERCENTILEX.INC ( CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit] = du ), fact[gia_don_vi_goc], 0.5 )
+			)
+		formatString: #,0" đ"
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: d4be8be2-7af5-53ee-874a-72eda092e2d9
+
+	/// Số kết quả sạch (đúng đơn vị tính giá) trong từng kỳ (quý hoặc tháng) trên trục; dùng trong tooltip của biểu đồ xu hướng.
+	measure 'Số lần trúng theo kỳ' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    RETURN CALCULATE ( COUNTROWS ( fact ), fact[dong_sach] = TRUE (), fact[base_unit] = du )
+			)
+		formatString: #,0
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: 1395bd6f-f215-5a4f-8019-bfcd8365c535
+
+	/// Trung vị của 12 tháng gần nhất (tính lùi từ ngày mốc) so với 12 tháng liền trước, theo phần trăm. Để trống nếu một trong hai giai đoạn dưới 3 dòng sạch.
+	measure '% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR m = [Ngày mốc dữ liệu]
+			    VAR d12 = EDATE ( m, -12 )
+			    VAR d24 = EDATE ( m, -24 )
+			    VAR gan =
+			        CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit] = du, REMOVEFILTERS ( dim_thoi_gian ), dim_thoi_gian[ngay] >= d12 )
+			    VAR truoc =
+			        CALCULATETABLE (
+			            fact,
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d24,
+			            dim_thoi_gian[ngay] < d12
+			        )
+			    RETURN
+			        IF (
+			            COUNTROWS ( gan ) >= 3 && COUNTROWS ( truoc ) >= 3,
+			            DIVIDE ( PERCENTILEX.INC ( gan, fact[gia_don_vi_goc], 0.5 ), PERCENTILEX.INC ( truoc, fact[gia_don_vi_goc], 0.5 ) ) - 1
+			        )
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: 9c4854ec-616b-5a52-8b62-4fdc9cb7fecb
+
+	/// Trung vị giá của các đơn mua số lượng lớn (từ P75 của số lượng mua) so với đơn số lượng nhỏ (đến P25), trong cùng loại hàng, đơn vị gốc và cửa sổ đã dùng. Số âm nghĩa là mua nhiều thì rẻ hơn. Để trống nếu thiếu dữ liệu (mỗi nhóm cần từ 3 dòng).
+	measure '% chênh giá mua số lượng lớn so với nhỏ' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = [Đơn vị tính giá]
+			    VAR d0 = [Ngày bắt đầu cửa sổ]
+			    VAR t =
+			        CALCULATETABLE (
+			            fact,
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            fact[so_luong_goc] > 0,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			    VAR q25 = PERCENTILEX.INC ( t, fact[so_luong_goc], 0.25 )
+			    VAR q75 = PERCENTILEX.INC ( t, fact[so_luong_goc], 0.75 )
+			    VAR nho = FILTER ( t, fact[so_luong_goc] <= q25 )
+			    VAR lon = FILTER ( t, fact[so_luong_goc] >= q75 )
+			    RETURN
+			        IF (
+			            q75 > q25 && COUNTROWS ( nho ) >= 3 && COUNTROWS ( lon ) >= 3,
+			            DIVIDE ( PERCENTILEX.INC ( lon, fact[gia_don_vi_goc], 0.5 ), PERCENTILEX.INC ( nho, fact[gia_don_vi_goc], 0.5 ) ) - 1
+			        )
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: b67942ff-8895-5687-8978-eb9f212bdddb
+
+	/// Bằng 1 khi điểm (một lần trúng) thuộc đơn vị tính giá của cả ngữ cảnh; dùng làm bộ lọc của biểu đồ điểm để không vẽ lẫn đơn vị. Đơn vị được tính khi bỏ lọc từng điểm (fact_id).
+	measure 'Cho phép vẽ biểu đồ xu hướng' =
+			VAR du = CALCULATE ( [Đơn vị tính giá], REMOVEFILTERS ( fact[fact_id] ) )
+			RETURN IF ( [Phạm vi hợp lệ] && NOT ISBLANK ( du ) && MAX ( fact[base_unit] ) = du, 1, 0 )
+		formatString: 0
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: 28fa9f84-0333-56b6-94be-c201e424e73b
+
+	/// P25 của cả loại hàng và đơn vị đang chọn (bỏ lọc từng lần trúng); dùng trong tooltip của biểu đồ điểm, vì mỗi điểm chỉ là một lần trúng.
+	measure 'P25 cả loại hàng' = CALCULATE ( [P25], REMOVEFILTERS ( fact[fact_id] ) )
+		formatString: #,0" đ"
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: ff942625-4b31-585c-8e94-bf190a15e1e7
+
+	/// Trung vị của cả loại hàng và đơn vị đang chọn (bỏ lọc từng lần trúng); dùng trong tooltip của biểu đồ điểm, vì mỗi điểm chỉ là một lần trúng.
+	measure 'Trung vị cả loại hàng' = CALCULATE ( [Trung vị], REMOVEFILTERS ( fact[fact_id] ) )
+		formatString: #,0" đ"
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: c41a9038-2b97-52bc-8a1a-d3ea77312d6a
+
+	/// P75 của cả loại hàng và đơn vị đang chọn (bỏ lọc từng lần trúng); dùng trong tooltip của biểu đồ điểm, vì mỗi điểm chỉ là một lần trúng.
+	measure 'P75 cả loại hàng' = CALCULATE ( [P75], REMOVEFILTERS ( fact[fact_id] ) )
+		formatString: #,0" đ"
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: e4fa2c80-50cc-51e6-865c-fa551eb65dd0
+
+	/// Số lần trúng của cả loại hàng và đơn vị đang chọn (bỏ lọc từng lần trúng); dùng trong tooltip của biểu đồ điểm, vì mỗi điểm chỉ là một lần trúng.
+	measure 'Số lần trúng cả loại hàng' = CALCULATE ( [Số lần trúng], REMOVEFILTERS ( fact[fact_id] ) )
+		formatString: #,0
+		displayFolder: 3 Xu hướng và số lượng
+		lineageTag: 7a75a632-f665-54de-bc01-80a72f43c27e
+
+	/// Nhãn cho từng sản phẩm: dưới 3 kết quả thì Chưa đủ dữ liệu để so giá; từ 50% dòng có ô model chứa nhiều mã trở lên thì Chưa đủ điều kiện so giá. Dùng ở mức một sản phẩm.
+	measure 'Nhãn sản phẩm' =
+			VAR n = [Số lần trúng]
+			RETURN
+			    IF (
+			        [Đủ bối cảnh giá],
+			        IF (
+			            ISBLANK ( n ) || n < 3, "Chưa đủ dữ liệu để so giá",
+			            IF ( MAX ( dim_san_pham[ti_le_model_nhieu_ma] ) >= 0.5, "Chưa đủ điều kiện so giá", "Đủ điều kiện so giá" )
+			        )
+			    )
+		displayFolder: 4 Chi tiết sản phẩm
+		lineageTag: 4ad8220d-4bfc-5806-beb6-35c063ad5468
+
+	/// Đơn vị gốc của dòng giao dịch (dấu gạch nếu chưa có đơn vị gốc). Rỗng khi dòng không thuộc bộ lọc hiện tại, nên bảng từng lần trúng chỉ hiện đúng các dòng của loại hàng đã chọn và vẫn hiện cả dòng bị gắn cờ giá.
+	measure 'Đơn vị gốc của dòng' =
+			IF (
+			    [Phạm vi hợp lệ] && NOT ISBLANK ( SELECTEDVALUE ( fact[date_key] ) ),
+			    COALESCE ( SELECTEDVALUE ( fact[base_unit] ), "–" )
+			)
+		displayFolder: 4 Chi tiết sản phẩm
+		lineageTag: 7be2f3a0-98c0-5ca4-98b6-5d78cb728dfe
+
+	/// Ngày đăng kết quả của dòng giao dịch, lấy từ date_key của fact; dùng thay cột ngày của bảng thời gian để bảng từng lần trúng chỉ nhóm theo cột của fact.
+	measure 'Ngày của dòng' =
+			IF (
+			    [Phạm vi hợp lệ],
+			    VAR k = SELECTEDVALUE ( fact[date_key] )
+			    RETURN IF ( k > 0, DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 ) ) )
+			)
+		formatString: dd/MM/yyyy
+		displayFolder: 4 Chi tiết sản phẩm\Cột của bảng
+		lineageTag: 1cf97ec7-47d3-5551-921c-69dd83fc33b6
+
+	/// Tên đơn vị mua của dòng giao dịch (lấy qua quan hệ, không nhóm theo cột của bảng chiều).
+	measure 'Đơn vị mua của dòng' = IF ( [Phạm vi hợp lệ], MAXX ( fact, RELATED ( dim_don_vi_mua[ten_don_vi] ) ) )
+		displayFolder: 4 Chi tiết sản phẩm\Cột của bảng
+		lineageTag: bc7201e6-b07f-5228-9e5b-54d25312652e
+
+	/// Tên tỉnh của dòng giao dịch.
+	measure 'Tỉnh của dòng' = IF ( [Phạm vi hợp lệ], MAXX ( fact, RELATED ( dim_tinh[ten_tinh] ) ) )
+		displayFolder: 4 Chi tiết sản phẩm\Cột của bảng
+		lineageTag: a9f8ec6b-b839-59fd-a61d-398cda516013
+
+	/// Tên nhà thầu trúng của dòng giao dịch (tên hiển thị, đã bỏ hình thức pháp nhân ở đầu tên).
+	measure 'Nhà thầu của dòng' = IF ( [Phạm vi hợp lệ], MAXX ( fact, RELATED ( dim_nha_thau[ten_hien_thi] ) ) )
+		displayFolder: 4 Chi tiết sản phẩm\Cột của bảng
+		lineageTag: 29b23061-eb0b-5fd6-988b-3eee1b5c2347
+
+	/// Tên hiển thị của sản phẩm trong dòng giao dịch.
+	measure 'Sản phẩm của dòng' = IF ( [Phạm vi hợp lệ], MAXX ( fact, RELATED ( dim_san_pham[ten_hien_thi] ) ) )
+		displayFolder: 4 Chi tiết sản phẩm\Cột của bảng
+		lineageTag: d73f08cd-2d23-5656-869c-1078f43edb71
+
+	/// Tên hãng của sản phẩm (lấy qua các dòng giao dịch của sản phẩm), để bảng sản phẩm chỉ nhóm theo cột của dim_san_pham.
+	measure 'Hãng của sản phẩm' = IF ( [Phạm vi hợp lệ], MAXX ( fact, RELATED ( dim_hang[ten_hien_thi] ) ) )
+		displayFolder: 4 Chi tiết sản phẩm\Cột của bảng
+		lineageTag: 046d44e2-094c-58ab-9029-05f82d8a0c66
+
+	/// Số kết quả sạch của một nhà thầu trong cửa sổ của loại hàng hoặc sản phẩm đang xem (cửa sổ tính khi chưa lọc nhà thầu, nên mọi nhà thầu cùng một cửa sổ).
+	measure 'Số lần trúng của nhà thầu' =
+			IF (
+			    [Đủ bối cảnh giá],
+			    VAR du = CALCULATE ( [Đơn vị tính giá], REMOVEFILTERS ( dim_nha_thau ) )
+			    VAR w = CALCULATE ( [Cửa sổ (tháng)], REMOVEFILTERS ( dim_nha_thau ) )
+			    VAR d0 = EDATE ( [Ngày mốc dữ liệu], -w )
+			    RETURN
+			        CALCULATE (
+			            COUNTROWS ( fact ),
+			            fact[dong_sach] = TRUE (), fact[base_unit] = du,
+			            REMOVEFILTERS ( dim_thoi_gian ),
+			            dim_thoi_gian[ngay] >= d0
+			        )
+			)
+		formatString: #,0
+		displayFolder: 4 Chi tiết sản phẩm
+		lineageTag: 583c42f5-2f3d-5a94-990e-9dd1e12ba198
+
+	/// Số lần trúng cộng một phần rất nhỏ theo khóa nhà thầu, chỉ để Top 10 chọn đúng 10 nhà thầu khi nhiều nhà thầu đồng hạng (bộ lọc Top N của Power BI giữ cả các nhà thầu đồng hạng). Không hiển thị.
+	measure 'Điểm xếp hạng nhà thầu' =
+			VAR n = [Số lần trúng của nhà thầu]
+			RETURN IF ( NOT ISBLANK ( n ), n + MAX ( dim_nha_thau[contractor_key] ) / 10000000 )
+		formatString: 0.0000000
+		isHidden
+		displayFolder: 4 Chi tiết sản phẩm
+		lineageTag: f258a625-f97e-56e6-8b0e-0f6a52590b51
+
+	/// Số dòng đã đăng của sản phẩm cộng một phần rất nhỏ theo khóa sản phẩm, chỉ để Top N của bảng Sản phẩm giữ đúng N sản phẩm (Top N của Power BI giữ cả các dòng đồng hạng) và chỉ xếp hạng khi đã có phạm vi tìm. Rẻ hơn nhiều so với tính P25, trung vị cho mọi sản phẩm của một hãng lớn (hãng Roche có hơn 3.000 sản phẩm). Không hiển thị.
+	measure 'Điểm xếp hạng sản phẩm' = IF ( [Phạm vi hợp lệ], COUNTROWS ( fact ) + SELECTEDVALUE ( dim_san_pham[product_key] ) / 10000000 )
+		formatString: 0.0000000
+		isHidden
+		displayFolder: 4 Chi tiết sản phẩm
+		lineageTag: a1b288de-4a27-541a-947d-2685c630bd0b
+
+	/// Số dòng kết quả đã đăng của bối cảnh hiện tại, kể cả dòng bị gắn cờ giá và mọi thời gian; để đối chiếu với bảng từng lần trúng (bảng này không lọc bỏ dòng nào).
+	measure 'Số giao dịch đã đăng (mọi dòng)' = IF ( [Phạm vi hợp lệ], COUNTROWS ( fact ) )
+		formatString: #,0
+		displayFolder: 4 Chi tiết sản phẩm
+		lineageTag: 4622c05c-5f87-5d2d-aaf1-4a07f85bbd79
+
+	/// Tổng số kết quả trúng thầu đang có trong Gold (theo bộ lọc hiện tại).
+	measure 'Tổng số dòng' = COUNTROWS ( fact )
+		formatString: #,0
+		displayFolder: 5 Chất lượng dữ liệu
+		lineageTag: cade712d-9fd5-524a-b833-5ba6f7c14088
+
+	/// Tỷ lệ dòng sạch (giá bình thường, có đơn vị gốc, giá lớn hơn 0) trên tổng số dòng.
+	measure 'Tỷ lệ dòng dùng được để so giá' = DIVIDE ( CALCULATE ( COUNTROWS ( fact ), fact[dong_sach] = TRUE () ), [Tổng số dòng] )
+		formatString: 0.0%
+		displayFolder: 5 Chất lượng dữ liệu
+		lineageTag: edd60657-8e74-5806-81a4-b58c7039a09f
+
+	/// Tỷ lệ dòng đã xác định được sản phẩm (hãng + model + đơn vị) trên tổng số dòng.
+	measure 'Tỷ lệ dòng xác định được sản phẩm' = DIVIDE ( CALCULATE ( COUNTROWS ( fact ), fact[identity_tier] = "identified" ), [Tổng số dòng] )
+		formatString: 0.0%
+		displayFolder: 5 Chất lượng dữ liệu
+		lineageTag: 73dd5117-6089-569d-a7ab-578b892aa665
+
+	/// Đặt cùng cột cờ giá (diễn giải) để xem mỗi loại cờ chiếm bao nhiêu phần trăm số dòng.
+	measure 'Phân bố cờ giá (% tổng số dòng)' = DIVIDE ( COUNTROWS ( fact ), CALCULATE ( COUNTROWS ( fact ), REMOVEFILTERS ( fact[price_flag] ) ) )
+		formatString: 0.0%
+		displayFolder: 5 Chất lượng dữ liệu
+		lineageTag: 2bda9244-c67f-513f-b44b-e51d1887ff89
+
+	/// Trạng thái của lượt chạy pipeline bắt đầu muộn nhất (thành công, lỗi hoặc đang chạy).
+	measure 'Trạng thái lượt chạy gần nhất' =
+			VAR s = MAXX ( TOPN ( 1, ALL ( etl_run_log ), etl_run_log[started_at], DESC ), etl_run_log[status] )
+			RETURN SWITCH ( s, "success", "Thành công", "failed", "Lỗi", "running", "Đang chạy hoặc bị ngắt", s )
+		displayFolder: 5 Chất lượng dữ liệu
+		lineageTag: 9c8c4e4a-ddbb-5bd0-9700-e0f4f543cda2
+
+	/// Thời điểm kết thúc của lượt chạy gần nhất (hoặc lúc bắt đầu nếu chưa kết thúc), giờ Việt Nam.
+	measure 'Thời điểm lượt chạy gần nhất' =
+			MAXX (
+			    TOPN ( 1, ALL ( etl_run_log ), etl_run_log[started_at], DESC ),
+			    IF ( ISBLANK ( etl_run_log[finished_at] ), etl_run_log[started_at], etl_run_log[finished_at] )
+			)
+		formatString: dd/MM/yyyy HH:mm
+		displayFolder: 5 Chất lượng dữ liệu
+		lineageTag: 9f5e0727-cb3c-5ce7-8713-c7b77fce06a7
+
+	/// Thời điểm kết thúc của lượt chạy thành công gần nhất, giờ Việt Nam.
+	measure 'Thời điểm cập nhật gần nhất' = MAXX ( FILTER ( ALL ( etl_run_log ), etl_run_log[status] = "success" ), etl_run_log[finished_at] )
+		formatString: dd/MM/yyyy HH:mm
+		displayFolder: 5 Chất lượng dữ liệu
+		lineageTag: 8a94a8a3-f4a5-585b-8e13-ad1fa538abb2
+
+	/// Số ngày từ ngày mốc dữ liệu đến hôm nay; pipeline chạy hằng tuần nên quá 8 ngày là chậm, quá 14 ngày là lỡ ít nhất một lượt.
+	measure 'Số ngày từ dữ liệu mới nhất' = INT ( TODAY () - [Ngày mốc dữ liệu] )
+		formatString: 0
+		displayFolder: 5 Chất lượng dữ liệu
+		lineageTag: 1b23cafc-110c-56ce-b9e4-b27a79468da2
+
+	/// Dòng chữ ở dải tiêu đề mọi trang: dữ liệu đến ngày nào và cập nhật lúc nào.
+	measure 'Dòng tiêu đề dữ liệu' = "Dữ liệu đến " & FORMAT ( [Ngày mốc dữ liệu], "dd/MM/yyyy" ) & " · cập nhật " & FORMAT ( [Thời điểm cập nhật gần nhất], "HH:mm dd/MM" )
+		displayFolder: 5 Chất lượng dữ liệu
+		lineageTag: 7117e84a-0e74-556e-a6e1-0c6901ce3a17
+
+	/// Số lần trúng dưới 3 thì không đủ dữ liệu; 3 đến 9 thì chú ý (ít, đọc thận trọng); từ 10 trở lên thì tốt. Ngưỡng 3 theo quy tắc nhãn, ngưỡng 10 theo ngưỡng it_du_lieu của loại hàng. Đây là MÀU CHỮ (#1E7F52 tốt, #8A5F00 chú ý, #B42318 cảnh báo, #5B6472 không có dữ liệu; chữ đạt tương phản từ 4,5:1 trên nền trắng).
+	measure 'Màu độ tin cậy' =
+			VAR n = [Số lần trúng]
+			RETURN IF ( ISBLANK ( n ) || n < 3, "#5B6472", IF ( n < 10, "#8A5F00", "#1E7F52" ) )
+		displayFolder: Cảnh báo màu
+		lineageTag: dd7ad61e-9184-5ba7-a328-246d4c2bbec5
+
+	/// Số lần trúng dưới 3 thì không đủ dữ liệu; 3 đến 9 thì chú ý (ít, đọc thận trọng); từ 10 trở lên thì tốt. Ngưỡng 3 theo quy tắc nhãn, ngưỡng 10 theo ngưỡng it_du_lieu của loại hàng. Đây là MÀU NỀN Ô (#E5F4E4, #FDF3D7, #FBEBEB, #F0EFEC), đi cùng màu chữ đậm tương ứng.
+	measure 'Nền độ tin cậy' =
+			VAR n = [Số lần trúng]
+			RETURN IF ( ISBLANK ( n ) || n < 3, "#F0EFEC", IF ( n < 10, "#FDF3D7", "#E5F4E4" ) )
+		displayFolder: Cảnh báo màu
+		lineageTag: 2be6d9ce-bb2a-58fc-8905-64c51ddae711
+
+	/// Có cờ khoảng giá chưa đồng nhất thì cảnh báo (giá phân tán bất thường, đọc từng sản phẩm); có cờ đơn vị đóng gói thì chú ý (bao bì không rõ quy cách); còn lại tốt. Đây là MÀU CHỮ (#1E7F52 tốt, #8A5F00 chú ý, #B42318 cảnh báo, #5B6472 không có dữ liệu; chữ đạt tương phản từ 4,5:1 trên nền trắng).
+	measure 'Màu khoảng giá' =
+			IF (
+			    NOT [Đủ bối cảnh giá], "#5B6472",
+			    IF ( [Cờ khoảng giá chưa đồng nhất] = TRUE (), "#B42318", IF ( [Cờ đơn vị đóng gói] = TRUE (), "#8A5F00", "#1E7F52" ) )
+			)
+		displayFolder: Cảnh báo màu
+		lineageTag: e4b147da-486c-5b1a-b56b-b97ed9a6bece
+
+	/// Có cờ khoảng giá chưa đồng nhất thì cảnh báo (giá phân tán bất thường, đọc từng sản phẩm); có cờ đơn vị đóng gói thì chú ý (bao bì không rõ quy cách); còn lại tốt. Đây là MÀU NỀN Ô (#E5F4E4, #FDF3D7, #FBEBEB, #F0EFEC), đi cùng màu chữ đậm tương ứng.
+	measure 'Nền khoảng giá' =
+			IF (
+			    NOT [Đủ bối cảnh giá], "#F0EFEC",
+			    IF ( [Cờ khoảng giá chưa đồng nhất] = TRUE (), "#FBEBEB", IF ( [Cờ đơn vị đóng gói] = TRUE (), "#FDF3D7", "#E5F4E4" ) )
+			)
+		displayFolder: Cảnh báo màu
+		lineageTag: b1c40cdb-42b7-5db1-b1d5-0bae35fb8f2d
+
+	/// Ô cờ Đóng gói không rõ quy cách: chú ý khi có cờ (giá theo bao bì không so được với giá theo ml hay test); không có cờ thì không tô. Đây là MÀU CHỮ (#1E7F52 tốt, #8A5F00 chú ý, #B42318 cảnh báo, #5B6472 không có dữ liệu; chữ đạt tương phản từ 4,5:1 trên nền trắng).
+	measure 'Màu ô đóng gói' = IF ( [Cờ đơn vị đóng gói] = TRUE (), "#8A5F00" )
+		displayFolder: Cảnh báo màu
+		lineageTag: ebf4a07d-4272-5b27-961b-43eb74c5ffc4
+
+	/// Ô cờ Đóng gói không rõ quy cách: chú ý khi có cờ (giá theo bao bì không so được với giá theo ml hay test); không có cờ thì không tô. Đây là MÀU NỀN Ô (#E5F4E4, #FDF3D7, #FBEBEB, #F0EFEC), đi cùng màu chữ đậm tương ứng.
+	measure 'Nền ô đóng gói' = IF ( [Cờ đơn vị đóng gói] = TRUE (), "#FDF3D7" )
+		displayFolder: Cảnh báo màu
+		lineageTag: a4abec94-891a-5d74-85de-070ec76b74bc
+
+	/// Ô cờ Giá phân tán: cảnh báo khi có cờ (khoảng giá phân tán bất thường, đọc từng sản phẩm); không có cờ thì không tô. Đây là MÀU CHỮ (#1E7F52 tốt, #8A5F00 chú ý, #B42318 cảnh báo, #5B6472 không có dữ liệu; chữ đạt tương phản từ 4,5:1 trên nền trắng).
+	measure 'Màu ô giá phân tán' = IF ( [Cờ khoảng giá chưa đồng nhất] = TRUE (), "#B42318" )
+		displayFolder: Cảnh báo màu
+		lineageTag: 04738cde-5e28-5cc6-b272-735ec8dfd605
+
+	/// Ô cờ Giá phân tán: cảnh báo khi có cờ (khoảng giá phân tán bất thường, đọc từng sản phẩm); không có cờ thì không tô. Đây là MÀU NỀN Ô (#E5F4E4, #FDF3D7, #FBEBEB, #F0EFEC), đi cùng màu chữ đậm tương ứng.
+	measure 'Nền ô giá phân tán' = IF ( [Cờ khoảng giá chưa đồng nhất] = TRUE (), "#FBEBEB" )
+		displayFolder: Cảnh báo màu
+		lineageTag: 3b3a4208-ce34-595f-a9ef-53573c186c5c
+
+	/// Cửa sổ 12 tháng là tốt; phải mở rộng lên 24 hoặc 36 tháng thì chú ý vì dữ liệu cũ hơn mức NĐ 214/2025 nêu. Đây là MÀU CHỮ (#1E7F52 tốt, #8A5F00 chú ý, #B42318 cảnh báo, #5B6472 không có dữ liệu; chữ đạt tương phản từ 4,5:1 trên nền trắng).
+	measure 'Màu cửa sổ' =
+			VAR w = [Cửa sổ (tháng)]
+			RETURN IF ( NOT [Đủ bối cảnh giá], "#5B6472", IF ( w > 12, "#8A5F00", "#1E7F52" ) )
+		displayFolder: Cảnh báo màu
+		lineageTag: 47cbc61f-fa52-57c5-80dd-4e3ec4359d7b
+
+	/// Cửa sổ 12 tháng là tốt; phải mở rộng lên 24 hoặc 36 tháng thì chú ý vì dữ liệu cũ hơn mức NĐ 214/2025 nêu. Đây là MÀU NỀN Ô (#E5F4E4, #FDF3D7, #FBEBEB, #F0EFEC), đi cùng màu chữ đậm tương ứng.
+	measure 'Nền cửa sổ' =
+			VAR w = [Cửa sổ (tháng)]
+			RETURN IF ( NOT [Đủ bối cảnh giá], "#F0EFEC", IF ( w > 12, "#FDF3D7", "#E5F4E4" ) )
+		displayFolder: Cảnh báo màu
+		lineageTag: 9b2ac942-70e7-534c-afc0-01d03fa2f769
+
+	/// Tô từng dòng giao dịch: giá lệch xa trung vị thì cảnh báo; nghi là tổng tiền thì chú ý; chưa đủ dữ liệu cùng sản phẩm hoặc chưa đánh giá được thì không có dữ liệu; giá bình thường thì không tô. Đây là MÀU CHỮ (#1E7F52 tốt, #8A5F00 chú ý, #B42318 cảnh báo, #5B6472 không có dữ liệu; chữ đạt tương phản từ 4,5:1 trên nền trắng).
+	measure 'Màu cờ giá' =
+			SWITCH (
+			    SELECTEDVALUE ( fact[price_flag] ),
+			    "price_outlier", "#B42318",
+			    "suspected_total", "#8A5F00",
+			    "no_group", "#5B6472",
+			    "not_evaluated", "#5B6472",
+			    BLANK ()
+			)
+		displayFolder: Cảnh báo màu
+		lineageTag: cf6460d1-2945-546d-9f5b-e73da5cfefbc
+
+	/// Tô từng dòng giao dịch: giá lệch xa trung vị thì cảnh báo; nghi là tổng tiền thì chú ý; chưa đủ dữ liệu cùng sản phẩm hoặc chưa đánh giá được thì không có dữ liệu; giá bình thường thì không tô. Đây là MÀU NỀN Ô (#E5F4E4, #FDF3D7, #FBEBEB, #F0EFEC), đi cùng màu chữ đậm tương ứng.
+	measure 'Nền cờ giá' =
+			SWITCH (
+			    SELECTEDVALUE ( fact[price_flag] ),
+			    "price_outlier", "#FBEBEB",
+			    "suspected_total", "#FDF3D7",
+			    "no_group", "#F0EFEC",
+			    "not_evaluated", "#F0EFEC",
+			    BLANK ()
+			)
+		displayFolder: Cảnh báo màu
+		lineageTag: 235e6272-029c-5303-bd07-17c5f81e28f9
+
+	/// Quá 8 ngày thì chú ý; quá 14 ngày thì cảnh báo. Pipeline chạy hằng tuần nên quá 14 ngày nghĩa là đã lỡ ít nhất một lượt. Đây là MÀU CHỮ (#1E7F52 tốt, #8A5F00 chú ý, #B42318 cảnh báo, #5B6472 không có dữ liệu; chữ đạt tương phản từ 4,5:1 trên nền trắng).
+	measure 'Màu độ mới dữ liệu' =
+			VAR n = [Số ngày từ dữ liệu mới nhất]
+			RETURN IF ( ISBLANK ( n ), "#5B6472", IF ( n > 14, "#B42318", IF ( n > 8, "#8A5F00", "#1E7F52" ) ) )
+		displayFolder: Cảnh báo màu
+		lineageTag: 6b8af056-8047-54a8-a3b7-475fb6d77a81
+
+	/// Quá 8 ngày thì chú ý; quá 14 ngày thì cảnh báo. Pipeline chạy hằng tuần nên quá 14 ngày nghĩa là đã lỡ ít nhất một lượt. Đây là MÀU NỀN Ô (#E5F4E4, #FDF3D7, #FBEBEB, #F0EFEC), đi cùng màu chữ đậm tương ứng.
+	measure 'Nền độ mới dữ liệu' =
+			VAR n = [Số ngày từ dữ liệu mới nhất]
+			RETURN IF ( ISBLANK ( n ), "#F0EFEC", IF ( n > 14, "#FBEBEB", IF ( n > 8, "#FDF3D7", "#E5F4E4" ) ) )
+		displayFolder: Cảnh báo màu
+		lineageTag: e18eecdd-754b-5856-af78-6e78047ef9ff
+
+	/// Giá tăng trên 10% thì chú ý; giảm trên 10% thì màu xanh dương; còn lại không tô; thiếu dữ liệu thì không có dữ liệu. Không dùng đỏ hay xanh lá vì giá tăng không phải lỗi. Đây là MÀU CHỮ (#1E7F52 tốt, #8A5F00 chú ý, #B42318 cảnh báo, #5B6472 không có dữ liệu; chữ đạt tương phản từ 4,5:1 trên nền trắng).
+	measure 'Màu xu hướng' =
+			VAR x = [% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước]
+			RETURN IF ( ISBLANK ( x ), "#5B6472", IF ( x > 0.1, "#8A5F00", IF ( x < -0.1, "#1F6FB2", BLANK () ) ) )
+		displayFolder: Cảnh báo màu
+		lineageTag: fc798f9d-f9f5-5391-809d-f2fbdd93be1d
+
+	/// Giá tăng trên 10% thì chú ý; giảm trên 10% thì màu xanh dương; còn lại không tô; thiếu dữ liệu thì không có dữ liệu. Không dùng đỏ hay xanh lá vì giá tăng không phải lỗi. Đây là MÀU NỀN Ô (#E5F4E4, #FDF3D7, #FBEBEB, #F0EFEC), đi cùng màu chữ đậm tương ứng.
+	measure 'Nền xu hướng' =
+			VAR x = [% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước]
+			RETURN IF ( ISBLANK ( x ), "#F0EFEC", IF ( x > 0.1, "#FDF3D7", IF ( x < -0.1, "#E6F0FA", BLANK () ) ) )
+		displayFolder: Cảnh báo màu
+		lineageTag: d27d6cfe-09e6-5423-b27e-3032a05c8877
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 8e53ca5e-f6bf-51c1-94b4-f78bc05a0eed
+		summarizeBy: none
+		sourceColumn: Column1
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Column1 = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

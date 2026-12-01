@@ -1,0 +1,59 @@
+/// Loại hàng (tên chung, không hãng) theo luật đã duyệt; khóa -1 là sản phẩm chưa gán loại hàng
+table dim_loai_hang
+	lineageTag: edf003ac-52d5-5d0d-be9e-abea90883921
+
+	column loai_hang_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a11769db-8902-566b-bbb3-21950d4e1453
+		summarizeBy: none
+		sourceColumn: loai_hang_key
+
+	column ma_loai_hang
+		dataType: string
+		lineageTag: c2e9303c-1a67-52c2-a2ea-d623b1bdfe91
+		summarizeBy: none
+		sourceColumn: ma_loai_hang
+
+	column ten_loai_hang
+		dataType: string
+		lineageTag: 938b574e-dcc2-504a-bb3a-83ae58c052aa
+		summarizeBy: none
+		sourceColumn: ten_loai_hang
+
+	column nhom_hang
+		dataType: string
+		lineageTag: 43c2ee03-8123-5bce-a5b5-1b354139c9dc
+		summarizeBy: none
+		sourceColumn: nhom_hang
+
+	column it_du_lieu
+		dataType: boolean
+		isHidden
+		lineageTag: c64bab8b-242f-5e6e-819a-e85050a421c5
+		summarizeBy: none
+		sourceColumn: it_du_lieu
+
+	column 'Loại hàng hiển thị' =
+			IF (
+			    CALCULATE ( COUNTROWS ( dim_loai_hang ), ALLEXCEPT ( dim_loai_hang, dim_loai_hang[ten_loai_hang] ) ) > 1,
+			    dim_loai_hang[ten_loai_hang] & " [" & dim_loai_hang[ma_loai_hang] & "]",
+			    dim_loai_hang[ten_loai_hang]
+			)
+		lineageTag: 45f0dc8b-d5aa-57d6-851b-921734441ab6
+		summarizeBy: none
+
+	partition dim_loai_hang = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "gold", Item = "dim_loai_hang"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"loai_hang_key", "ma_loai_hang", "ten_loai_hang", "nhom_hang", "it_du_lieu"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"loai_hang_key", Int64.Type}, {"ma_loai_hang", type text}, {"ten_loai_hang", type text}, {"nhom_hang", type text}, {"it_du_lieu", type logical}})
+				in
+				    Kieu
+
+	annotation PBI_ResultType = Table
+

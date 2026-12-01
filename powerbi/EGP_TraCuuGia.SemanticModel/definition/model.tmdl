@@ -1,0 +1,29 @@
+model Model
+	culture: vi-VN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["PgServer", "PgDatabase", "fact", "dim_thoi_gian", "dim_san_pham", "dim_loai_hang", "dim_nha_thau", "dim_hang", "dim_don_vi_mua", "dim_tinh", "dim_xuat_xu", "etl_run_log", "tra_cuu_loai_hang", "_Measures"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fact
+ref table dim_thoi_gian
+ref table dim_san_pham
+ref table dim_loai_hang
+ref table dim_nha_thau
+ref table dim_hang
+ref table dim_don_vi_mua
+ref table dim_tinh
+ref table dim_xuat_xu
+ref table etl_run_log
+ref table tra_cuu_loai_hang
+ref table _Measures
+
+ref cultureInfo vi-VN
+

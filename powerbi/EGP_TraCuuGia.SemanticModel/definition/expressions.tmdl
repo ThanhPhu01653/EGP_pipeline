@@ -1,0 +1,12 @@
+/// Máy chủ PostgreSQL (đổi khi chuyển máy). Mặc định máy này: localhost, cổng 5432.
+expression PgServer = "localhost:5432" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d46855b7-a4f4-5d44-8849-57a400323bc4
+
+	annotation PBI_ResultType = Text
+
+/// Tên cơ sở dữ liệu Gold. Tên đăng nhập và mật khẩu nhập trong Power BI Desktop, không lưu trong file.
+expression PgDatabase = "egp_gold" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d3b9ba4b-9a2f-55ae-9979-4fa85f94191e
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,31 @@
+/// Đơn vị mua (bên mời thầu)
+table dim_don_vi_mua
+	lineageTag: bfbff800-a00e-5409-adb1-c06198fe3818
+
+	column buyer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 87ed89ec-5590-5cb1-9dd0-31f1e2090f43
+		summarizeBy: none
+		sourceColumn: buyer_key
+
+	column ten_don_vi
+		dataType: string
+		lineageTag: 833e6999-0749-56e9-af85-512940fca256
+		summarizeBy: none
+		sourceColumn: ten_don_vi
+
+	partition dim_don_vi_mua = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "gold", Item = "dim_don_vi_mua"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"buyer_key", "ten_don_vi"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"buyer_key", Int64.Type}, {"ten_don_vi", type text}})
+				in
+				    Kieu
+
+	annotation PBI_ResultType = Table
+

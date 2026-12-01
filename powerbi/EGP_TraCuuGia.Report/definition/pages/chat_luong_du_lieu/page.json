@@ -1,0 +1,85 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "chat_luong_du_lieu",
+  "displayName": "Chất lượng dữ liệu và phương pháp",
+  "displayOption": "FitToWidth",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "2d2ce031af9c593198c1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "7248e540b05c51e9ace9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "a08dccd794cf58f48837",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "ff7f68fdf63558818dfa",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "cd169748b3c053f7aab4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "65f3efdf8517597f845c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "5281dc06f2b1599dab0b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "aff955476995593f9b2e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "685fcf6488cd5e2abf5e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "2c59f082a680565bb160",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "ba7eed1a872e5abf9396",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "490631d2e962526c8240",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "7d67fad789795d73a9d0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "f4e2721f582e59388df6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6aecdf6599515739a7da",
+      "target": "ac21fb6caa6e5214ad70",
+      "type": "NoFilter"
+    }
+  ]
+}

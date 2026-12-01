@@ -1,0 +1,98 @@
+/// Sản phẩm (hãng + model + quy cách); khóa -1 là dòng chưa xác định sản phẩm
+table dim_san_pham
+	lineageTag: 8db12e7e-7a74-5809-81b0-b09e07935fdd
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f14558ea-8fc1-5f40-bba0-17daf8a066db
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column loai_hang_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 20065b88-5dfd-50c4-9569-2fe5093a5c6a
+		summarizeBy: none
+		sourceColumn: loai_hang_key
+
+	column ten_hien_thi
+		dataType: string
+		lineageTag: dd672739-4cf5-56f2-a066-c2540df70d9c
+		summarizeBy: none
+		sourceColumn: ten_hien_thi
+
+	column ten_hang
+		dataType: string
+		isHidden
+		lineageTag: 7d9b46fa-ddc1-5a38-9b18-37041e9c9eb3
+		summarizeBy: none
+		sourceColumn: ten_hang
+
+	column model_goc
+		dataType: string
+		lineageTag: 295ae9e1-993b-59f5-b5d0-812860689eb5
+		summarizeBy: none
+		sourceColumn: model_goc
+
+	column unit_compare
+		dataType: string
+		lineageTag: 28b63060-9643-5be1-a5d1-cb03afa83133
+		summarizeBy: none
+		sourceColumn: unit_compare
+
+	column base_unit
+		dataType: string
+		isHidden
+		lineageTag: acd2a396-ba2a-5553-be94-718005f7813e
+		summarizeBy: none
+		sourceColumn: base_unit
+
+	column ma_loai_hang
+		dataType: string
+		isHidden
+		lineageTag: 37f79dbe-f48e-5d6a-a0aa-de638d8c19df
+		summarizeBy: none
+		sourceColumn: ma_loai_hang
+
+	column is_generic_model
+		dataType: boolean
+		isHidden
+		lineageTag: b0d15cd8-72e4-5e41-ab80-9655b14372d1
+		summarizeBy: none
+		sourceColumn: is_generic_model
+
+	column ti_le_model_nhieu_ma
+		dataType: double
+		formatString: 0.0%
+		lineageTag: f0ef4fae-ee0a-5b54-b526-687b8c7bd79a
+		summarizeBy: none
+		sourceColumn: ti_le_model_nhieu_ma
+
+	/// Bản sao của tên hiển thị, chỉ dùng cho ô tìm theo tên sản phẩm: để bảng sản phẩm được nhóm theo tên mà không bị tính là đang tìm kiếm.
+	column ten_tim_kiem = dim_san_pham[ten_hien_thi]
+		isHidden
+		lineageTag: fcd44d7a-fc6b-5607-927c-26ebcbafe930
+		summarizeBy: none
+
+	/// Bản sao của model gốc, chỉ dùng cho ô tìm theo model ở trang Tra theo sản phẩm: để bảng sản phẩm nhóm theo model mà không bị tính là đang tìm kiếm.
+	column model_tim_kiem = dim_san_pham[model_goc]
+		isHidden
+		lineageTag: 497bcb29-f340-566c-9da8-d740c172b336
+		summarizeBy: none
+
+	partition dim_san_pham = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "gold", Item = "dim_san_pham"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"product_key", "loai_hang_key", "ten_hien_thi", "ten_hang", "model_goc", "unit_compare", "base_unit", "ma_loai_hang", "is_generic_model", "ti_le_model_nhieu_ma"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"product_key", Int64.Type}, {"loai_hang_key", Int64.Type}, {"ten_hien_thi", type text}, {"ten_hang", type text}, {"model_goc", type text}, {"unit_compare", type text}, {"base_unit", type text}, {"ma_loai_hang", type text}, {"is_generic_model", type logical}, {"ti_le_model_nhieu_ma", type number}})
+				in
+				    Kieu
+
+	annotation PBI_ResultType = Table
+

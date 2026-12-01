@@ -1,0 +1,582 @@
+// KIỂM TRA SỐ SAU REFRESH: so các measure của mô hình với reports/powerbi_check/dap_an.md (tính độc lập bằng SQL trên Gold, loại hàng v5, ngày mốc 28/11/2026).
+// Cách dùng: Home > Refresh (nhập tài khoản PostgreSQL egp lần đầu) > mở DAX query view > Run từng khối EVALUATE (chọn khối, bấm Run selection) hoặc cả file.
+// Cột KẾT QUẢ: KHỚP khi số nguyên bằng nhau tuyệt đối và giá lệch không quá 0,01 (chỉ do làm tròn số thực). LỆCH thì xem các cột pbi_* so với cột kỳ vọng ngay bên cạnh.
+// Đáp án chỉ đúng khi Gold chưa nạp lượt mới: nếu pipeline đã chạy lại (etl.etl_run_log có lượt sau 29/11 22:41) thì chạy lại reports/powerbi_check/dap_an.sql rồi sửa các số kỳ vọng tại đây.
+// Khối 7 chỉ chạy thử (chưa có đáp án để đối chiếu): đọc bằng mắt, xem có lỗi hay không.
+// Lưu ý kỹ thuật: giá trị lấy từ cột của bảng tạm (DATATABLE) phải gán vào VAR rồi mới đưa vào bộ lọc CALCULATE, nếu không DAX báo "Column ... cannot be found".
+
+// ===== Khối 0: tổng quan mô hình =====
+EVALUATE
+ROW (
+    "Tổng số dòng (kỳ vọng 1.031.433 nếu chưa có lượt chạy mới)", [Tổng số dòng],
+    "Dòng price_flag = none (kỳ vọng 472.164)", CALCULATE ( COUNTROWS ( fact ), fact[price_flag] = "none" ),
+    "Dòng sạch (none + có đơn vị gốc + giá > 0)", CALCULATE ( COUNTROWS ( fact ), fact[dong_sach] = TRUE () ),
+    "Ngày mốc dữ liệu (kỳ vọng 28/11/2026)", [Ngày mốc dữ liệu],
+    "Ngày cuối trong giao dịch (kỳ vọng 28/11/2026)", [Ngày dữ liệu cuối trong giao dịch],
+    "Hai ngày trùng nhau?", [Ngày mốc dữ liệu] = [Ngày dữ liệu cuối trong giao dịch],
+    "Dòng không nối được tới ngày (kỳ vọng 0)", COUNTROWS ( FILTER ( fact, ISBLANK ( RELATED ( dim_thoi_gian[ngay] ) ) ) ),
+    "Dòng không nối được tới sản phẩm (kỳ vọng 0)", COUNTROWS ( FILTER ( fact, ISBLANK ( RELATED ( dim_san_pham[product_key] ) ) ) ),
+    "Trung vị khi chưa chọn gì (kỳ vọng rỗng)", [Trung vị],
+    "Số lần trúng khi chưa chọn gì (kỳ vọng rỗng)", [Số lần trúng],
+    "Lý do khi chưa chọn gì (trang 1)", [Lý do trống (tra theo loại hàng)],
+    "Dòng tiêu đề dữ liệu", [Dòng tiêu đề dữ liệu],
+    "Trạng thái lượt chạy gần nhất", [Trạng thái lượt chạy gần nhất],
+    "Số ngày từ dữ liệu mới nhất", [Số ngày từ dữ liệu mới nhất]
+)
+
+// ===== Khối 1: 15 dòng (loại hàng x đơn vị gốc) của dap_an.md, trang 1 =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "ma_loai", STRING, "don_vi", STRING, "cua_so", INTEGER, "so_lan", INTEGER, "so_sp", INTEGER, "so_dvm", INTEGER,
+        "gia_p25", DOUBLE, "gia_tv", DOUBLE, "gia_p75", DOUBLE, "ngay_gan", STRING,
+        {
+            { "SH.CHOL.THUOC_THU", "ml", 12, 161, 43, 144, 3500, 5240, 8829, "27/11/2026" },
+            { "SH.CHOL.THUOC_THU", "hộp", 12, 306, 65, 251, 2022947.5, 2835000, 4200000, "27/11/2026" },
+            { "SH.CHOL.THUOC_THU", "test", 12, 73, 13, 55, 1748, 1749, 2243, "21/11/2026" },
+            { "SH.CHOL.THUOC_THU", "lọ", 12, 5, 2, 4, 122500, 124845, 686700, "17/11/2026" },
+            { "SH.GLU.THUOC_THU", "ml", 12, 170, 47, 148, 2100, 3500, 5880, "27/11/2026" },
+            { "SH.GLU.THUOC_THU", "hộp", 12, 341, 74, 274, 1345000, 2145000, 3869250, "27/11/2026" },
+            { "SH.GLU.THUOC_THU", "test", 12, 83, 15, 61, 1748, 1800, 2771, "21/11/2026" },
+            { "SH.GLU.THUOC_THU", "lọ", 24, 11, 3, 7, 72000, 74000, 153295, "26/08/2026" },
+            { "SH.GLU.THUOC_THU", "cái", 12, 7, 1, 6, 1055, 1083, 1186.5, "12/11/2026" },
+            { "GT.KHAM", "đôi", 12, 563, 56, 410, 1029, 1150, 1400, "27/11/2026" },
+            { "GT.KHAM", "hộp", 12, 4, 2, 2, 81250, 81250, 81437.5, "17/08/2026" },
+            { "GT.KHAM", "cái", 24, 6, 2, 5, 1112.5, 3725, 10867.5, "10/08/2026" },
+            { "GIUONG-BN", "cái", 12, 45, 18, 30, 4000000, 6499500, 8775000, "24/11/2026" },
+            { "DIEN-CHAM", "cái", 12, 55, 7, 55, 1603250, 1800000, 2275000, "25/11/2026" },
+            { "DIEN-CHAM", "máy", 12, 5, 2, 5, 1600000, 1850000, 1942500, "11/11/2026" }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_cua_so", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN CALCULATE ( [Cửa sổ (tháng)], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi ),
+        "pbi_so_lan", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số lần trúng], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi ),
+        "pbi_so_sp", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số sản phẩm], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi ),
+        "pbi_so_dvm", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số đơn vị mua], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi ),
+        "pbi_p25", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN CALCULATE ( [P25], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi ),
+        "pbi_trung_vi", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN CALCULATE ( [Trung vị], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi ),
+        "pbi_p75", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN CALCULATE ( [P75], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi ),
+        "pbi_ngay_gan", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN FORMAT ( CALCULATE ( [Ngày trúng gần nhất], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi ), "dd/MM/yyyy" )
+    )
+RETURN
+    ADDCOLUMNS (
+        _pbi,
+        "KẾT QUẢ",
+            IF (
+                [cua_so] = [pbi_cua_so] && [so_lan] = [pbi_so_lan] && [so_sp] = [pbi_so_sp] && [so_dvm] = [pbi_so_dvm]
+                    && ABS ( [gia_p25] - [pbi_p25] ) <= 0.01 && ABS ( [gia_tv] - [pbi_trung_vi] ) <= 0.01 && ABS ( [gia_p75] - [pbi_p75] ) <= 0.01
+                    && [ngay_gan] = [pbi_ngay_gan],
+                "KHỚP",
+                "LỆCH"
+            )
+    )
+
+// ===== Khối 1b: bảng chính khi chọn 5 loại hàng của bộ đề phải có đúng 15 dòng (14 nếu Gold đã nạp loại hàng v6) =====
+EVALUATE
+ROW (
+    "Số dòng bảng chính khi chọn 5 loại hàng (kỳ vọng 15)",
+    COUNTROWS (
+        SUMMARIZECOLUMNS (
+            dim_loai_hang[ma_loai_hang],
+            fact[base_unit],
+            FILTER ( ALL ( dim_loai_hang[ma_loai_hang] ), dim_loai_hang[ma_loai_hang] IN { "SH.CHOL.THUOC_THU", "SH.GLU.THUOC_THU", "GT.KHAM", "GIUONG-BN", "DIEN-CHAM" } ),
+            "n", [Số lần trúng]
+        )
+    )
+)
+
+// ===== Khối 1c: cờ (đơn vị đóng gói, khoảng giá chưa đồng nhất) và nhãn của 15 dòng trên. Kỳ vọng theo dap_an.md: đóng gói = có ở hộp/lọ (Cholesterol, Glucose) và hộp (găng tay); khoảng giá = không ở cả 15 dòng =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "ma_loai", STRING, "don_vi", STRING, "dong_goi", INTEGER, "khoang_gia", INTEGER,
+        {
+            { "SH.CHOL.THUOC_THU", "ml", 0, 0 }, { "SH.CHOL.THUOC_THU", "hộp", 1, 0 }, { "SH.CHOL.THUOC_THU", "test", 0, 0 }, { "SH.CHOL.THUOC_THU", "lọ", 1, 0 },
+            { "SH.GLU.THUOC_THU", "ml", 0, 0 }, { "SH.GLU.THUOC_THU", "hộp", 1, 0 }, { "SH.GLU.THUOC_THU", "test", 0, 0 }, { "SH.GLU.THUOC_THU", "lọ", 1, 0 }, { "SH.GLU.THUOC_THU", "cái", 0, 0 },
+            { "GT.KHAM", "đôi", 0, 0 }, { "GT.KHAM", "hộp", 1, 0 }, { "GT.KHAM", "cái", 0, 0 },
+            { "GIUONG-BN", "cái", 0, 0 },
+            { "DIEN-CHAM", "cái", 0, 0 }, { "DIEN-CHAM", "máy", 0, 0 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_dong_goi", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN IF ( CALCULATE ( [Cờ đơn vị đóng gói], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi ) = TRUE (), 1, 0 ),
+        "pbi_khoang_gia", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN IF ( CALCULATE ( [Cờ khoảng giá chưa đồng nhất], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi ) = TRUE (), 1, 0 ),
+        "Nhãn", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN CALCULATE ( [Nhãn so giá], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi )
+    )
+RETURN
+    ADDCOLUMNS ( _pbi, "KẾT QUẢ CỜ", IF ( [dong_goi] = [pbi_dong_goi] && [khoang_gia] = [pbi_khoang_gia], "KHỚP", "LỆCH" ) )
+
+// ===== Khối 2: trang 2, Cholesterol / ml: thẻ số (kỳ vọng 161 lần trúng, 144 đơn vị mua, 63 nhà thầu, cửa sổ 12) =====
+EVALUATE
+CALCULATETABLE (
+    ROW (
+        "Số lần trúng (kỳ vọng 161)", [Số lần trúng],
+        "Số đơn vị mua (kỳ vọng 144)", [Số đơn vị mua],
+        "Số nhà thầu (kỳ vọng 63)", [Số nhà thầu],
+        "Cửa sổ (kỳ vọng 12)", [Cửa sổ (tháng)],
+        "Số giao dịch đã đăng, mọi dòng mọi thời gian (nhiều hơn 161)", [Số giao dịch đã đăng (mọi dòng)]
+    ),
+    dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU",
+    fact[base_unit] = "ml"
+)
+
+// ===== Khối 3: trang 2, top 5 nhà thầu của Cholesterol / ml (12 tháng, dòng sạch) =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "ma_nha_thau", STRING, "so_lan", INTEGER,
+        {
+            { "vn0305973476", 13 },
+            { "vn2800588271", 12 },
+            { "vn0312862086", 11 },
+            { "vn0309503658", 9 },
+            { "vn0107622998", 7 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_so_lan", VAR _ma_nha_thau = [ma_nha_thau] RETURN CALCULATE ( [Số lần trúng của nhà thầu], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml", dim_nha_thau[ma_nha_thau] = _ma_nha_thau )
+    )
+RETURN
+    ADDCOLUMNS ( _pbi, "KẾT QUẢ", IF ( [so_lan] = [pbi_so_lan], "KHỚP", "LỆCH" ) )
+
+// ===== Khối 3b: top 5 thực tế của Power BI (đối chiếu bằng mắt với khối 3; nhà thầu thứ 6 có thể hòa 7 lần) =====
+EVALUATE
+TOPN (
+    5,
+    SUMMARIZECOLUMNS (
+        dim_nha_thau[ma_nha_thau],
+        dim_nha_thau[ten_nha_thau],
+        TREATAS ( { "SH.CHOL.THUOC_THU" }, dim_loai_hang[ma_loai_hang] ),
+        TREATAS ( { "ml" }, fact[base_unit] ),
+        "so_lan_nha_thau", [Số lần trúng của nhà thầu]
+    ),
+    [so_lan_nha_thau], DESC,
+    dim_nha_thau[ma_nha_thau], ASC
+)
+
+// ===== Khối 4: trang 2, 3 dòng mẫu mới nhất (cùng ngày thì fact_id lớn hơn trước). Kỳ vọng:
+//   27/11/2026 | Trung Tâm Y tế Huyện Đức Linh | CÔNG TY TNHH THƯƠNG MẠI - DỊCH VỤ VẬN CHUYỂN GIAO NHẬN XUẤT NHẬP KHẨU THỜI ĐẠI MỚI | IB2600583266 | 6.480 | 4.741
+//   27/11/2026 | TRUNG TÂM Y TẾ HUYỆN BÌNH ĐẠI | CÔNG TY TNHH THIẾT BỊ HOÀNG QUÂN | IB2600547408 | 8.000 | 8.500
+//   23/11/2026 | Bệnh viện Phong và Da Liễu tỉnh Sơn La | CÔNG TY TNHH CÔNG NGHỆ Y TẾ ANH KIÊN | IB2600580719 | 3.600 | 7.000 =====
+EVALUATE
+VAR _d0 = EDATE ( [Ngày mốc dữ liệu], -12 )
+RETURN
+    TOPN (
+        3,
+        SELECTCOLUMNS (
+            CALCULATETABLE (
+                fact,
+                fact[dong_sach] = TRUE (),
+                dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU",
+                fact[base_unit] = "ml",
+                dim_thoi_gian[ngay] >= _d0
+            ),
+            "Ngày", RELATED ( dim_thoi_gian[ngay] ),
+            "Đơn vị mua", RELATED ( dim_don_vi_mua[ten_don_vi] ),
+            "Nhà thầu", RELATED ( dim_nha_thau[ten_nha_thau] ),
+            "Mã TBMT", fact[ma_tbmt],
+            "Số lượng (đơn vị gốc)", fact[so_luong_goc],
+            "Giá (đ/đơn vị gốc)", fact[gia_don_vi_goc],
+            "fact_id", fact[fact_id]
+        ),
+        [Ngày], DESC,
+        [fact_id], DESC
+    )
+
+// ===== Khối 5: ô tìm theo tên "túi đựng nước tiểu" (mọi sản phẩm khớp, chưa có loại hàng), mỗi đơn vị gốc một dòng =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "don_vi", STRING, "cua_so", INTEGER, "so_lan", INTEGER, "so_sp", INTEGER, "so_dvm", INTEGER,
+        "gia_p25", DOUBLE, "gia_tv", DOUBLE, "gia_p75", DOUBLE,
+        {
+            { "cái", 12, 330, 23, 319, 4551.75, 5162.5, 5880 },
+            { "túi", 12, 17, 3, 16, 4850, 5250, 5600 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_cua_so", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Cửa sổ (tháng)], FILTER ( ALL ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "túi đựng nước tiểu", dim_san_pham[ten_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_so_lan", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số lần trúng], FILTER ( ALL ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "túi đựng nước tiểu", dim_san_pham[ten_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_so_sp", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số sản phẩm], FILTER ( ALL ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "túi đựng nước tiểu", dim_san_pham[ten_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_so_dvm", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số đơn vị mua], FILTER ( ALL ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "túi đựng nước tiểu", dim_san_pham[ten_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_p25", VAR _don_vi = [don_vi] RETURN CALCULATE ( [P25], FILTER ( ALL ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "túi đựng nước tiểu", dim_san_pham[ten_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_trung_vi", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Trung vị], FILTER ( ALL ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "túi đựng nước tiểu", dim_san_pham[ten_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_p75", VAR _don_vi = [don_vi] RETURN CALCULATE ( [P75], FILTER ( ALL ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "túi đựng nước tiểu", dim_san_pham[ten_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi )
+    )
+RETURN
+    ADDCOLUMNS (
+        _pbi,
+        "KẾT QUẢ",
+            IF (
+                [cua_so] = [pbi_cua_so] && [so_lan] = [pbi_so_lan] && [so_sp] = [pbi_so_sp] && [so_dvm] = [pbi_so_dvm]
+                    && ABS ( [gia_p25] - [pbi_p25] ) <= 0.01 && ABS ( [gia_tv] - [pbi_trung_vi] ) <= 0.01 && ABS ( [gia_p75] - [pbi_p75] ) <= 0.01,
+                "KHỚP",
+                "LỆCH"
+            )
+    )
+
+// ===== Khối 6: Q5, Cholesterol / ml theo nhóm nước sản xuất. Luật mới: mọi nhóm dùng cửa sổ của cả cặp loại hàng + đơn vị gốc (12 tháng), nhóm dưới 3 dòng là "Ít dữ liệu".
+// Bốn nhóm đầu có đáp án (dap_an.md, từ gold.v_gia_theo_nhom_nuoc; cửa sổ 12 tháng nên trùng luật mới). Nhóm "Chưa xác định": dap_an.md dùng cửa sổ riêng 24 tháng (7 dòng) nên KHÔNG so được, chỉ để tham khảo. =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "nhom", STRING, "kiem", INTEGER, "cua_so", INTEGER, "so_lan", INTEGER, "gia_p25", DOUBLE, "gia_tv", DOUBLE, "gia_p75", DOUBLE,
+        {
+            { "EU ngoài G7", 1, 12, 70, 3447.5, 4800, 6402.75 },
+            { "G7", 1, 12, 61, 3929, 6800, 9104 },
+            { "Khác", 1, 12, 20, 3045, 5177, 7800 },
+            { "Trung Quốc", 1, 12, 9, 7200, 7800, 8000 },
+            { "Chưa xác định", 0, 12, 0, 0, 0, 0 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_cua_so", VAR _nhom = [nhom] RETURN CALCULATE ( [Cửa sổ của loại hàng], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml", dim_xuat_xu[nhom_nuoc_sx] = _nhom ),
+        "pbi_so_lan", VAR _nhom = [nhom] RETURN CALCULATE ( [Số lần trúng của nhóm], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml", dim_xuat_xu[nhom_nuoc_sx] = _nhom ),
+        "pbi_p25", VAR _nhom = [nhom] RETURN CALCULATE ( [P25 nhóm], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml", dim_xuat_xu[nhom_nuoc_sx] = _nhom ),
+        "pbi_trung_vi", VAR _nhom = [nhom] RETURN CALCULATE ( [Trung vị nhóm], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml", dim_xuat_xu[nhom_nuoc_sx] = _nhom ),
+        "pbi_p75", VAR _nhom = [nhom] RETURN CALCULATE ( [P75 nhóm], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml", dim_xuat_xu[nhom_nuoc_sx] = _nhom ),
+        "pbi_nhan", VAR _nhom = [nhom] RETURN CALCULATE ( [Nhãn nhóm], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml", dim_xuat_xu[nhom_nuoc_sx] = _nhom ),
+        "pbi_chenh_so_voi_chung", VAR _nhom = [nhom] RETURN CALCULATE ( [% chênh trung vị nhóm so với chung], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml", dim_xuat_xu[nhom_nuoc_sx] = _nhom )
+    )
+RETURN
+    ADDCOLUMNS (
+        _pbi,
+        "KẾT QUẢ",
+            IF (
+                [kiem] = 0, "THAM KHẢO (không có đáp án cùng cửa sổ)",
+                IF (
+                    [cua_so] = [pbi_cua_so] && [so_lan] = [pbi_so_lan]
+                        && ABS ( [gia_p25] - [pbi_p25] ) <= 0.01 && ABS ( [gia_tv] - [pbi_trung_vi] ) <= 0.01 && ABS ( [gia_p75] - [pbi_p75] ) <= 0.01,
+                    "KHỚP",
+                    "LỆCH"
+                )
+            )
+    )
+
+// ===== Khối 6b: Q5 theo HÃNG, Đè lưỡi gỗ (DE-LUOI) / cái so với SQL độc lập (reports/powerbi_check/kiem_q5_de_luoi.sql). Cửa sổ 12 tháng. B. Braun 8,68 triệu đ là DỮ LIỆU THẬT trong gold (dụng cụ đè lưỡi giá triệu đồng lẫn vào loại hàng), không phải lỗi measure.
+// kiem = 0: nhóm dưới 3 dòng, kỳ vọng trung vị rỗng và nhãn "Ít dữ liệu". =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "hang", STRING, "kiem", INTEGER, "so_lan", INTEGER, "gia_p25", DOUBLE, "gia_tv", DOUBLE, "gia_p75", DOUBLE,
+        {
+            { "Tanaphar", 1, 115, 260, 285, 315 },
+            { "Hoàng Sơn", 1, 71, 253.5, 280, 300 },
+            { "Đất Việt Thành", 1, 34, 236.25, 246.5, 279 },
+            { "Lạc Việt", 1, 21, 273, 315, 378 },
+            { "Dược phẩm và Thiết bị y tế An Phú", 1, 14, 250.5, 262.5, 318 },
+            { "Usasen", 1, 7, 212.5, 220, 234.5 },
+            { "An Phú", 1, 6, 254, 266.5, 338.25 },
+            { "DP và thiết bị y tế An Phú", 1, 5, 221, 238, 268 },
+            { "CỔ PHÂN DƯỢC PHẨM VÀ THIẾT BỊ Y TẾ AN PHÚ", 1, 4, 298.5, 318, 341.25 },
+            { "Simaeco Traders", 1, 3, 44450, 49000, 50960 },
+            { "B. Braun", 1, 3, 8681903, 8681904, 9226176 },
+            { "Prime Tech Surgico", 0, 1, 55000, 55000, 55000 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_so_lan", VAR _hang = [hang] RETURN CALCULATE ( [Số lần trúng của nhóm], dim_loai_hang[ma_loai_hang] = "DE-LUOI", fact[base_unit] = "cái", dim_hang[ten_hien_thi] = _hang ),
+        "pbi_p25", VAR _hang = [hang] RETURN CALCULATE ( [P25 nhóm], dim_loai_hang[ma_loai_hang] = "DE-LUOI", fact[base_unit] = "cái", dim_hang[ten_hien_thi] = _hang ),
+        "pbi_tv", VAR _hang = [hang] RETURN CALCULATE ( [Trung vị nhóm], dim_loai_hang[ma_loai_hang] = "DE-LUOI", fact[base_unit] = "cái", dim_hang[ten_hien_thi] = _hang ),
+        "pbi_p75", VAR _hang = [hang] RETURN CALCULATE ( [P75 nhóm], dim_loai_hang[ma_loai_hang] = "DE-LUOI", fact[base_unit] = "cái", dim_hang[ten_hien_thi] = _hang ),
+        "pbi_nhan", VAR _hang = [hang] RETURN CALCULATE ( [Nhãn nhóm], dim_loai_hang[ma_loai_hang] = "DE-LUOI", fact[base_unit] = "cái", dim_hang[ten_hien_thi] = _hang )
+    )
+RETURN
+    ADDCOLUMNS ( _pbi, "KẾT QUẢ", IF ( IF ( [kiem] = 0, ISBLANK ( [pbi_tv] ) && [pbi_nhan] = "Ít dữ liệu", [so_lan] = [pbi_so_lan] && ABS ( [gia_p25] - [pbi_p25] ) <= 0.01 && ABS ( [gia_tv] - [pbi_tv] ) <= 0.01 && ABS ( [gia_p75] - [pbi_p75] ) <= 0.01 ), "KHỚP", "LỆCH" ) )
+
+// ===== Khối 6c: Q5 theo NHÓM NƯỚC, Đè lưỡi gỗ (DE-LUOI) / cái so với SQL độc lập. G7 = chỉ B. Braun (3 dòng); Khác = Pakistan (Prime Tech, Simaeco); Chưa xác định chỉ 2 dòng nên "Ít dữ liệu". =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "nhom", STRING, "kiem", INTEGER, "so_lan", INTEGER, "gia_p25", DOUBLE, "gia_tv", DOUBLE, "gia_p75", DOUBLE,
+        {
+            { "Việt Nam", 1, 275, 250, 280, 310 },
+            { "Khác", 1, 4, 46725, 50960, 53440 },
+            { "G7", 1, 3, 8681903, 8681904, 9226176 },
+            { "Chưa xác định", 0, 2, 235.5, 238, 240.5 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_so_lan", VAR _nhom = [nhom] RETURN CALCULATE ( [Số lần trúng của nhóm], dim_loai_hang[ma_loai_hang] = "DE-LUOI", fact[base_unit] = "cái", dim_xuat_xu[nhom_nuoc_sx] = _nhom ),
+        "pbi_p25", VAR _nhom = [nhom] RETURN CALCULATE ( [P25 nhóm], dim_loai_hang[ma_loai_hang] = "DE-LUOI", fact[base_unit] = "cái", dim_xuat_xu[nhom_nuoc_sx] = _nhom ),
+        "pbi_tv", VAR _nhom = [nhom] RETURN CALCULATE ( [Trung vị nhóm], dim_loai_hang[ma_loai_hang] = "DE-LUOI", fact[base_unit] = "cái", dim_xuat_xu[nhom_nuoc_sx] = _nhom ),
+        "pbi_p75", VAR _nhom = [nhom] RETURN CALCULATE ( [P75 nhóm], dim_loai_hang[ma_loai_hang] = "DE-LUOI", fact[base_unit] = "cái", dim_xuat_xu[nhom_nuoc_sx] = _nhom ),
+        "pbi_nhan", VAR _nhom = [nhom] RETURN CALCULATE ( [Nhãn nhóm], dim_loai_hang[ma_loai_hang] = "DE-LUOI", fact[base_unit] = "cái", dim_xuat_xu[nhom_nuoc_sx] = _nhom )
+    )
+RETURN
+    ADDCOLUMNS ( _pbi, "KẾT QUẢ", IF ( IF ( [kiem] = 0, ISBLANK ( [pbi_tv] ) && [pbi_nhan] = "Ít dữ liệu", [so_lan] = [pbi_so_lan] && ABS ( [gia_p25] - [pbi_p25] ) <= 0.01 && ABS ( [gia_tv] - [pbi_tv] ) <= 0.01 && ABS ( [gia_p75] - [pbi_p75] ) <= 0.01 ), "KHỚP", "LỆCH" ) )
+
+// ===== Khối 6d: đúng thứ biểu đồ Q5 sẽ vẽ (SUMMARIZECOLUMNS theo hãng và theo nhóm nước, bộ lọc DE-LUOI + cái). Đọc bằng mắt, đối chiếu với bảng ở khối 6b, 6c =====
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_hang[ten_hien_thi],
+    TREATAS ( { "DE-LUOI" }, dim_loai_hang[ma_loai_hang] ),
+    TREATAS ( { "cái" }, fact[base_unit] ),
+    "so_lan_nhom", [Số lần trúng của nhóm],
+    "trung_vi_nhom", [Trung vị nhóm],
+    "nhan", [Nhãn nhóm]
+)
+ORDER BY [so_lan_nhom] DESC
+
+// ===== Khối 6e: như 6d nhưng theo nhóm nước sản xuất =====
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_xuat_xu[nhom_nuoc_sx],
+    TREATAS ( { "DE-LUOI" }, dim_loai_hang[ma_loai_hang] ),
+    TREATAS ( { "cái" }, fact[base_unit] ),
+    "so_lan_nhom", [Số lần trúng của nhóm],
+    "trung_vi_nhom", [Trung vị nhóm],
+    "nhan", [Nhãn nhóm]
+)
+ORDER BY [so_lan_nhom] DESC
+
+// ===== Khối 9: Top 10 nhà thầu và Top 10 hãng phải trả đúng 10 dòng dù có đồng hạng (LDL-Cholesterol / ml; kỳ vọng 10 và 10) =====
+EVALUATE
+VAR _f1 = TREATAS ( { "Thuốc thử LDL-Cholesterol" }, dim_loai_hang[Loại hàng hiển thị] )
+VAR _f2 = TREATAS ( { "ml" }, fact[base_unit] )
+VAR _nt = TOPN ( 10, SUMMARIZECOLUMNS ( dim_nha_thau[ten_hien_thi], _f1, _f2, "d", [Điểm xếp hạng nhà thầu] ), [d], DESC )
+VAR _hang = TOPN ( 10, SUMMARIZECOLUMNS ( dim_hang[ten_hien_thi], _f1, _f2, "d", [Điểm xếp hạng hãng] ), [d], DESC )
+RETURN
+    ROW ( "Top nhà thầu (kỳ vọng 10)", COUNTROWS ( _nt ), "Top hãng (kỳ vọng 10)", COUNTROWS ( _hang ) )
+
+// ===== Khối 10: tên hiển thị của nhà thầu (bỏ hình thức pháp nhân ở đầu tên; tên Liên danh và Cửa hàng giữ nguyên) =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "goc", STRING, "kv", STRING,
+        {
+            { "CÔNG TY TNHH THIẾT BỊ VẠN AN", "THIẾT BỊ VẠN AN" },
+            { "CÔNG TY CỔ PHẦN THIẾT BỊ VẬT TƯ Y TẾ THANH HÓA", "THIẾT BỊ VẬT TƯ Y TẾ THANH HÓA" },
+            { "Công ty TNHH Công nghệ B2K", "Công nghệ B2K" },
+            { "CÔNG TY TNHH THƯƠNG MẠI - DỊCH VỤ VẬN CHUYỂN GIAO NHẬN XUẤT NHẬP KHẨU THỜI ĐẠI MỚI", "THƯƠNG MẠI - DỊCH VỤ VẬN CHUYỂN GIAO NHẬN XUẤT NHẬP KHẨU THỜI ĐẠI MỚI" },
+            { "Liên danh Đồng Thanh - NQ", "Liên danh Đồng Thanh - NQ" },
+            { "CỬA HÀNG TÂN HỒNG ANH", "CỬA HÀNG TÂN HỒNG ANH" }
+        }
+    )
+VAR _pbi = ADDCOLUMNS ( _dapan, "pbi", VAR _g = [goc] RETURN LOOKUPVALUE ( dim_nha_thau[ten_hien_thi], dim_nha_thau[ten_nha_thau], _g ) )
+RETURN
+    ADDCOLUMNS ( _pbi, "KẾT QUẢ", IF ( [kv] = [pbi], "KHỚP", "LỆCH" ) )
+
+// ===== Khối 10b: tên hiển thị không được rỗng; còn bao nhiêu tên vẫn bắt đầu bằng hình thức pháp nhân =====
+EVALUATE
+ROW (
+    "Số nhà thầu", COUNTROWS ( dim_nha_thau ),
+    "Tên hiển thị rỗng (kỳ vọng 0)", COUNTROWS ( FILTER ( dim_nha_thau, LEN ( dim_nha_thau[ten_hien_thi] ) = 0 ) ),
+    "Tên hiển thị còn bắt đầu bằng CÔNG TY / CTY / TNHH", COUNTROWS ( FILTER ( dim_nha_thau, LEFT ( UPPER ( dim_nha_thau[ten_hien_thi] ), 7 ) = "CÔNG TY" || LEFT ( UPPER ( dim_nha_thau[ten_hien_thi] ), 4 ) = "CTY " || LEFT ( UPPER ( dim_nha_thau[ten_hien_thi] ), 5 ) = "TNHH " ) ),
+    "Tên đổi so với tên gốc", COUNTROWS ( FILTER ( dim_nha_thau, dim_nha_thau[ten_hien_thi] <> dim_nha_thau[ten_nha_thau] ) )
+)
+
+// ===== Khối 7a: Q6 chạy thử, Cholesterol / ml (CHƯA có đáp án để đối chiếu; chỉ xem có lỗi không và số có hợp lý không) =====
+EVALUATE
+CALCULATETABLE (
+    ROW (
+        "Trung vị 12 tháng", [Trung vị],
+        "% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước", [% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước],
+        "% chênh giá số lượng lớn so với nhỏ", [% chênh giá mua số lượng lớn so với nhỏ],
+        "Cho phép vẽ biểu đồ xu hướng (kỳ vọng 1)", [Cho phép vẽ biểu đồ xu hướng],
+        "Màu xu hướng", [Màu xu hướng],
+        "Màu độ tin cậy (kỳ vọng chữ xanh #1E7F52)", [Màu độ tin cậy],
+        "Màu cửa sổ (kỳ vọng chữ xanh #1E7F52)", [Màu cửa sổ],
+        "Màu khoảng giá (kỳ vọng chữ xanh #1E7F52)", [Màu khoảng giá]
+    ),
+    dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU",
+    fact[base_unit] = "ml"
+)
+
+// ===== Khối 7b: Q6 chạy thử, trung vị theo quý của Cholesterol / ml =====
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_thoi_gian[Năm quý],
+    dim_thoi_gian[Năm quý sắp xếp],
+    TREATAS ( { "SH.CHOL.THUOC_THU" }, dim_loai_hang[ma_loai_hang] ),
+    TREATAS ( { "ml" }, fact[base_unit] ),
+    "Trung vị theo quý", [Trung vị theo quý],
+    "Số lần trúng theo kỳ", [Số lần trúng theo kỳ]
+)
+ORDER BY dim_thoi_gian[Năm quý sắp xếp]
+
+// ===== Khối 8: Q6 so với SQL độc lập (reports/powerbi_check/dap_an_q6.sql, kết quả dap_an_q6_ketqua.txt). Sai số cho phép 0,00001 (SQL làm tròn 6 chữ số) =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "ma_loai", STRING, "don_vi", STRING, "kv_thay_doi", DOUBLE, "kv_lon_nho", DOUBLE,
+        {
+            { "SH.CHOL.THUOC_THU", "ml", 0.085785, 0.1875 },
+            { "SH.GLU.THUOC_THU", "ml", 0.166667, 0.172043 },
+            { "GT.KHAM", "đôi", -0.004329, -0.270386 },
+            { "GIUONG-BN", "cái", 0.111026, 0.615 },
+            { "DIEN-CHAM", "cái", 0, -0.216146 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_thay_doi", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN CALCULATE ( [% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi ),
+        "pbi_lon_nho", VAR _ma_loai = [ma_loai] VAR _don_vi = [don_vi] RETURN CALCULATE ( [% chênh giá mua số lượng lớn so với nhỏ], dim_loai_hang[ma_loai_hang] = _ma_loai, fact[base_unit] = _don_vi )
+    )
+RETURN
+    ADDCOLUMNS (
+        _pbi,
+        "KẾT QUẢ", IF ( ABS ( [kv_thay_doi] - [pbi_thay_doi] ) <= 0.00001 && ABS ( [kv_lon_nho] - [pbi_lon_nho] ) <= 0.00001, "KHỚP", "LỆCH" )
+    )
+
+// ===== Khối 11a: trang Tra theo sản phẩm, sản phẩm KHÔNG có loại hàng: tìm model 09175130190 rồi chọn dòng product_key 151708 (Chất hiệu chuẩn CA 72-4, Roche Diagnostics, hộp). Đáp án: dap_an_tra_theo_san_pham.sql nhóm A. =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "don_vi", STRING, "cua_so", INTEGER, "so_lan", INTEGER, "so_sp", INTEGER, "so_dvm", INTEGER, "so_nt", INTEGER,
+        "gia_p25", DOUBLE, "gia_tv", DOUBLE, "gia_p75", DOUBLE,
+        {
+            { "hộp", 12, 40, 1, 39, 11, 1844310, 1844310, 1844310 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_cua_so", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Cửa sổ (tháng)], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), dim_san_pham[product_key] = 151708, fact[base_unit] = _don_vi ),
+        "pbi_so_lan", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số lần trúng], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), dim_san_pham[product_key] = 151708, fact[base_unit] = _don_vi ),
+        "pbi_so_sp", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số sản phẩm], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), dim_san_pham[product_key] = 151708, fact[base_unit] = _don_vi ),
+        "pbi_so_dvm", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số đơn vị mua], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), dim_san_pham[product_key] = 151708, fact[base_unit] = _don_vi ),
+        "pbi_so_nt", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số nhà thầu], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), dim_san_pham[product_key] = 151708, fact[base_unit] = _don_vi ),
+        "pbi_p25", VAR _don_vi = [don_vi] RETURN CALCULATE ( [P25], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), dim_san_pham[product_key] = 151708, fact[base_unit] = _don_vi ),
+        "pbi_trung_vi", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Trung vị], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), dim_san_pham[product_key] = 151708, fact[base_unit] = _don_vi ),
+        "pbi_p75", VAR _don_vi = [don_vi] RETURN CALCULATE ( [P75], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), dim_san_pham[product_key] = 151708, fact[base_unit] = _don_vi )
+    )
+RETURN
+    ADDCOLUMNS (
+        _pbi,
+        "KẾT QUẢ", IF ( [cua_so] = [pbi_cua_so] && [so_lan] = [pbi_so_lan] && [so_sp] = [pbi_so_sp] && [so_dvm] = [pbi_so_dvm] && [so_nt] = [pbi_so_nt] && ABS ( [gia_p25] - [pbi_p25] ) <= 0.01 && ABS ( [gia_tv] - [pbi_trung_vi] ) <= 0.01 && ABS ( [gia_p75] - [pbi_p75] ) <= 0.01, "KHỚP", "LỆCH" )
+    )
+
+// ===== Khối 11b: ô tìm theo model 09175130190, mỗi đơn vị gốc một dòng (hai sản phẩm khác đơn vị: ml và hộp). Đáp án: nhóm B. =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "don_vi", STRING, "cua_so", INTEGER, "so_lan", INTEGER, "so_sp", INTEGER, "so_dvm", INTEGER, "so_nt", INTEGER,
+        "gia_p25", DOUBLE, "gia_tv", DOUBLE, "gia_p75", DOUBLE,
+        {
+            { "ml", 12, 41, 1, 40, 13, 461078, 461078, 461078 },
+            { "hộp", 12, 40, 1, 39, 11, 1844310, 1844310, 1844310 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_cua_so", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Cửa sổ (tháng)], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_so_lan", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số lần trúng], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_so_sp", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số sản phẩm], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_so_dvm", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số đơn vị mua], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_so_nt", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số nhà thầu], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_p25", VAR _don_vi = [don_vi] RETURN CALCULATE ( [P25], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_trung_vi", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Trung vị], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_p75", VAR _don_vi = [don_vi] RETURN CALCULATE ( [P75], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ), fact[base_unit] = _don_vi )
+    )
+RETURN
+    ADDCOLUMNS (
+        _pbi,
+        "KẾT QUẢ", IF ( [cua_so] = [pbi_cua_so] && [so_lan] = [pbi_so_lan] && [so_sp] = [pbi_so_sp] && [so_dvm] = [pbi_so_dvm] && [so_nt] = [pbi_so_nt] && ABS ( [gia_p25] - [pbi_p25] ) <= 0.01 && ABS ( [gia_tv] - [pbi_trung_vi] ) <= 0.01 && ABS ( [gia_p75] - [pbi_p75] ) <= 0.01, "KHỚP", "LỆCH" )
+    )
+
+// ===== Khối 11c: ô tìm theo hãng chứa roche (hơn 3.000 sản phẩm), mỗi đơn vị gốc một dòng. Đáp án: nhóm C (ba đơn vị có từ 200 dòng trở lên). =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "don_vi", STRING, "cua_so", INTEGER, "so_lan", INTEGER, "so_sp", INTEGER, "so_dvm", INTEGER, "so_nt", INTEGER,
+        "gia_p25", DOUBLE, "gia_tv", DOUBLE, "gia_p75", DOUBLE,
+        {
+            { "hộp", 12, 5388, 601, 97, 25, 1369404, 2445347, 5653841 },
+            { "test", 12, 3922, 446, 116, 35, 10163, 40021, 77096 },
+            { "ml", 12, 3827, 278, 78, 15, 42346.5, 235341, 367133 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_cua_so", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Cửa sổ (tháng)], FILTER ( ALL ( dim_hang[ten_tim_hang] ), SEARCH ( "roche", dim_hang[ten_tim_hang], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_so_lan", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số lần trúng], FILTER ( ALL ( dim_hang[ten_tim_hang] ), SEARCH ( "roche", dim_hang[ten_tim_hang], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_so_sp", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số sản phẩm], FILTER ( ALL ( dim_hang[ten_tim_hang] ), SEARCH ( "roche", dim_hang[ten_tim_hang], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_so_dvm", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số đơn vị mua], FILTER ( ALL ( dim_hang[ten_tim_hang] ), SEARCH ( "roche", dim_hang[ten_tim_hang], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_so_nt", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Số nhà thầu], FILTER ( ALL ( dim_hang[ten_tim_hang] ), SEARCH ( "roche", dim_hang[ten_tim_hang], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_p25", VAR _don_vi = [don_vi] RETURN CALCULATE ( [P25], FILTER ( ALL ( dim_hang[ten_tim_hang] ), SEARCH ( "roche", dim_hang[ten_tim_hang], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_trung_vi", VAR _don_vi = [don_vi] RETURN CALCULATE ( [Trung vị], FILTER ( ALL ( dim_hang[ten_tim_hang] ), SEARCH ( "roche", dim_hang[ten_tim_hang], 1, 0 ) > 0 ), fact[base_unit] = _don_vi ),
+        "pbi_p75", VAR _don_vi = [don_vi] RETURN CALCULATE ( [P75], FILTER ( ALL ( dim_hang[ten_tim_hang] ), SEARCH ( "roche", dim_hang[ten_tim_hang], 1, 0 ) > 0 ), fact[base_unit] = _don_vi )
+    )
+RETURN
+    ADDCOLUMNS (
+        _pbi,
+        "KẾT QUẢ", IF ( [cua_so] = [pbi_cua_so] && [so_lan] = [pbi_so_lan] && [so_sp] = [pbi_so_sp] && [so_dvm] = [pbi_so_dvm] && [so_nt] = [pbi_so_nt] && ABS ( [gia_p25] - [pbi_p25] ) <= 0.01 && ABS ( [gia_tv] - [pbi_trung_vi] ) <= 0.01 && ABS ( [gia_p75] - [pbi_p75] ) <= 0.01, "KHỚP", "LỆCH" )
+    )
+
+// ===== Khối 11d: chưa tìm gì và chưa chọn loại hàng (trạng thái mở trang trực tiếp): mọi số về giá phải rỗng, mọi lớp chữ dùng chung một lý do =====
+EVALUATE
+ROW (
+    "Phạm vi hợp lệ (kỳ vọng FALSE)", [Phạm vi hợp lệ],
+    "Số lần trúng (kỳ vọng rỗng)", [Số lần trúng],
+    "Lý do trống (kỳ vọng: Nhập tên, hãng hoặc model để tra)", [Lý do trống (tra theo sản phẩm)],
+    "Thông báo biểu đồ (kỳ vọng như trên)", [Thông báo biểu đồ (tra theo sản phẩm)]
+)
+
+// ===== Khối 11e: các ô tìm không lọc lẫn nhau nên có thể chọn tổ hợp không tồn tại: tên túi đựng nước tiểu + model 09175130190 không có sản phẩm nào. Kỳ vọng: số lần trúng rỗng, lý do là câu "Không có sản phẩm khớp ...", dải cảnh báo rỗng. Dòng 2: chỉ model 09175130190 (có kết quả) thì lý do phải rỗng. =====
+EVALUATE
+ROW (
+    "Tổ hợp rỗng: số dòng fact (kỳ vọng 0)", CALCULATE ( COUNTROWS ( fact ), FILTER ( ALL ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "túi đựng nước tiểu", dim_san_pham[ten_tim_kiem], 1, 0 ) > 0 ), FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ) ),
+    "Tổ hợp rỗng: số lần trúng (kỳ vọng rỗng)", CALCULATE ( [Số lần trúng], FILTER ( ALL ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "túi đựng nước tiểu", dim_san_pham[ten_tim_kiem], 1, 0 ) > 0 ), FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ) ),
+    "Tổ hợp rỗng: lý do (kỳ vọng Không có sản phẩm khớp đồng thời các ô đã nhập. Bỏ bớt một ô.)", CALCULATE ( [Lý do trống (tra theo sản phẩm)], FILTER ( ALL ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "túi đựng nước tiểu", dim_san_pham[ten_tim_kiem], 1, 0 ) > 0 ), FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ) ),
+    "Tổ hợp rỗng: thông báo biểu đồ (kỳ vọng như trên)", CALCULATE ( [Thông báo biểu đồ (tra theo sản phẩm)], FILTER ( ALL ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "túi đựng nước tiểu", dim_san_pham[ten_tim_kiem], 1, 0 ) > 0 ), FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ) ),
+    "Chỉ model 09175130190: lý do (kỳ vọng rỗng)", CALCULATE ( [Lý do trống (tra theo sản phẩm)], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ) ),
+    "Chỉ model 09175130190: thông báo biểu đồ (kỳ vọng rỗng: có hai đơn vị ml và hộp nhưng tự chọn đơn vị phổ biến nhất)", CALCULATE ( [Thông báo biểu đồ (tra theo sản phẩm)], FILTER ( ALL ( dim_san_pham[model_tim_kiem] ), SEARCH ( "09175130190", dim_san_pham[model_tim_kiem], 1, 0 ) > 0 ) )
+)
+
+// ===== Khối 11f: trang 1 (bố cục v4): các lý do trống và "Ngữ cảnh loại hàng" của trang ẩn. Kỳ vọng ghi ngay trong tên cột. =====
+EVALUATE
+ROW (
+    "Chưa chọn gì: lý do (kỳ vọng Chọn một dòng trong Danh mục đang rà)", [Lý do trống (tra theo loại hàng)],
+    "Chưa chọn gì: Ngữ cảnh loại hàng (kỳ vọng rỗng)", [Ngữ cảnh loại hàng],
+    "Gõ cholesterol (nhiều loại hàng): lý do (kỳ vọng Chọn một dòng trong Danh mục đang rà)", CALCULATE ( [Lý do trống (tra theo loại hàng)], FILTER ( ALL ( dim_loai_hang[ten_loai_hang] ), SEARCH ( "cholesterol", dim_loai_hang[ten_loai_hang], 1, 0 ) > 0 ) ),
+    "Chọn LDL-Cholesterol + ml: lý do (kỳ vọng rỗng)", CALCULATE ( [Lý do trống (tra theo loại hàng)], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml" ),
+    "Chọn Cholesterol + ml: Ngữ cảnh loại hàng (kỳ vọng <tên loại hàng> · ml)", CALCULATE ( [Ngữ cảnh loại hàng], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml" ),
+    "Tổ hợp không có dòng: lý do (kỳ vọng Không có sản phẩm khớp ...)", CALCULATE ( [Lý do trống (tra theo loại hàng)], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "cái" ),
+    "Thẻ có số liệu khi chưa chọn gì (kỳ vọng rỗng)", [Thẻ có số liệu],
+    "Thẻ có số liệu khi chọn Cholesterol + ml (kỳ vọng 1)", CALCULATE ( [Thẻ có số liệu], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml" ),
+    "Dòng chữ Q6 thay đổi (Cholesterol/ml)", CALCULATE ( [Dòng chữ thay đổi 12 tháng], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml" ),
+    "Dòng chữ Q6 số lượng lớn/nhỏ (Cholesterol/ml)", CALCULATE ( [Dòng chữ số lượng lớn so với nhỏ], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml" )
+)
+
+// ===== Khối 11g (v5 phần B): loại hàng nhiều đơn vị gốc, Găng tay khám không tiệt trùng (GT.KHAM): đôi / hộp / cái. Không chọn đơn vị: thẻ phải ra số của "đôi" (1.492 dòng sạch 36 tháng, nhiều nhất; hộp 7, cái 6). Đáp án: reports/powerbi_check/dap_an_don_vi_tu_chon.sql =====
+EVALUATE
+VAR _dv = CALCULATE ( [Đơn vị tính giá], dim_loai_hang[ma_loai_hang] = "GT.KHAM" )
+VAR _lan = CALCULATE ( [Số lần trúng], dim_loai_hang[ma_loai_hang] = "GT.KHAM" )
+VAR _dvm = CALCULATE ( [Số đơn vị mua], dim_loai_hang[ma_loai_hang] = "GT.KHAM" )
+VAR _p25 = CALCULATE ( [P25], dim_loai_hang[ma_loai_hang] = "GT.KHAM" )
+VAR _tv = CALCULATE ( [Trung vị], dim_loai_hang[ma_loai_hang] = "GT.KHAM" )
+VAR _p75 = CALCULATE ( [P75], dim_loai_hang[ma_loai_hang] = "GT.KHAM" )
+VAR _cs = CALCULATE ( [Cửa sổ đã dùng], dim_loai_hang[ma_loai_hang] = "GT.KHAM" )
+RETURN
+ROW (
+    "Đơn vị tính giá (kỳ vọng đôi)", _dv,
+    "Đơn vị giá (kỳ vọng đ/đôi)", CALCULATE ( [Đơn vị giá], dim_loai_hang[ma_loai_hang] = "GT.KHAM" ),
+    "Số đơn vị gốc có dòng sạch (kỳ vọng 3)", CALCULATE ( [Số đơn vị gốc trong phạm vi], dim_loai_hang[ma_loai_hang] = "GT.KHAM" ),
+    "Ghi chú dưới thẻ (kỳ vọng: theo đôi, đơn vị phổ biến nhất · còn 2 đơn vị khác)", CALCULATE ( [Ghi chú đơn vị thẻ], dim_loai_hang[ma_loai_hang] = "GT.KHAM" ),
+    "Số lần trúng (kỳ vọng 563)", _lan,
+    "Số đơn vị mua (kỳ vọng 410)", _dvm,
+    "P25 (kỳ vọng 1029)", _p25,
+    "Trung vị (kỳ vọng 1150)", _tv,
+    "P75 (kỳ vọng 1400)", _p75,
+    "Cửa sổ (kỳ vọng 12)", _cs,
+    "Lý do trống của thẻ (kỳ vọng rỗng)", CALCULATE ( [Lý do trống (tra theo loại hàng)], dim_loai_hang[ma_loai_hang] = "GT.KHAM" ),
+    "KẾT QUẢ", IF ( _dv = "đôi" && _lan = 563 && _dvm = 410 && ABS ( _p25 - 1029 ) <= 0.01 && ABS ( _tv - 1150 ) <= 0.01 && ABS ( _p75 - 1400 ) <= 0.01 && _cs = 12, "KHỚP", "LỆCH" )
+)

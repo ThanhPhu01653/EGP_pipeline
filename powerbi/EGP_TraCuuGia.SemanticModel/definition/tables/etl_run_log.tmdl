@@ -1,0 +1,80 @@
+/// Nhật ký các lượt chạy pipeline (schema etl). Giờ quy về giờ Việt Nam (UTC+7)
+table etl_run_log
+	lineageTag: 69843787-8819-5e5d-8741-6e7f70ce2037
+
+	column run_id
+		dataType: string
+		lineageTag: 6922f36a-e674-5561-b89d-4019d4a69d7e
+		summarizeBy: none
+		sourceColumn: run_id
+
+	column status
+		dataType: string
+		lineageTag: d2ba128d-bcee-5250-9db6-251f450c7875
+		summarizeBy: none
+		sourceColumn: status
+
+	column failed_step
+		dataType: string
+		lineageTag: 2cb132f5-b659-54ee-a638-e48dd8f1d642
+		summarizeBy: none
+		sourceColumn: failed_step
+
+	column started_at
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm:ss
+		lineageTag: 5f8a321a-df6e-55ce-8482-fe6fbd68df2f
+		summarizeBy: none
+		sourceColumn: started_at
+
+	column finished_at
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm:ss
+		lineageTag: 9e78059a-e261-5e96-8d2d-2265896ca277
+		summarizeBy: none
+		sourceColumn: finished_at
+
+	column crawl_rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: cb7e7a50-e92b-53f7-b6ad-44a62b7335f2
+		summarizeBy: none
+		sourceColumn: crawl_rows
+
+	column silver_rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: cfdf100a-8a67-5725-a66b-35df921a68e6
+		summarizeBy: none
+		sourceColumn: silver_rows
+
+	column gold_fact_rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: ff1bcab5-26ca-504a-ac07-208e44c38666
+		summarizeBy: none
+		sourceColumn: gold_fact_rows
+
+	column latest_data_date
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 0261dbbc-bf76-53df-b0c2-7c6d1212ea2d
+		summarizeBy: none
+		sourceColumn: latest_data_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition etl_run_log = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "etl", Item = "etl_run_log"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"run_id", "status", "failed_step", "started_at", "finished_at", "crawl_rows", "silver_rows", "gold_fact_rows", "latest_data_date"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"run_id", type text}, {"status", type text}, {"failed_step", type text}, {"crawl_rows", Int64.Type}, {"silver_rows", Int64.Type}, {"gold_fact_rows", Int64.Type}, {"latest_data_date", type date}}),
+				    Gio = Table.TransformColumns(Kieu, {{"started_at", each if _ = null then null else if Value.Is(_, type datetimezone) then DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(_, 7)) else _, type nullable datetime}, {"finished_at", each if _ = null then null else if Value.Is(_, type datetimezone) then DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(_, 7)) else _, type nullable datetime}})
+				in
+				    Gio
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,159 @@
+/// Mỗi dòng là một kết quả trúng thầu (gold.v_fact_trung_thau_pbi, không dùng fact_trung_thau vì 3 giá trị vượt sức chứa Decimal của Npgsql)
+table fact
+	lineageTag: a7fb301b-c3c9-5edd-bfa6-d8ee4c017cfd
+
+	column fact_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 26bf10a8-f734-5211-9b27-ccfbbaca205d
+		summarizeBy: none
+		sourceColumn: fact_id
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 070e2f7b-c822-5c4b-ba1f-6db2e9d95320
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column buyer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aac8c69d-fecd-5cfc-933c-02b81c27c14e
+		summarizeBy: none
+		sourceColumn: buyer_key
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 225538cb-5574-5852-b15d-1f0416e2f83a
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column manufacturer_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 51745f4c-722a-5b37-b940-6d2d9a4f5379
+		summarizeBy: none
+		sourceColumn: manufacturer_id
+
+	column origin_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: af14ff64-306b-59f1-9c96-6faaa72151f1
+		summarizeBy: none
+		sourceColumn: origin_key
+
+	column province_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4cde29ad-4395-564c-aa98-7594676e5213
+		summarizeBy: none
+		sourceColumn: province_key
+
+	column contractor_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e3dddfb3-9020-5fd1-9f06-025ee1f7d9fe
+		summarizeBy: none
+		sourceColumn: contractor_key
+
+	column nhieu_tinh
+		dataType: boolean
+		isHidden
+		lineageTag: f7f8c736-637a-5969-930f-ed1d6f7fc9be
+		summarizeBy: none
+		sourceColumn: nhieu_tinh
+
+	column so_luong_goc
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 46b9ff5e-6c2b-5d47-8925-86b2417e3eea
+		summarizeBy: none
+		sourceColumn: so_luong_goc
+
+	column gia_don_vi_goc
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 61dfd65c-7e92-5863-a70b-4da34287a751
+		summarizeBy: none
+		sourceColumn: gia_don_vi_goc
+
+	column base_unit
+		dataType: string
+		lineageTag: 6f126c02-08a3-526a-8e03-44c9f751cb88
+		summarizeBy: none
+		sourceColumn: base_unit
+
+	column identity_tier
+		dataType: string
+		isHidden
+		lineageTag: f5c47e0b-b639-5578-a684-03e2f62c0889
+		summarizeBy: none
+		sourceColumn: identity_tier
+
+	column price_flag
+		dataType: string
+		lineageTag: 1cb9707c-8b0e-5591-a6a6-b051d0255d6e
+		summarizeBy: none
+		sourceColumn: price_flag
+
+	column ma_tbmt
+		dataType: string
+		lineageTag: b409db0d-72fd-52cd-9945-b6e42f29004e
+		summarizeBy: none
+		sourceColumn: ma_tbmt
+
+	column so_luong
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 35bc3a9f-99fd-53f3-b94e-08ef4c26eaf1
+		summarizeBy: none
+		sourceColumn: so_luong
+
+	column don_gia
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 150ae322-7ef6-5285-9948-dd3e4e3500c9
+		summarizeBy: none
+		sourceColumn: don_gia
+
+	column dong_sach = fact[price_flag] = "none" && fact[gia_don_vi_goc] > 0 && LEN ( fact[base_unit] ) > 0
+		isHidden
+		lineageTag: 20dd6a6a-97d1-56ab-95ca-7b449f615bb2
+		summarizeBy: none
+
+	column 'Cờ giá (diễn giải)' =
+			SWITCH (
+			    fact[price_flag],
+			    "none", "Bình thường",
+			    "price_outlier", "Giá lệch xa trung vị (nghi sai số hoặc sai đơn vị)",
+			    "suspected_total", "Nghi là tổng tiền, không phải đơn giá",
+			    "no_group", "Chưa đủ dữ liệu cùng sản phẩm để đánh giá",
+			    "not_evaluated", "Chưa đánh giá được (thiếu giá hoặc chưa xác định sản phẩm)",
+			    "Không rõ"
+			)
+		lineageTag: 5afe0f75-6c64-5cf8-8bb0-9c42b1627f82
+		summarizeBy: none
+
+	partition fact = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "gold", Item = "v_fact_trung_thau_pbi"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"fact_id", "date_key", "buyer_key", "product_key", "manufacturer_id", "origin_key", "province_key", "contractor_key", "nhieu_tinh", "so_luong_goc", "gia_don_vi_goc", "base_unit", "identity_tier", "price_flag", "ma_tbmt", "so_luong", "don_gia"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"fact_id", Int64.Type}, {"date_key", Int64.Type}, {"buyer_key", Int64.Type}, {"product_key", Int64.Type}, {"manufacturer_id", Int64.Type}, {"origin_key", Int64.Type}, {"province_key", Int64.Type}, {"contractor_key", Int64.Type}, {"nhieu_tinh", type logical}, {"so_luong_goc", type number}, {"gia_don_vi_goc", type number}, {"base_unit", type text}, {"identity_tier", type text}, {"price_flag", type text}, {"ma_tbmt", type text}, {"so_luong", type number}, {"don_gia", type number}})
+				in
+				    Kieu
+
+	annotation PBI_ResultType = Table
+

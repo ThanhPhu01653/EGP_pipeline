@@ -1,0 +1,87 @@
+BEGIN
+=== 1. Trung vị theo hãng, theo nhóm nước và toàn loại hàng (độc lập với DAX; cột k = HANG, NUOC, TONG)
+k | g | n | sp | p25 | tv | p75
+HANG | Tanaphar | 115 | 4 | 260.00 | 285.00 | 315.00
+HANG | Hoàng Sơn | 71 | 1 | 253.50 | 280.00 | 300.00
+HANG | Đất Việt Thành | 34 | 2 | 236.25 | 246.50 | 279.00
+HANG | Lạc Việt | 21 | 3 | 273.00 | 315.00 | 378.00
+HANG | Dược phẩm và Thiết bị y tế An Phú | 14 | 2 | 250.50 | 262.50 | 318.00
+HANG | Usasen | 7 | 1 | 212.50 | 220.00 | 234.50
+HANG | An Phú | 6 | 3 | 254.00 | 266.50 | 338.25
+HANG | DP và thiết bị y tế An Phú | 5 | 1 | 221.00 | 238.00 | 268.00
+HANG | CỔ PHÂN DƯỢC PHẨM VÀ THIẾT BỊ Y TẾ AN PHÚ | 4 | 1 | 298.50 | 318.00 | 341.25
+HANG | Simaeco Traders | 3 | 1 | 44450.00 | 49000.00 | 50960.00
+HANG | B. Braun | 3 | 1 | 8681903.00 | 8681904.00 | 9226176.00
+HANG | Prime Tech Surgico | 1 | 1 | 55000.00 | 55000.00 | 55000.00
+NUOC | Việt Nam | 275 | 18 | 250.00 | 280.00 | 310.00
+NUOC | Khác | 4 | 2 | 46725.00 | 50960.00 | 53440.00
+NUOC | G7 | 3 | 1 | 8681903.00 | 8681904.00 | 9226176.00
+NUOC | Chưa xác định | 2 | 2 | 235.50 | 238.00 | 240.50
+TONG | tat ca | 284 | 21 | 250.00 | 280.00 | 311.25
+(17 rows)
+=== A. San pham DE-LUOI/cai cua B. Braun va nhom nuoc Khac (dong sach, 12 thang tu moc 28/11/2026)
+nhom | hang | ten_nuoc | product_key | ten_hien_thi | model | so_dong | trung_vi_gia
+B. Braun | B. Braun | đức | 20661 | Đè lưỡi kích thước 67 x 22 mm | OM177R | 3 | 8681904
+nhom Khac | Prime Tech Surgico | pakistan | 143546 | Đè lưỡi Inox | 43_230 | 1 | 55000
+nhom Khac | Simaeco Traders | pakistan | 168167 | Đè lưỡi | 43-230 | 3 | 49000
+(3 rows)
+
+=== B. Moi san pham DE-LUOI/cai co dong sach 12 thang: ten, trung vi, co chu go / inox / kim loai khong
+loai_ten | so_sp | so_dong | trung_vi | gia_min | gia_max
+ten co "go" | 17 | 276 | 280 | 202 | 2700
+ten KHONG neu vat lieu | 3 | 7 | 52920 | 276 | 9770448
+ten co inox/thep/kim loai/nhua | 1 | 1 | 55000 | 55000 | 55000
+(3 rows)
+
+=== C. Tat ca san pham DE-LUOI/cai co gia goc > 1000 (moi dong, moi price_flag, moi thoi gian)
+product_key | ten | model | hang | price_flag | so_dong | gia_min | gia_max
+20660 | Đè lưỡi kích thước 57 x 18 mm | OM176R | B. Braun | no_group | 2 | 9770448 | 9770448
+20661 | Đè lưỡi kích thước 67 x 22 mm | OM177R | B. Braun | none | 3 | 8681902 | 9770448
+20662 | Đè lưỡi kích thước 75 x 25mm | OM178R | B. Braun | no_group | 2 | 9770448 | 9770448
+93144 | Đè lưỡi Davis boyle | 3734077 | Integra | no_group | 1 | 5900000 | 5900000
+93145 | Đè lưỡi Davis boyle | 3734079 | Integra | no_group | 1 | 5900000 | 5900000
+93146 | Đè lưỡi Davis boyle | 3734081 | Integra | no_group | 1 | 5900000 | 5900000
+93147 | Đè lưỡi Davis boyle | 3734082 | Integra | no_group | 1 | 5900000 | 5900000
+94967 | Đè lưỡi | 3734093 | Jarit | no_group | 1 | 3400000 | 3400000
+203212 | Đè lưỡi | Ký mã hiệu/ Nhãn mác | Weldon Instruments | no_group | 1 | 1050000 | 1050000
+71461 | Đè lưỡi Inox thẳng và cong | G14.48.0290.14; G14. | G14 Surgical Supply | no_group | 1 | 250000 | 250000
+63115 | Que đè lưỡi 15cm | ES20-471-15 | Enika Industries | no_group | 1 | 150000 | 150000
+83329 | Dụng cụ đè lưỡi cong 14.5cm | 48.0290.14 | Hilbro Instruments | no_group | 1 | 107730 | 107730
+76357 | Đè lưỡi Inox | 7-469 | Gold Tier Medical Instruments | no_group | 1 | 90000 | 90000
+76500 | Đè lưỡi gập (đè lưỡi chứ V) | F7-469B | Gold Tier Medical Instruments | no_group | 2 | 75000 | 88000
+143546 | Đè lưỡi Inox | 43_230 | Prime Tech Surgico | none | 7 | 28000 | 80000
+155169 | Đè lưỡi Inox | JAP-10 | Sarfraz and Brothes-Pakistan | no_group | 1 | 80000 | 80000
+83330 | Đè lưỡi inox | 48.0294.14 | Hilbro Instruments | no_group | 1 | 73660 | 73660
+76499 | Đè lưỡi cong | F7-469A | Gold Tier Medical Instruments | no_group | 1 | 70000 | 70000
+189195 | Đè lưỡi khuỷu cong | 43-250 | Toklais Pak Industries, Pakistan | no_group | 1 | 68985 | 68985
+5435 | Đè lưỡi thẳng | 01-133 | ADI Industry | no_group | 1 | 63000 | 63000
+76501 | Đè lưỡi thẳng | F7-469 | Gold Tier Medical Instruments | no_group | 1 | 54000 | 54000
+168166 | Đè lưỡi Inox | 43-230; 43-250 | Simaeco Traders | no_group | 1 | 53000 | 53000
+168167 | Đè lưỡi | 43-230 | Simaeco Traders | none | 3 | 39900 | 52920
+168302 | Đè lưỡi INOX | Đè lưỡi INOX | Simaeco Traders | no_group | 1 | 52500 | 52500
+59527 | Đè lưỡi inox cong người lớn | HH00790 | Minh Hưng | no_group | 1 | 40000 | 40000
+76557 | Đè lưỡi inox | Đè lưỡi | Gold Tier Medical Instruments | no_group | 1 | 40000 | 40000
+101375 | Đè lưỡi | Đè lưỡi | Kim khí Minh Hải | no_group | 2 | 35000 | 36000
+168168 | Đè lưỡi thẳng Inox | 43-250 | Simaeco Traders | no_group | 1 | 35000 | 35000
+60709 | Đè lưỡi Inox | QĐL | Bình An | no_group | 1 | 33600 | 33600
+60731 | Đè lưỡi khuỷu cong | ĐLINOX | Bình An | no_group | 1 | 32000 | 32000
+60732 | Đè lưỡi Inox | Đè lưỡi Inox | Bình An | no_group | 2 | 18000 | 29700
+168165 | Đè lưỡi inox | 43220 | Simaeco Traders | no_group | 1 | 25000 | 25000
+107211 | Que đè lưỡi gỗ | ĐL | Lạc Việt | no_group | 1 | 24150 | 24150
+59531 | Đè lưỡi bằng Inox | SP000022 | Minh Hưng | none | 10 | 18000 | 22000
+210830 | Que đè lưỡi gỗ | ĐVT | Đất Việt Thành | no_group | 1 | 19000 | 19000
+60402 | Đè lưỡi inox | BA_ĐLINOX
+ | Bình An | no_group | 1 | 15000 | 15000
+107215 | Đè lưỡi các loại - Thuế VAT 5% | Đè lưỡi các loại | Lạc Việt | no_group | 2 | 15000 | 15000
+184936 | Đè lưỡi các loại | Đè lưỡi các loại | THIẾT BỊ Y KHOA NGUYỄN OANH | none | 3 | 10000 | 14000
+203522 | Dụng cụ đè lưỡi mở đường thở các số | A06B02xxxx | Well Lead Medical | no_group | 1 | 4290 | 4290
+178487 | Đè lưỡi gỗ | HS-QĐL | Hoàng Sơn | none | 1 | 2700 | 2700
+(40 rows)
+
+=== D. San pham DE-LUOI/cai co dong sach 12 thang ma ten khong neu vat lieu (go, inox, thep, kim loai, nhua)
+product_key | ten_hien_thi | model | hang | so_dong | gmin | gmax
+20661 | Đè lưỡi kích thước 67 x 22 mm | OM177R | B. Braun | 3 | 8681902 | 9770448
+168167 | Đè lưỡi | 43-230 | Simaeco Traders | 3 | 39900 | 52920
+210791 | Que đè lưỡi | Que đè lưỡi gỗ | Đất Việt Thành | 1 | 276 | 276
+(3 rows)
+ROLLBACK
