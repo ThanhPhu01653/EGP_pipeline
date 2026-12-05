@@ -21,6 +21,14 @@ Chỉ giữ các mục từ 23/10/2026. Các mục trước đó: [`docs/archive
 - **Bước tiếp theo**: chủ dự án duyệt nhãn AI và kịch bản kiểm thử 20 mặt hàng theo kế hoạch bên dưới; Power BI: xem bản dựng cuối 02/12 trên màn hình và các việc còn lại ở mục "Power BI 30/11–02/12/2026". (Lượt `--only gold` 29/11 22:41 đã đưa view Power BI vào `gold`: `gold.v_fact_trung_thau_pbi` 1.031.433 dòng.)
 - **Backup** (chưa xóa): `data/silver_backup_20261115_184419_043679_pre_2311/`; `data/silver_backup_20261031_222552_210629/` (mốc của `build_report_facts.py`).
 
+## Khung báo cáo (Mở đầu, chương 1–2) 2026-12-05
+
+- **Đã viết** (chỉ đọc nguồn, không sửa mã/config/tài liệu khác): `docs/bao_cao/khung_mo_dau.md`, `khung_chuong_1.md`, `khung_chuong_2.md`, `tu_viet_tat.md`, `tai_lieu_tham_khao.md`. Mỗi mục: ý chính, dữ kiện kèm nguồn, hình/bảng đề xuất, trích dẫn. Không phải văn bản báo cáo.
+- **Đã đối chiếu nguyên văn** với `docs/references/*.doc`: NĐ 214/2025 Điều 18 khoản 2 điểm c, d; TT 43/2026 Điều 5 khoản 2 điểm b; TT 57/2025 Điều 3–6. Công thức Wilson tính lại: 57/60, 27/29, 55/58, 60/60 khớp số đã ghi.
+- **Chưa đối chiếu**: 14/VBHN-BYT (PDF), NĐ 98/2021, Kimball, bài tổng quan entity resolution. Các ô tương ứng ghi "CHƯA CÓ NGUỒN" (31 lần xuất hiện trong 5 file, gồm cả ô bảng).
+- **Số lệch giữa các tài liệu cần chủ dự án chọn**: nhóm hàng 51/53 (`tien_do_cac_tuan.md`, HANDOVER) và 55/58 (`report_facts.md`); alias hãng 1.818 và 1.819; số nhà thầu 2.711/2.712/2.741 (mốc khác nhau); hai số "57/60" khác nhau (tầng 4 và loại hàng v1). `rapidfuzz` không có trong `requirements.txt`.
+- **Chờ 13/12**: mọi số đánh dấu `[CẬP NHẬT 13/12]`; chương 3 chờ loại hàng v7 và tên hiển thị.
+
 ## Phân tích mô tả thị trường trên Gold 2026-12-05 (task 05/12) **[chỉ đọc; SQL đã chạy thật trên `gold`; chưa đối chiếu Power BI]**
 
 - **Làm gì**: T1–T6 (quy mô theo tháng, cơ cấu nhóm hàng, tập trung nguồn cung HHI, độ phân tán giá P75/P25, chênh giá theo nhóm nước, giá theo số lượng) làm đáp án độc lập cho trang Power BI "Tổng quan". Ngày mốc 28/11/2026; cửa sổ 36 tháng từ 28/11/2023. Không sửa `src/`, `config/`, `sql/gold/`, `scripts/`; không chạy Gold. Báo cáo: `reports/tong_quan/REPORT.md`; SQL `dap_an_tong_quan.sql`; kết quả `dap_an_tong_quan_ketqua.txt`.
