@@ -1,0 +1,70 @@
+﻿== (a) so dong cua IB2300386139 thuoc dong sach (phai bang 0)
+so_dong_cua_tbmt | so_dong_sach_cua_tbmt
+194 | 0
+(1 row)
+== (b) ty trong cua 10 dong gia tri lon nhat trong tong gia tri dong sach (phai duoi 5 %)
+so_dong_co_gia_tri | tong_ty_dong | top10_ty_dong | top10_pct
+472163 | 113043.2 | 1352.3 | 1.20
+(1 row)
+== 10 dong gia tri lon nhat tren dong sach (de soat)
+fact_id | ma_tbmt | so_luong | don_gia | gia_tri_ty_dong | nhom_cap_2
+540735 | IB2500020065 | 1 | 199800000000 | 199.80 | Máy, thiết bị y tế
+564290 | IB2500192733 | 1 | 199800000000 | 199.80 | Máy, thiết bị y tế
+967565 | IB2600220771 | 3600 | 42000000 | 151.20 | N06
+852701 | IB2500502017 | 1 | 150000000000 | 150.00 | Máy, thiết bị y tế
+638089 | IB2500061672 | 5600 | 24450000 | 136.92 | N05
+841992 | IB2500595528 | 22000 | 5200000 | 114.40 | N07
+886779 | IB2600224536 | 25500 | 4284000 | 109.24 | Chưa phân loại
+842878 | IB2500595528 | 7000 | 14500000 | 101.50 | N07
+871735 | IB2500594928 | 300 | 328000000 | 98.40 | N06
+833228 | IB2500595688 | 14000 | 6500000 | 91.00 | N07
+(10 rows)
+== tong: lan trung, dong sach, ty le da kiem gia, gia tri uoc tinh (dong)
+lan_trung | dong_sach | ty_le_kiem_gia_pct | gia_tri_dong | dong_sach_thieu_so_luong_hoac_don_gia
+1031433 | 472164 | 45.7775 | 113043234746799 | 1
+(1 row)
+== theo nam
+nam | lan_trung | ty_le_kiem_gia_pct | gia_tri_dong
+2023 | 175880 | 0.0000 | 
+2024 | 296215 | 35.6160 | 17992337852076
+2025 | 308524 | 65.2990 | 46257943476141
+2026 | 250814 | 65.8659 | 48792953418582
+(4 rows)
+== theo nhom cap 1
+nhom_cap_1 | lan_trung | ty_le_kiem_gia_pct | gia_tri_dong | ty_trong_gia_tri_pct
+Vật tư y tế | 341225 | 50.6320 | 59343648601116 | 52.4964
+Hóa chất, sinh phẩm xét nghiệm | 369624 | 52.4752 | 27919981869036 | 24.6985
+Vật tư, vật phẩm khác | 282293 | 33.1709 | 16642221766837 | 14.7220
+Máy, thiết bị y tế | 38291 | 30.8036 | 9137382509811 | 8.0831
+(4 rows)
+== theo nhom cap 2
+nhom_cap_2 | lan_trung | ty_trong_lan_trung_pct | ty_le_kiem_gia_pct | gia_tri_dong | ty_trong_gia_tri_pct
+Hóa chất, sinh phẩm xét nghiệm | 369624 | 35.8360 | 52.4752 | 27919981869036 | 24.6985
+Chưa phân loại | 147823 | 14.3318 | 18.7420 | 6655121606669 | 5.8872
+N07 | 94238 | 9.1366 | 48.7383 | 19415288580753 | 17.1751
+N03 | 67076 | 6.5032 | 54.4487 | 6372921526626 | 5.6376
+N05 | 41606 | 4.0338 | 52.1607 | 4680665927939 | 4.1406
+N04 | 41137 | 3.9883 | 51.2240 | 5409944367694 | 4.7857
+Máy, thiết bị y tế | 38291 | 3.7124 | 30.8036 | 9137382509811 | 8.0831
+Vật tư phòng xét nghiệm | 36274 | 3.5169 | 53.5149 | 1201569650669 | 1.0629
+N06 | 33057 | 3.2050 | 48.9427 | 20200577273479 | 17.8698
+N02 | 32601 | 3.1607 | 51.4892 | 1919477036545 | 1.6980
+Dung dịch rửa máy, khử khuẩn dụng cụ | 29554 | 2.8653 | 51.9930 | 2123933920867 | 1.8789
+Dụng cụ phẫu thuật, thủ thuật | 21752 | 2.1089 | 40.5342 | 2720688652734 | 2.4068
+N01 | 18619 | 1.8052 | 46.9144 | 535709950721 | 0.4739
+Linh kiện, phụ kiện máy | 17106 | 1.6585 | 49.1173 | 1251480594195 | 1.1071
+Phim, giấy in | 14529 | 1.4086 | 44.7175 | 2091596878226 | 1.8503
+N08 | 12553 | 1.2170 | 45.2880 | 808538535410 | 0.7152
+Đồ vải, trang phục | 8265 | 0.8013 | 43.6540 | 264973196746 | 0.2344
+Khác | 5100 | 0.4945 | 55.7843 | 49905051361 | 0.0441
+Khí y tế | 1890 | 0.1832 | 52.2222 | 282952215371 | 0.2503
+N09 | 338 | 0.0328 | 46.7456 | 525401950 | 0.0005
+(20 rows)
+== moc du lieu va luot nap
+ngay_moc | ngay_dau | so_dong
+2026-11-28 | 2023-01-31 | 1031433
+(1 row)
+== dieu kien du cua T3 theo quy tac gia tri moi (36 thang, bo nha thau -1: >= 30 lan trung va >= 30 dong sach)
+so_nhom | du_dieu_kien | it_dong_sach_nhat
+20 | 20 | 158
+(1 row)

@@ -1,0 +1,10 @@
+ngày mốc 2026-11-28 00:00:00 cửa sổ 36 tháng từ 2023-11-28
+T6: sản phẩm đủ điều kiện 11600; hệ số NaN 956; có hệ số 10644; trung vị -0.1368; <= -0,3: 3222 (30.27%); >= 0,3: 859 (8.07%)
+  mong đợi theo SQL: 11600, 956, 3222, 859 -> KHỚP
+T4(b): sản phẩm đủ điều kiện 11683; trung vị P75/P25 1.0697; P25 1.0001; P75 1.2115
+T3 N03: HHI giá trị 9563 (SQL 9563), HHI lần trúng 100 (SQL 100), tổng thị phần 100.0000, trong [0;10000]: True
+T3 Hóa chất, sinh phẩm xét nghiệm: HHI giá trị 260 (SQL 260), HHI lần trúng 209 (SQL 209), tổng thị phần 100.0000, trong [0;10000]: True
+T3 Khí y tế: HHI giá trị 1412 (SQL 1412), HHI lần trúng 722 (SQL 722), tổng thị phần 100.0000, trong [0;10000]: True
+T3 N09: HHI giá trị 5220 (SQL 5220), HHI lần trúng 204 (SQL 204), tổng thị phần 100.0000, trong [0;10000]: True
+T0: top 10 = 88.64% tổng (2257665.3 tỷ); TBMT: ['IB2300386139']
+KẾT LUẬN: TẤT CẢ KHỚP

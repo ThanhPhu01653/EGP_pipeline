@@ -1,0 +1,185 @@
+## T0.1 10 dòng giá trị ước tính lớn nhất (sau khi bỏ cờ giá) để chủ dự án xem   (10 dòng, 3.1s)
+hang | fact_id | ma_tbmt | price_flag | identity_tier | so_luong | don_gia | gia_tri_ty_dong | ty_trong_tong_pct | nhom_cap_2 | nam_thang
+1 | 473832 | IB2300386139 | not_evaluated | unidentified | 1500000 | 1138500000 | 1707750.0 | 75.64 | N03 | 2024-09
+2 | 474467 | IB2300386139 | not_evaluated | unidentified | 700000 | 210700000 | 147490.0 | 6.53 | Đồ vải, trang phục | 2024-09
+3 | 366844 | IB2300386139 | not_evaluated | unidentified | 500000 | 184000000 | 92000.0 | 4.08 | N02 | 2024-09
+4 | 390309 | IB2300386139 | not_evaluated | unidentified | 100000 | 280000000 | 28000.0 | 1.24 | N03 | 2024-09
+5 | 480232 | IB2300386139 | not_evaluated | unidentified | 200000 | 48405000 | 9681.0 | 0.43 | N08 | 2024-09
+6 | 409040 | IB2300386139 | not_evaluated | unidentified | 150000 | 49500000 | 7425.0 | 0.33 | N02 | 2024-09
+7 | 471785 | IB2300386139 | not_evaluated | unidentified | 100000 | 40400000 | 4040.0 | 0.18 | N02 | 2024-09
+8 | 356224 | IB2300386139 | not_evaluated | unidentified | 25000 | 71725000 | 1793.1 | 0.08 | N03 | 2024-09
+9 | 406115 | IB2300386139 | not_evaluated | unidentified | 50000 | 31500000 | 1575.0 | 0.07 | Khác | 2024-09
+10 | 409277 | IB2300386139 | not_evaluated | unidentified | 15000 | 102060000 | 1530.9 | 0.07 | Chưa phân loại | 2024-09
+
+## T0.2 tỷ trọng top 10 trong tổng, trước và sau khi bỏ các TBMT chứa top 10   (1 dòng, 2.2s)
+so_dong_co_gia_tri | tong_ty_dong | top10_ty_dong | top10_pct_tong | so_tbmt_chua_top10 | tbmt_chua_top10 | so_dong_cua_cac_tbmt_do | so_dong_con_lai | tong_con_lai_ty_dong | top10_con_lai_pct
+1008941 | 2257665.3 | 2001285.0 | 88.64 | 1 | IB2300386139 | 194 | 1008748 | 251707.6 | 0.9
+
+## T1.1 thẻ tổng (toàn kỳ)   (1 dòng, 6.4s)
+ngay_dau | ngay_moc | so_lan_trung | so_don_vi_mua | so_nha_thau | so_san_pham_dinh_danh | so_dong_bi_loai_do_co_gia | so_dong_khong_co_gia_tri | so_dong_cong_gia_tri | gia_tri_uoc_tinh_ty_dong | gia_tri_bo_tbmt_top10_ty_dong
+2023-01-31 | 2026-11-28 | 1031433 | 1905 | 2741 | 212599 | 826 | 21666 | 1008941 | 2257665.3 | 251707.6
+
+## T1.2 theo tháng đăng kết quả: lần trúng, đơn vị mua, giá trị ước tính (và biến thể bỏ TBMT chứa top 10)   (46 dòng, 3.1s)
+nam_thang | so_lan_trung | so_don_vi_mua | gia_tri_ty_dong | gia_tri_bo_tbmt_top10_ty_dong
+2023-01 | 80 | 1 | 1.3 | 1.3
+2023-03 | 854 | 23 | 67.0 | 67.0
+2023-04 | 3493 | 48 | 520.2 | 520.2
+2023-05 | 6391 | 121 | 904.1 | 904.1
+2023-06 | 14223 | 270 | 3262.0 | 3262.0
+2023-07 | 18702 | 301 | 3518.2 | 3518.2
+2023-08 | 27101 | 350 | 4464.1 | 4464.1
+2023-09 | 22834 | 324 | 3062.4 | 3062.4
+2023-10 | 23048 | 377 | 3822.2 | 3822.2
+2023-11 | 23325 | 422 | 4405.6 | 4405.6
+2023-12 | 35829 | 563 | 7758.1 | 7758.1
+2024-01 | 29430 | 394 | 4105.1 | 4105.1
+2024-02 | 22576 | 259 | 2964.4 | 2964.4
+2024-03 | 24605 | 208 | 4952.8 | 4952.8
+2024-04 | 23277 | 162 | 4706.4 | 4706.4
+2024-05 | 18298 | 170 | 5051.8 | 5051.8
+2024-06 | 14708 | 197 | 3417.1 | 3417.1
+2024-07 | 14953 | 261 | 2554.8 | 2554.8
+2024-08 | 24844 | 308 | 5981.1 | 5981.1
+2024-09 | 22241 | 339 | 2010537.9 | 4580.2
+2024-10 | 30109 | 454 | 7329.0 | 7329.0
+2024-11 | 31343 | 477 | 5431.6 | 5431.6
+2024-12 | 39831 | 593 | 8830.2 | 8830.2
+2025-01 | 29015 | 316 | 4251.3 | 4251.3
+2025-02 | 27595 | 266 | 6894.2 | 6894.2
+2025-03 | 30356 | 328 | 6482.0 | 6482.0
+2025-04 | 27783 | 329 | 6032.1 | 6032.1
+2025-05 | 29552 | 327 | 5417.9 | 5417.9
+2025-06 | 31357 | 344 | 8428.6 | 8428.6
+2025-07 | 25999 | 321 | 6073.8 | 6073.8
+2025-08 | 22854 | 203 | 6923.4 | 6923.4
+2025-09 | 16075 | 211 | 4295.7 | 4295.7
+2025-10 | 17262 | 314 | 4255.4 | 4255.4
+2025-11 | 19682 | 306 | 5131.4 | 5131.4
+2025-12 | 30994 | 407 | 11112.7 | 11112.7
+2026-01 | 24273 | 215 | 7725.2 | 7725.2
+2026-02 | 15353 | 195 | 3954.6 | 3954.6
+2026-03 | 25411 | 233 | 7996.0 | 7996.0
+2026-04 | 24343 | 214 | 8636.8 | 8636.8
+2026-05 | 22255 | 256 | 6906.9 | 6906.9
+2026-06 | 24238 | 302 | 10596.4 | 10596.4
+2026-07 | 25986 | 315 | 7127.0 | 7127.0
+2026-08 | 21760 | 282 | 6821.2 | 6821.2
+2026-09 | 21761 | 267 | 8571.6 | 8571.6
+2026-10 | 23074 | 264 | 8626.3 | 8626.3
+2026-11 | 22360 | 266 | 7757.1 | 7757.1
+
+## T1.3 kiểm: tổng lần trúng theo tháng = số dòng fact   (1 dòng, 0.2s)
+so_dong_fact | tong_theo_thang
+1031433 | 1031433.0
+
+## T2.1 nhóm cấp 1   (4 dòng, 1.8s)
+nhom_cap_1 | lan_trung | ty_trong_lan_trung_pct | gia_tri_ty_dong | ty_trong_gia_tri_pct | gia_tri_bo_tbmt_top10_ty_dong | ty_trong_bo_tbmt_top10_pct
+Vật tư y tế | 341225 | 33.08 | 1963367.3 | 86.96 | 109795.9 | 43.62
+Vật tư, vật phẩm khác | 282293 | 27.37 | 198358.1 | 8.79 | 45971.9 | 18.26
+Hóa chất, sinh phẩm xét nghiệm | 369624 | 35.84 | 51847.7 | 2.3 | 51847.6 | 20.6
+Máy, thiết bị y tế | 38291 | 3.71 | 44092.2 | 1.95 | 44092.2 | 17.52
+
+## T2.2 nhóm cấp 2 (kèm nhóm cấp 1), sắp theo giá trị   (20 dòng, 2.0s)
+nhom_cap_1 | nhom_cap_2 | lan_trung | ty_trong_lan_trung_pct | gia_tri_ty_dong | ty_trong_gia_tri_pct | gia_tri_bo_tbmt_top10_ty_dong | ty_trong_bo_tbmt_top10_pct
+Vật tư y tế | N03 | 67076 | 6.5 | 1749844.0 | 77.51 | 12181.0 | 4.84
+Vật tư, vật phẩm khác | Đồ vải, trang phục | 8265 | 0.8 | 148596.4 | 6.58 | 908.2 | 0.36
+Vật tư y tế | N02 | 32601 | 3.16 | 107958.8 | 4.78 | 3514.9 | 1.4
+Hóa chất, sinh phẩm xét nghiệm | Hóa chất, sinh phẩm xét nghiệm | 369624 | 35.84 | 51847.7 | 2.3 | 51847.6 | 20.6
+Máy, thiết bị y tế | Máy, thiết bị y tế | 38291 | 3.71 | 44092.2 | 1.95 | 44092.2 | 17.52
+Vật tư y tế | N06 | 33057 | 3.2 | 37311.5 | 1.65 | 37307.8 | 14.82
+Vật tư y tế | N07 | 94238 | 9.14 | 36659.1 | 1.62 | 36655.9 | 14.56
+Vật tư, vật phẩm khác | Chưa phân loại | 147823 | 14.33 | 27431.3 | 1.22 | 25022.0 | 9.94
+Vật tư y tế | N08 | 12553 | 1.22 | 11644.3 | 0.52 | 1963.3 | 0.78
+Vật tư y tế | N04 | 41137 | 3.99 | 9732.7 | 0.43 | 9336.7 | 3.71
+Vật tư y tế | N05 | 41606 | 4.03 | 7858.2 | 0.35 | 7693.7 | 3.06
+Vật tư, vật phẩm khác | Dụng cụ phẫu thuật, thủ thuật | 21752 | 2.11 | 6226.3 | 0.28 | 6225.9 | 2.47
+Vật tư, vật phẩm khác | Dung dịch rửa máy, khử khuẩn dụng cụ | 29554 | 2.87 | 4143.7 | 0.18 | 3916.5 | 1.56
+Vật tư, vật phẩm khác | Phim, giấy in | 14529 | 1.41 | 3864.6 | 0.17 | 3854.4 | 1.53
+Vật tư, vật phẩm khác | Vật tư phòng xét nghiệm | 36274 | 3.52 | 2846.2 | 0.13 | 2846.2 | 1.13
+Vật tư, vật phẩm khác | Linh kiện, phụ kiện máy | 17106 | 1.66 | 2636.6 | 0.12 | 2636.5 | 1.05
+Vật tư y tế | N01 | 18619 | 1.81 | 2351.0 | 0.1 | 1134.8 | 0.45
+Vật tư, vật phẩm khác | Khác | 5100 | 0.49 | 2144.2 | 0.09 | 93.2 | 0.04
+Vật tư, vật phẩm khác | Khí y tế | 1890 | 0.18 | 468.9 | 0.02 | 468.9 | 0.19
+Vật tư y tế | N09 | 338 | 0.03 | 7.7 | 0.0 | 7.7 | 0.0
+
+## T2.3 kiểm: tổng tỷ trọng lần trúng và giá trị theo nhóm cấp 2 = 100 và tỷ trọng riêng của nhóm Chưa phân loại   (1 dòng, 0.5s)
+tong_ty_trong_lan_trung | tong_ty_trong_gia_tri | chua_phan_loai_pct_lan_trung | chua_phan_loai_pct_gia_tri
+100.0 | 100.0 | 14.33 | 1.22
+
+## T3.1 mỗi nhóm cấp 2 đủ điều kiện   (20 dòng, 6.5s)
+nhom_cap_2 | lan_trung_36t | dong_co_gia_tri | so_nha_thau | top5_gia_tri_pct | hhi_gia_tri | top5_lan_trung_pct | hhi_lan_trung | top5_gia_tri_bo_tbmt_top10_pct | hhi_gia_tri_bo_tbmt_top10 | kiem_tong_thi_phan_pct
+N03 | 57207.0 | 56492 | 1123 | 99.44 | 9563.0 | 15.9 | 100.0 | 12.54 | 82.0 | 100.0
+Đồ vải, trang phục | 7224.0 | 7167 | 508 | 99.58 | 9862.0 | 27.34 | 251.0 | 44.77 | 524.0 | 100.0
+N02 | 28267.0 | 27872 | 794 | 97.46 | 8020.0 | 18.46 | 128.0 | 27.84 | 243.0 | 100.0
+Hóa chất, sinh phẩm xét nghiệm | 322546.0 | 315976 | 1135 | 25.0 | 260.0 | 22.54 | 209.0 | 25.0 | 260.0 | 100.0
+Máy, thiết bị y tế | 34041.0 | 33445 | 1351 | 19.73 | 141.0 | 7.11 | 40.0 | 19.73 | 141.0 | 100.0
+N06 | 29628.0 | 29310 | 705 | 12.35 | 100.0 | 9.96 | 74.0 | 12.35 | 100.0 | 100.0
+N07 | 83844.0 | 83046 | 1051 | 17.29 | 122.0 | 14.06 | 89.0 | 17.29 | 122.0 | 100.0
+Chưa phân loại | 122913.0 | 117408 | 2129 | 18.02 | 109.0 | 7.04 | 32.0 | 14.87 | 76.0 | 100.0
+N08 | 11081.0 | 10955 | 744 | 87.7 | 7100.0 | 12.01 | 70.0 | 25.96 | 215.0 | 100.0
+N04 | 35723.0 | 35347 | 869 | 22.04 | 176.0 | 12.77 | 85.0 | 21.33 | 170.0 | 100.0
+N05 | 36492.0 | 35319 | 777 | 26.66 | 221.0 | 13.24 | 94.0 | 27.27 | 224.0 | 100.0
+Dụng cụ phẫu thuật, thủ thuật | 19154.0 | 18929 | 997 | 15.57 | 126.0 | 8.28 | 47.0 | 15.57 | 126.0 | 100.0
+Dung dịch rửa máy, khử khuẩn dụng cụ | 25510.0 | 24851 | 709 | 29.95 | 276.0 | 19.47 | 153.0 | 26.99 | 255.0 | 100.0
+Phim, giấy in | 12234.0 | 11957 | 546 | 31.71 | 352.0 | 20.88 | 164.0 | 31.53 | 347.0 | 100.0
+Vật tư phòng xét nghiệm | 31784.0 | 30919 | 796 | 34.26 | 405.0 | 16.44 | 103.0 | 34.26 | 405.0 | 100.0
+Linh kiện, phụ kiện máy | 15289.0 | 14977 | 773 | 32.5 | 458.0 | 21.77 | 194.0 | 32.5 | 458.0 | 100.0
+N01 | 15934.0 | 15706 | 735 | 63.22 | 1220.0 | 15.44 | 117.0 | 22.31 | 174.0 | 100.0
+Khác | 4413.0 | 4305 | 372 | 96.71 | 5930.0 | 20.17 | 165.0 | 26.25 | 230.0 | 100.0
+Khí y tế | 1680.0 | 1635 | 142 | 70.71 | 1412.0 | 51.96 | 722.0 | 70.71 | 1412.0 | 100.0
+N09 | 286.0 | 274 | 110 | 85.4 | 5220.0 | 22.38 | 204.0 | 85.4 | 5220.0 | 100.0
+
+## T3.2 số nhóm đủ điều kiện và số nhóm bị loại   (1 dòng, 0.7s)
+so_nhom_cap_2_co_dong_36t | du_dieu_kien | bi_loai | nhom_bi_loai
+20 | 20 | 0 | 
+
+## T4.1 số cặp, số sản phẩm và số bị loại theo ngưỡng   (1 dòng, 1.4s)
+cap_co_dong_sach_36t | cap_du_dieu_kien | cap_bi_loai_duoi_10 | san_pham_co_dong_sach_36t | san_pham_du_dieu_kien | san_pham_bi_loai_duoi_10
+433 | 308 | 125 | 46448 | 11683 | 34765
+
+## T4.2 (a) tổng hợp theo nhóm hàng cấp 1: trung vị của tỷ số P75/P25 các cặp đủ điều kiện   (5 dòng, 0.4s)
+nhom_cap_1 | so_cap | ty_so_p25_cac_cap | ty_so_trung_vi | ty_so_p75_cac_cap | ty_so_max
+Hóa chất, sinh phẩm xét nghiệm | 185 | 1.34 | 1.92 | 2.53 | 221.6
+Máy, thiết bị y tế | 12 | 1.26 | 1.49 | 1.91 | 2.2
+Vật tư y tế | 58 | 1.4 | 1.53 | 1.84 | 9.0
+Vật tư, vật phẩm khác | 53 | 1.29 | 1.51 | 1.87 | 9.5
+TẤT CẢ | 308 | 1.35 | 1.65 | 2.28 | 221.6
+
+## T4.3 (b) tổng hợp theo nhóm hàng cấp 1: trung vị của tỷ số P75/P25 các sản phẩm đủ điều kiện (mọi sản phẩm, không cần loại hàng)   (5 dòng, 2.1s)
+nhom_cap_1 | so_san_pham | ty_so_p25_cac_sp | ty_so_trung_vi | ty_so_p75_cac_sp | ty_so_max
+Hóa chất, sinh phẩm xét nghiệm | 5083 | 1.0 | 1.05 | 1.17 | 6.7
+Máy, thiết bị y tế | 236 | 1.07 | 1.18 | 1.32 | 4.1
+Vật tư y tế | 4218 | 1.0 | 1.07 | 1.2 | 26.1
+Vật tư, vật phẩm khác | 2146 | 1.03 | 1.14 | 1.3 | 42.0
+TẤT CẢ | 11683 | 1.0 | 1.07 | 1.21 | 42.0
+
+## T4.4 so (a) với (b) trong CÙNG cặp (loại hàng, đơn vị gốc): chỉ các cặp đủ điều kiện (a) có >= 2 sản phẩm đủ điều kiện (b)   (5 dòng, 0.6s)
+nhom_cap_1 | so_cap | a_ty_so_trung_vi | b_ty_so_trung_vi_trong_cap | ty_le_a_chia_b_trung_vi | so_cap_a_lon_hon_b
+Hóa chất, sinh phẩm xét nghiệm | 135 | 1.97 | 1.05 | 1.82 | 132
+Máy, thiết bị y tế | 7 | 1.43 | 1.27 | 1.14 | 6
+Vật tư y tế | 44 | 1.56 | 1.21 | 1.33 | 44
+Vật tư, vật phẩm khác | 25 | 1.51 | 1.24 | 1.14 | 24
+TẤT CẢ | 211 | 1.79 | 1.12 | 1.49 | 206
+
+## T5.1 số cặp và số bị loại   (1 dòng, 0.4s)
+cap_co_dong_sach_36t | cap_co_it_nhat_mot_dong_co_nuoc | cap_co_it_nhat_1_nhom_du_3_dong | cap_du_dieu_kien | cap_bi_loai | pct_dong_sach_chua_xac_dinh_nuoc
+433 | 433 | 429 | 235 | 198 | 0.65
+
+## T5.2 tổng hợp theo nhóm nước: trung vị tỷ số nhóm / cặp và số cặp   (5 dòng, 0.5s)
+nhom_nuoc_sx | so_cap | ty_so_p25 | ty_so_trung_vi | ty_so_p75 | so_cap_nhom_dat_hon_cap | so_cap_nhom_re_hon_cap
+G7 | 173 | 1.0 | 1.097 | 1.42 | 117 | 37
+Trung Quốc | 173 | 0.735 | 0.934 | 1.046 | 53 | 110
+Khác | 164 | 0.806 | 1.002 | 1.568 | 82 | 78
+EU ngoài G7 | 121 | 0.823 | 0.991 | 1.303 | 51 | 63
+Việt Nam | 86 | 0.83 | 0.993 | 1.074 | 34 | 45
+
+## T6.1 số sản phẩm đủ điều kiện, số bị loại và tổng hợp hệ số   (1 dòng, 2.2s)
+san_pham_co_dong_sach_36t | bi_loai_duoi_10_dong | bi_loai_so_luong_duoi_3_gia_tri | du_dieu_kien | he_so_null_bo_di | so_san_pham_co_he_so | he_so_trung_vi | ty_le_he_so_nho_hon_bang_am_0_3_pct | ty_le_he_so_lon_hon_bang_0_3_pct | so_sp_am | so_sp_duong
+46448 | 34765 | 83 | 11600 | 956 | 10644 | -0.1368 | 30.27 | 8.07 | 3222 | 859
+
+## T6.2 theo nhóm hàng cấp 1 của sản phẩm (v_tra_cuu_gia.nhom_cap_1)   (4 dòng, 3.5s)
+nhom_cap_1 | so_san_pham | he_so_trung_vi | ty_le_nho_hon_bang_am_0_3_pct | ty_le_lon_hon_bang_0_3_pct
+Hóa chất, sinh phẩm xét nghiệm | 4943 | -0.0577 | 20.68 | 10.22
+Vật tư y tế | 3471 | -0.2369 | 41.52 | 5.59
+Vật tư, vật phẩm khác | 2038 | -0.1926 | 35.23 | 6.82
+Máy, thiết bị y tế | 192 | -0.1266 | 21.35 | 10.94
