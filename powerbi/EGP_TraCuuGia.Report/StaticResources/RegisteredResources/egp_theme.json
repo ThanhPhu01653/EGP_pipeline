@@ -1,14 +1,14 @@
 {
   "name": "EGP Y tế",
   "dataColors": [
-    "#1F6FB2",
-    "#0F5E73",
-    "#8A5F00",
-    "#5B6472",
-    "#1E7F52",
-    "#B42318",
-    "#7A5195",
-    "#00A6A6"
+    "#0E8A8A",
+    "#D96C47",
+    "#6C5B9E",
+    "#B7822A",
+    "#4F8A5B",
+    "#3C7CA8",
+    "#A65172",
+    "#6B7280"
   ],
   "background": "#FFFFFF",
   "foreground": "#1F2A37",
@@ -16,9 +16,9 @@
   "good": "#1E7F52",
   "neutral": "#8A5F00",
   "bad": "#B42318",
-  "maximum": "#1F6FB2",
+  "maximum": "#0E8A8A",
   "center": "#F0F4F8",
-  "minimum": "#CFE0F2",
+  "minimum": "#CCEAEA",
   "textClasses": {
     "callout": {
       "fontSize": 28,
@@ -299,15 +299,6 @@
             "labelDisplayUnits": 1
           }
         ],
-        "dataPoint": [
-          {
-            "fill": {
-              "solid": {
-                "color": "#1F6FB2"
-              }
-            }
-          }
-        ],
         "legend": [
           {
             "show": false
@@ -368,7 +359,7 @@
         ]
       }
     },
-    "scatterChart": {
+    "lineClusteredColumnComboChart": {
       "*": {
         "valueAxis": [
           {
@@ -402,13 +393,45 @@
             "labelDisplayUnits": 1
           }
         ],
-        "dataPoint": [
+        "labels": [
           {
-            "fill": {
+            "show": false
+          }
+        ]
+      }
+    },
+    "scatterChart": {
+      "*": {
+        "valueAxis": [
+          {
+            "show": true,
+            "fontSize": 10,
+            "labelColor": {
               "solid": {
-                "color": "#1F6FB2"
+                "color": "#4B5563"
               }
-            }
+            },
+            "gridlineShow": true,
+            "gridlineColor": {
+              "solid": {
+                "color": "#E5E9EF"
+              }
+            },
+            "gridlineThickness": 1,
+            "labelDisplayUnits": 1,
+            "showAxisTitle": false
+          }
+        ],
+        "categoryAxis": [
+          {
+            "fontSize": 10,
+            "labelColor": {
+              "solid": {
+                "color": "#4B5563"
+              }
+            },
+            "gridlineShow": false,
+            "labelDisplayUnits": 1
           }
         ],
         "legend": [

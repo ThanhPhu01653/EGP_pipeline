@@ -1,0 +1,91 @@
+/// Mỗi dòng là một cặp (loại hàng, đơn vị gốc) có dòng sạch trong 36 tháng đến ngày mốc: số dòng, P25, trung vị, P75, nhóm cấp 1 của loại hàng. Tính sẵn lúc Refresh cho trang Tổng quan (định nghĩa T4, T5).
+table tq_cap
+	isHidden
+	lineageTag: d0ceb3b3-d573-5185-a810-40d75b3c33b3
+
+	column loai_hang_key
+		dataType: int64
+		isNameInferred
+		formatString: 0
+		lineageTag: a19203ad-30ae-5915-bb73-6376c91de4b1
+		summarizeBy: none
+		sourceColumn: [loai_hang_key]
+
+	column don_vi
+		dataType: string
+		isNameInferred
+		lineageTag: edff2502-c368-57ca-9ef2-27db04382898
+		summarizeBy: none
+		sourceColumn: [don_vi]
+
+	column so_dong
+		dataType: int64
+		isNameInferred
+		formatString: 0
+		lineageTag: b2cfa088-023e-50e3-9d7d-a242edb133d1
+		summarizeBy: none
+		sourceColumn: [so_dong]
+
+	column q25
+		dataType: double
+		isNameInferred
+		lineageTag: 18153e3f-da17-50ef-908e-b93ffaf004e3
+		summarizeBy: none
+		sourceColumn: [q25]
+
+	column q50
+		dataType: double
+		isNameInferred
+		lineageTag: 6f8f2c94-0eef-516b-b7d3-caeb3be531ad
+		summarizeBy: none
+		sourceColumn: [q50]
+
+	column q75
+		dataType: double
+		isNameInferred
+		lineageTag: 9a0cd87a-a4e6-591b-a901-d5b708e352d7
+		summarizeBy: none
+		sourceColumn: [q75]
+
+	column nhom_cap_1
+		dataType: string
+		isNameInferred
+		lineageTag: 58414418-601b-59df-b4f3-5c9215b12fd0
+		summarizeBy: none
+		sourceColumn: [nhom_cap_1]
+
+	partition tq_cap = calculated
+		mode: import
+		source =
+				VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 )
+				VAR cap =
+				    FILTER (
+				        CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit] ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ),
+				        dim_san_pham[loai_hang_key] <> -1
+				    )
+				VAR tk =
+				    ADDCOLUMNS (
+				        cap,
+				        "so_dong", CALCULATE ( COUNTROWS ( fact ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ),
+				        "q25", CALCULATE ( PERCENTILEX.INC ( fact, fact[gia_don_vi_goc], 0.25 ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ),
+				        "q50", CALCULATE ( PERCENTILEX.INC ( fact, fact[gia_don_vi_goc], 0.5 ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ),
+				        "q75", CALCULATE ( PERCENTILEX.INC ( fact, fact[gia_don_vi_goc], 0.75 ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ),
+				        "nhom",
+				            VAR lhk = dim_san_pham[loai_hang_key]
+				            VAR nh = LOOKUPVALUE ( dim_loai_hang[nhom_hang], dim_loai_hang[loai_hang_key], lhk )
+				            VAR c1 = CALCULATE ( MIN ( dim_nhom_hang[nhom_cap_1] ), REMOVEFILTERS ( dim_nhom_hang ), dim_nhom_hang[nhom_cap_2] = nh )
+				            RETURN COALESCE ( c1, nh )
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        tk,
+				        "loai_hang_key", dim_san_pham[loai_hang_key],
+				        "don_vi", fact[base_unit],
+				        "so_dong", [so_dong],
+				        "q25", [q25],
+				        "q50", [q50],
+				        "q75", [q75],
+				        "nhom_cap_1", [nhom]
+				    )
+
+	annotation PBI_Id = 234311c4ec2650cba3f4f0f1fc81d499

@@ -1,0 +1,17 @@
+/// Danh sách 4 nhóm hàng cấp 1, làm trục của biểu đồ độ phân tán giá (không nối quan hệ để không lọc dòng giao dịch theo nhóm của dòng).
+table tq_nhom_cap_1
+	lineageTag: f1745786-659a-5c21-95a1-aebbe6c552f7
+
+	column nhom_cap_1
+		dataType: string
+		isNameInferred
+		lineageTag: 58414418-601b-59df-b4f3-5c9215b12fd0
+		summarizeBy: none
+		sourceColumn: [nhom_cap_1]
+
+	partition tq_nhom_cap_1 = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( DISTINCT ( dim_nhom_hang[nhom_cap_1] ), "nhom_cap_1", dim_nhom_hang[nhom_cap_1] )
+
+	annotation PBI_Id = c2a1bf0c223e54b58dde6af833628a83

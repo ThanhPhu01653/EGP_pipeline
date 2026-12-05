@@ -1,0 +1,102 @@
+/// Mỗi dòng là một (cặp loại hàng x đơn vị gốc, nhóm nước sản xuất) có từ 3 dòng sạch, chỉ giữ cặp có từ 2 nhóm nước: tỷ số trung vị nhóm chia trung vị cả cặp (T5).
+table tq_cap_nuoc
+	isHidden
+	lineageTag: 9d67e236-e653-5d42-8bbb-be3bf12a6119
+
+	column loai_hang_key
+		dataType: int64
+		isNameInferred
+		formatString: 0
+		lineageTag: a19203ad-30ae-5915-bb73-6376c91de4b1
+		summarizeBy: none
+		sourceColumn: [loai_hang_key]
+
+	column don_vi
+		dataType: string
+		isNameInferred
+		lineageTag: edff2502-c368-57ca-9ef2-27db04382898
+		summarizeBy: none
+		sourceColumn: [don_vi]
+
+	column nhom_nuoc_sx
+		dataType: string
+		isNameInferred
+		lineageTag: 229f2475-1dc0-5d34-874b-9c5740686401
+		summarizeBy: none
+		sourceColumn: [nhom_nuoc_sx]
+
+	column so_dong
+		dataType: int64
+		isNameInferred
+		formatString: 0
+		lineageTag: b2cfa088-023e-50e3-9d7d-a242edb133d1
+		summarizeBy: none
+		sourceColumn: [so_dong]
+
+	column ty_so
+		dataType: double
+		isNameInferred
+		lineageTag: f02b000a-4b89-5b3d-a800-65933be91e14
+		summarizeBy: none
+		sourceColumn: [ty_so]
+
+	column nhom_cap_1
+		dataType: string
+		isNameInferred
+		lineageTag: 58414418-601b-59df-b4f3-5c9215b12fd0
+		summarizeBy: none
+		sourceColumn: [nhom_cap_1]
+
+	partition tq_cap_nuoc = calculated
+		mode: import
+		source =
+				VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 )
+				VAR g =
+				    FILTER (
+				        CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit], dim_xuat_xu[nhom_nuoc_sx] ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ),
+				        dim_san_pham[loai_hang_key] <> -1 && dim_xuat_xu[nhom_nuoc_sx] <> "Chưa xác định"
+				    )
+				VAR tk =
+				    FILTER (
+				        ADDCOLUMNS (
+				            g,
+				            "so_dong", CALCULATE ( COUNTROWS ( fact ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ),
+				            "med", CALCULATE ( PERCENTILEX.INC ( fact, fact[gia_don_vi_goc], 0.5 ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 )
+				        ),
+				        [so_dong] >= 3
+				    )
+				VAR a =
+				    SELECTCOLUMNS (
+				        tk,
+				        "lhk", dim_san_pham[loai_hang_key],
+				        "dv", fact[base_unit],
+				        "nuoc", dim_xuat_xu[nhom_nuoc_sx],
+				        "so_dong", [so_dong],
+				        "med", [med]
+				    )
+				VAR b =
+				    ADDCOLUMNS (
+				        a,
+				        "so_nhom",
+				            VAR l = [lhk]
+				            VAR u = [dv]
+				            RETURN COUNTROWS ( FILTER ( a, [lhk] = l && [dv] = u ) )
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        FILTER ( b, [so_nhom] >= 2 ),
+				        "loai_hang_key", [lhk],
+				        "don_vi", [dv],
+				        "nhom_nuoc_sx", [nuoc],
+				        "so_dong", [so_dong],
+				        "ty_so",
+				            VAR l = [lhk]
+				            VAR u = [dv]
+				            RETURN DIVIDE ( [med], LOOKUPVALUE ( tq_cap[q50], tq_cap[loai_hang_key], l, tq_cap[don_vi], u ) ),
+				        "nhom_cap_1",
+				            VAR l = [lhk]
+				            VAR u = [dv]
+				            RETURN LOOKUPVALUE ( tq_cap[nhom_cap_1], tq_cap[loai_hang_key], l, tq_cap[don_vi], u )
+				    )
+
+	annotation PBI_Id = 84e55646c9ca5359bcae0b101641d6b9

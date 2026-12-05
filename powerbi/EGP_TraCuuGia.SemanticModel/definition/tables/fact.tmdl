@@ -66,6 +66,14 @@ table fact
 		summarizeBy: none
 		sourceColumn: contractor_key
 
+	column group_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 134001a9-b452-5802-af7d-934e648b3c5d
+		summarizeBy: none
+		sourceColumn: group_key
+
 	column nhieu_tinh
 		dataType: boolean
 		isHidden
@@ -150,8 +158,8 @@ table fact
 				let
 				    Source = PostgreSQL.Database(PgServer, PgDatabase),
 				    Nguon = Source{[Schema = "gold", Item = "v_fact_trung_thau_pbi"]}[Data],
-				    Cot = Table.SelectColumns(Nguon, {"fact_id", "date_key", "buyer_key", "product_key", "manufacturer_id", "origin_key", "province_key", "contractor_key", "nhieu_tinh", "so_luong_goc", "gia_don_vi_goc", "base_unit", "identity_tier", "price_flag", "ma_tbmt", "so_luong", "don_gia"}),
-				    Kieu = Table.TransformColumnTypes(Cot, {{"fact_id", Int64.Type}, {"date_key", Int64.Type}, {"buyer_key", Int64.Type}, {"product_key", Int64.Type}, {"manufacturer_id", Int64.Type}, {"origin_key", Int64.Type}, {"province_key", Int64.Type}, {"contractor_key", Int64.Type}, {"nhieu_tinh", type logical}, {"so_luong_goc", type number}, {"gia_don_vi_goc", type number}, {"base_unit", type text}, {"identity_tier", type text}, {"price_flag", type text}, {"ma_tbmt", type text}, {"so_luong", type number}, {"don_gia", type number}})
+				    Cot = Table.SelectColumns(Nguon, {"fact_id", "date_key", "buyer_key", "product_key", "manufacturer_id", "origin_key", "province_key", "contractor_key", "group_key", "nhieu_tinh", "so_luong_goc", "gia_don_vi_goc", "base_unit", "identity_tier", "price_flag", "ma_tbmt", "so_luong", "don_gia"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"fact_id", Int64.Type}, {"date_key", Int64.Type}, {"buyer_key", Int64.Type}, {"product_key", Int64.Type}, {"manufacturer_id", Int64.Type}, {"origin_key", Int64.Type}, {"province_key", Int64.Type}, {"contractor_key", Int64.Type}, {"group_key", Int64.Type}, {"nhieu_tinh", type logical}, {"so_luong_goc", type number}, {"gia_don_vi_goc", type number}, {"base_unit", type text}, {"identity_tier", type text}, {"price_flag", type text}, {"ma_tbmt", type text}, {"so_luong", type number}, {"don_gia", type number}})
 				in
 				    Kieu
 

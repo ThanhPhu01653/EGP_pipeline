@@ -1,0 +1,247 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "6a2ef32cfcb859718cb9",
+  "position": {
+    "x": 16,
+    "y": 1358,
+    "z": 18000,
+    "height": 320,
+    "width": 936,
+    "tabOrder": 18000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "tq_nhom_cap_1"
+                    }
+                  },
+                  "Property": "nhom_cap_1"
+                }
+              },
+              "queryRef": "tq_nhom_cap_1.nhom_cap_1",
+              "nativeQueryRef": "nhom_cap_1",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "P75/P25 theo loại hàng"
+                }
+              },
+              "queryRef": "_Measures.P75/P25 theo loại hàng",
+              "nativeQueryRef": "P75/P25 theo loại hàng",
+              "displayName": "Theo loại hàng"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "P75/P25 theo sản phẩm"
+                }
+              },
+              "queryRef": "_Measures.P75/P25 theo sản phẩm",
+              "nativeQueryRef": "P75/P25 theo sản phẩm",
+              "displayName": "Theo sản phẩm"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Số cặp đủ điều kiện phân tán"
+                }
+              },
+              "queryRef": "_Measures.Số cặp đủ điều kiện phân tán",
+              "nativeQueryRef": "Số cặp đủ điều kiện phân tán"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Số sản phẩm đủ điều kiện phân tán"
+                }
+              },
+              "queryRef": "_Measures.Số sản phẩm đủ điều kiện phân tán",
+              "nativeQueryRef": "Số sản phẩm đủ điều kiện phân tán"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "P75/P25 theo loại hàng"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "maxMarginFactor": {
+              "expr": {
+                "Literal": {
+                  "Value": "40L"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Độ phân tán giá P75/P25'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Trung vị tỷ số P75/P25, 36 tháng, nhóm có từ 10 dòng đã kiểm giá; tính bên trong cặp loại hàng × đơn vị gốc hoặc một sản phẩm.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "annotations": [
+    {
+      "name": "key",
+      "value": "t4"
+    },
+    {
+      "name": "kind",
+      "value": "bar"
+    },
+    {
+      "name": "n",
+      "value": "8"
+    }
+  ]
+}

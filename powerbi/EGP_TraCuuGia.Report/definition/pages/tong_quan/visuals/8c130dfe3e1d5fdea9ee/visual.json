@@ -1,0 +1,239 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "8c130dfe3e1d5fdea9ee",
+  "position": {
+    "x": 16,
+    "y": 702,
+    "z": 16000,
+    "height": 640,
+    "width": 936,
+    "tabOrder": 16000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_nhom_hang"
+                    }
+                  },
+                  "Property": "nhom_cap_2"
+                }
+              },
+              "queryRef": "dim_nhom_hang.nhom_cap_2",
+              "nativeQueryRef": "nhom_cap_2",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "% lần trúng của nhóm hàng"
+                }
+              },
+              "queryRef": "_Measures.% lần trúng của nhóm hàng",
+              "nativeQueryRef": "% lần trúng của nhóm hàng"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Lần trúng"
+                }
+              },
+              "queryRef": "_Measures.Lần trúng",
+              "nativeQueryRef": "Lần trúng"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "% giá trị ước tính của nhóm hàng"
+                }
+              },
+              "queryRef": "_Measures.% giá trị ước tính của nhóm hàng",
+              "nativeQueryRef": "% giá trị ước tính của nhóm hàng"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Giá trị ước tính (tỷ đồng)"
+                }
+              },
+              "queryRef": "_Measures.Giá trị ước tính (tỷ đồng)",
+              "nativeQueryRef": "Giá trị ước tính (tỷ đồng)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Tỷ lệ lần trúng đã kiểm giá"
+                }
+              },
+              "queryRef": "_Measures.Tỷ lệ lần trúng đã kiểm giá",
+              "nativeQueryRef": "Tỷ lệ lần trúng đã kiểm giá"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "% lần trúng của nhóm hàng"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "maxMarginFactor": {
+              "expr": {
+                "Literal": {
+                  "Value": "40L"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cơ cấu lần trúng theo nhóm hàng'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Tooltip có tỷ trọng giá trị ước tính: số lượng × đơn giá, trên dòng đã kiểm giá.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "annotations": [
+    {
+      "name": "key",
+      "value": "t2"
+    },
+    {
+      "name": "kind",
+      "value": "bar"
+    },
+    {
+      "name": "n",
+      "value": "20"
+    }
+  ]
+}

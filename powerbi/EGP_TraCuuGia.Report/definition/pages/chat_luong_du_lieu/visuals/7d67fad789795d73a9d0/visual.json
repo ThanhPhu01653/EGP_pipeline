@@ -4,10 +4,10 @@
   "position": {
     "x": 1648,
     "y": 96,
-    "z": 13000,
+    "z": 14000,
     "height": 150,
     "width": 256,
-    "tabOrder": 13000
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "card",

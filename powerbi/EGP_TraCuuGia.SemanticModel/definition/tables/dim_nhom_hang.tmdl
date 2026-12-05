@@ -1,0 +1,36 @@
+/// Nhóm hàng (cấp 1, cấp 2) của từng dòng kết quả; cấp 2 của Vật tư y tế là mã N01 đến N09 theo Phụ lục 01 danh mục vật tư y tế BHYT
+table dim_nhom_hang
+	lineageTag: da5d6db9-a62e-5d4b-8b3b-8ee1a998a78d
+
+	column group_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 134001a9-b452-5802-af7d-934e648b3c5d
+		summarizeBy: none
+		sourceColumn: group_key
+
+	column nhom_cap_1
+		dataType: string
+		lineageTag: 26bacf86-eafb-5266-ad30-475ba5da469e
+		summarizeBy: none
+		sourceColumn: nhom_cap_1
+
+	column nhom_cap_2
+		dataType: string
+		lineageTag: a4fe1c12-d650-5cbd-988c-ab94ae05f248
+		summarizeBy: none
+		sourceColumn: nhom_cap_2
+
+	partition dim_nhom_hang = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Nguon = Source{[Schema = "gold", Item = "dim_nhom_hang"]}[Data],
+				    Cot = Table.SelectColumns(Nguon, {"group_key", "nhom_cap_1", "nhom_cap_2"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"group_key", Int64.Type}, {"nhom_cap_1", type text}, {"nhom_cap_2", type text}})
+				in
+				    Kieu
+
+	annotation PBI_ResultType = Table

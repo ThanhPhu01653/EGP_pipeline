@@ -30,3 +30,6 @@ relationship cbbb8ee1-8660-5c6d-ac2f-4d775c6b6c60
 	fromColumn: dim_san_pham.loai_hang_key
 	toColumn: dim_loai_hang.loai_hang_key
 
+relationship 4e211381-6f2f-52ef-8b79-5c174e40df0e
+	fromColumn: fact.group_key
+	toColumn: dim_nhom_hang.group_key

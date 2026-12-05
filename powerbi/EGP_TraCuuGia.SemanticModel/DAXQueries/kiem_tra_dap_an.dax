@@ -580,3 +580,265 @@ ROW (
     "Lý do trống của thẻ (kỳ vọng rỗng)", CALCULATE ( [Lý do trống (tra theo loại hàng)], dim_loai_hang[ma_loai_hang] = "GT.KHAM" ),
     "KẾT QUẢ", IF ( _dv = "đôi" && _lan = 563 && _dvm = 410 && ABS ( _p25 - 1029 ) <= 0.01 && ABS ( _tv - 1150 ) <= 0.01 && ABS ( _p75 - 1400 ) <= 0.01 && _cs = 12, "KHỚP", "LỆCH" )
 )
+
+// ===== Khối 12a: trang Tổng quan, thẻ tổng (T1.1) và giá trị ước tính trên dòng đã kiểm giá (dap_an_tong_quan_ketqua.txt, dap_an_gia_tri_dong_sach_ketqua.txt) =====
+EVALUATE
+ROW (
+    "Lần trúng (kỳ vọng 1031433)", [Lần trúng],
+    "Đơn vị mua (kỳ vọng 1905)", [Đơn vị mua (tổng quan)],
+    "Nhà thầu (kỳ vọng 2741)", [Nhà thầu (tổng quan)],
+    "Sản phẩm định danh (kỳ vọng 212599)", [Sản phẩm định danh],
+    "Giá trị ước tính (kỳ vọng 113043234746799 đ)", [Giá trị ước tính],
+    "Tỷ lệ đã kiểm giá % (kỳ vọng 45.7775)", 100 * [Tỷ lệ lần trúng đã kiểm giá],
+    "Dòng chữ dưới thẻ", [Dòng chữ tỷ lệ kiểm giá],
+    "KẾT QUẢ",
+        IF (
+            [Lần trúng] = 1031433 && [Đơn vị mua (tổng quan)] = 1905
+                && [Nhà thầu (tổng quan)] = 2741 && [Sản phẩm định danh] = 212599
+                && ABS ( [Giá trị ước tính] / 113043234746799 - 1 ) <= 0.000001
+                && ABS ( 100 * [Tỷ lệ lần trúng đã kiểm giá] - 45.7775 ) <= 0.0001,
+            "KHỚP", "LỆCH"
+        )
+)
+
+// ===== Khối 12b: T1.2 số lần trúng và đơn vị mua theo từng tháng (46 tháng); liệt kê tổng số tháng lệch =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "khoa", STRING, "lan", INTEGER, "dvm", INTEGER,
+        {
+            { "2023-01", 80, 1 },
+            { "2023-03", 854, 23 },
+            { "2023-04", 3493, 48 },
+            { "2023-05", 6391, 121 },
+            { "2023-06", 14223, 270 },
+            { "2023-07", 18702, 301 },
+            { "2023-08", 27101, 350 },
+            { "2023-09", 22834, 324 },
+            { "2023-10", 23048, 377 },
+            { "2023-11", 23325, 422 },
+            { "2023-12", 35829, 563 },
+            { "2024-01", 29430, 394 },
+            { "2024-02", 22576, 259 },
+            { "2024-03", 24605, 208 },
+            { "2024-04", 23277, 162 },
+            { "2024-05", 18298, 170 },
+            { "2024-06", 14708, 197 },
+            { "2024-07", 14953, 261 },
+            { "2024-08", 24844, 308 },
+            { "2024-09", 22241, 339 },
+            { "2024-10", 30109, 454 },
+            { "2024-11", 31343, 477 },
+            { "2024-12", 39831, 593 },
+            { "2025-01", 29015, 316 },
+            { "2025-02", 27595, 266 },
+            { "2025-03", 30356, 328 },
+            { "2025-04", 27783, 329 },
+            { "2025-05", 29552, 327 },
+            { "2025-06", 31357, 344 },
+            { "2025-07", 25999, 321 },
+            { "2025-08", 22854, 203 },
+            { "2025-09", 16075, 211 },
+            { "2025-10", 17262, 314 },
+            { "2025-11", 19682, 306 },
+            { "2025-12", 30994, 407 },
+            { "2026-01", 24273, 215 },
+            { "2026-02", 15353, 195 },
+            { "2026-03", 25411, 233 },
+            { "2026-04", 24343, 214 },
+            { "2026-05", 22255, 256 },
+            { "2026-06", 24238, 302 },
+            { "2026-07", 25986, 315 },
+            { "2026-08", 21760, 282 },
+            { "2026-09", 21761, 267 },
+            { "2026-10", 23074, 264 },
+            { "2026-11", 22360, 266 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_lan", VAR _k = [khoa] RETURN CALCULATE ( [Lần trúng], dim_thoi_gian[nam_thang] = _k ),
+        "pbi_dvm", VAR _k = [khoa] RETURN CALCULATE ( [Đơn vị mua (tổng quan)], dim_thoi_gian[nam_thang] = _k )
+    )
+VAR _lech = COUNTROWS ( FILTER ( _pbi, [lan] <> [pbi_lan] || [dvm] <> [pbi_dvm] ) )
+RETURN
+    ROW (
+        "Số tháng đã so", COUNTROWS ( _pbi ),
+        "Số tháng lệch", COALESCE ( _lech, 0 ),
+        "Tổng lần trúng các tháng", SUMX ( _pbi, [pbi_lan] ),
+        "KẾT QUẢ", IF ( COALESCE ( _lech, 0 ) = 0 && COUNTROWS ( _pbi ) = 46, "KHỚP", "LỆCH" )
+    )
+
+// ===== Khối 12c: T2 cơ cấu theo nhóm cấp 2 (tỷ trọng lần trúng; giá trị ước tính trên dòng đã kiểm giá), tính như biểu đồ =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "khoa", STRING, "lan", INTEGER, "pct_lan", DOUBLE, "gt", DOUBLE, "pct_gt", DOUBLE,
+        {
+            { "Hóa chất, sinh phẩm xét nghiệm", 369624, 35.8360, 27919981869036, 24.6985 },
+            { "Chưa phân loại", 147823, 14.3318, 6655121606669, 5.8872 },
+            { "N07", 94238, 9.1366, 19415288580753, 17.1751 },
+            { "N03", 67076, 6.5032, 6372921526626, 5.6376 },
+            { "N05", 41606, 4.0338, 4680665927939, 4.1406 },
+            { "N04", 41137, 3.9883, 5409944367694, 4.7857 },
+            { "Máy, thiết bị y tế", 38291, 3.7124, 9137382509811, 8.0831 },
+            { "Vật tư phòng xét nghiệm", 36274, 3.5169, 1201569650669, 1.0629 },
+            { "N06", 33057, 3.2050, 20200577273479, 17.8698 },
+            { "N02", 32601, 3.1607, 1919477036545, 1.6980 },
+            { "Dung dịch rửa máy, khử khuẩn dụng cụ", 29554, 2.8653, 2123933920867, 1.8789 },
+            { "Dụng cụ phẫu thuật, thủ thuật", 21752, 2.1089, 2720688652734, 2.4068 },
+            { "N01", 18619, 1.8052, 535709950721, 0.4739 },
+            { "Linh kiện, phụ kiện máy", 17106, 1.6585, 1251480594195, 1.1071 },
+            { "Phim, giấy in", 14529, 1.4086, 2091596878226, 1.8503 },
+            { "N08", 12553, 1.2170, 808538535410, 0.7152 },
+            { "Đồ vải, trang phục", 8265, 0.8013, 264973196746, 0.2344 },
+            { "Khác", 5100, 0.4945, 49905051361, 0.0441 },
+            { "Khí y tế", 1890, 0.1832, 282952215371, 0.2503 },
+            { "N09", 338, 0.0328, 525401950, 0.0005 }
+        }
+    )
+VAR _v =
+    SUMMARIZECOLUMNS (
+        dim_nhom_hang[nhom_cap_2],
+        "v_lan", [Lần trúng],
+        "v_pct_lan", [% lần trúng của nhóm hàng],
+        "v_gt", [Giá trị ước tính],
+        "v_pct_gt", [% giá trị ước tính của nhóm hàng]
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_lan", VAR _k = [khoa] RETURN MAXX ( FILTER ( _v, dim_nhom_hang[nhom_cap_2] = _k ), [v_lan] ),
+        "pbi_pct_lan", VAR _k = [khoa] RETURN 100 * MAXX ( FILTER ( _v, dim_nhom_hang[nhom_cap_2] = _k ), [v_pct_lan] ),
+        "pbi_gt", VAR _k = [khoa] RETURN MAXX ( FILTER ( _v, dim_nhom_hang[nhom_cap_2] = _k ), [v_gt] ),
+        "pbi_pct_gt", VAR _k = [khoa] RETURN 100 * MAXX ( FILTER ( _v, dim_nhom_hang[nhom_cap_2] = _k ), [v_pct_gt] )
+    )
+RETURN
+    ADDCOLUMNS ( _pbi, "KẾT QUẢ", IF ( [lan] = [pbi_lan] && ABS ( [pct_lan] - [pbi_pct_lan] ) <= 0.00006 && ABS ( [pbi_gt] / [gt] - 1 ) <= 0.000001 && ABS ( [pct_gt] - [pbi_pct_gt] ) <= 0.00006, "KHỚP", "LỆCH" ) )
+
+// ===== Khối 12d: giá trị ước tính và tỷ lệ đã kiểm giá theo nhóm cấp 1 =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "khoa", STRING, "gt", DOUBLE, "pct_kg", DOUBLE,
+        {
+            { "Vật tư y tế", 59343648601116, 50.6320 },
+            { "Hóa chất, sinh phẩm xét nghiệm", 27919981869036, 52.4752 },
+            { "Vật tư, vật phẩm khác", 16642221766837, 33.1709 },
+            { "Máy, thiết bị y tế", 9137382509811, 30.8036 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_gt", VAR _k = [khoa] RETURN CALCULATE ( [Giá trị ước tính], dim_nhom_hang[nhom_cap_1] = _k ),
+        "pbi_pct_kg", VAR _k = [khoa] RETURN 100 * CALCULATE ( [Tỷ lệ lần trúng đã kiểm giá], dim_nhom_hang[nhom_cap_1] = _k )
+    )
+RETURN
+    ADDCOLUMNS ( _pbi, "KẾT QUẢ", IF ( ABS ( [pbi_gt] / [gt] - 1 ) <= 0.000001 && ABS ( [pct_kg] - [pbi_pct_kg] ) <= 0.0001, "KHỚP", "LỆCH" ) )
+
+// ===== Khối 12e: lần trúng, tỷ lệ đã kiểm giá, giá trị theo năm (2023 chưa có dòng nào qua kiểm giá: giá trị rỗng, tỷ lệ 0) =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "khoa", INTEGER, "lan", INTEGER, "pct_kg", DOUBLE, "gt", DOUBLE,
+        {
+            { 2023, 175880, 0.0000, 0 },
+            { 2024, 296215, 35.6160, 17992337852076 },
+            { 2025, 308524, 65.2990, 46257943476141 },
+            { 2026, 250814, 65.8659, 48792953418582 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_lan", VAR _k = [khoa] RETURN CALCULATE ( [Lần trúng], dim_thoi_gian[nam] = _k ),
+        "pbi_pct_kg", VAR _k = [khoa] RETURN 100 * COALESCE ( CALCULATE ( [Tỷ lệ lần trúng đã kiểm giá], dim_thoi_gian[nam] = _k ), 0 ),
+        "pbi_gt", VAR _k = [khoa] RETURN COALESCE ( CALCULATE ( [Giá trị ước tính], dim_thoi_gian[nam] = _k ), 0 )
+    )
+RETURN
+    ADDCOLUMNS ( _pbi, "KẾT QUẢ", IF ( [lan] = [pbi_lan] && ABS ( [pct_kg] - [pbi_pct_kg] ) <= 0.0001 && ABS ( [pbi_gt] - [gt] ) <= 0.000001 * [gt], "KHỚP", "LỆCH" ) )
+
+// ===== Khối 12f: T3 HHI theo lần trúng, top 5, số nhà thầu theo nhóm cấp 2 (36 tháng) =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "khoa", STRING, "so_nt", INTEGER, "top5", DOUBLE, "hhi", DOUBLE,
+        {
+            { "N03", 1123, 15.9, 100.0 },
+            { "Đồ vải, trang phục", 508, 27.34, 251.0 },
+            { "N02", 794, 18.46, 128.0 },
+            { "Hóa chất, sinh phẩm xét nghiệm", 1135, 22.54, 209.0 },
+            { "Máy, thiết bị y tế", 1351, 7.11, 40.0 },
+            { "N06", 705, 9.96, 74.0 },
+            { "N07", 1051, 14.06, 89.0 },
+            { "Chưa phân loại", 2129, 7.04, 32.0 },
+            { "N08", 744, 12.01, 70.0 },
+            { "N04", 869, 12.77, 85.0 },
+            { "N05", 777, 13.24, 94.0 },
+            { "Dụng cụ phẫu thuật, thủ thuật", 997, 8.28, 47.0 },
+            { "Dung dịch rửa máy, khử khuẩn dụng cụ", 709, 19.47, 153.0 },
+            { "Phim, giấy in", 546, 20.88, 164.0 },
+            { "Vật tư phòng xét nghiệm", 796, 16.44, 103.0 },
+            { "Linh kiện, phụ kiện máy", 773, 21.77, 194.0 },
+            { "N01", 735, 15.44, 117.0 },
+            { "Khác", 372, 20.17, 165.0 },
+            { "Khí y tế", 142, 51.96, 722.0 },
+            { "N09", 110, 22.38, 204.0 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_so_nt", VAR _k = [khoa] RETURN CALCULATE ( [Nhà thầu 36 tháng], dim_nhom_hang[nhom_cap_2] = _k ),
+        "pbi_top5", VAR _k = [khoa] RETURN 100 * CALCULATE ( [Top 5 nhà thầu 36 tháng], dim_nhom_hang[nhom_cap_2] = _k ),
+        "pbi_hhi", VAR _k = [khoa] RETURN CALCULATE ( [HHI lần trúng], dim_nhom_hang[nhom_cap_2] = _k )
+    )
+RETURN
+    ADDCOLUMNS ( _pbi, "KẾT QUẢ", IF ( [so_nt] = [pbi_so_nt] && ABS ( [top5] - [pbi_top5] ) <= 0.0051 && ABS ( [hhi] - [pbi_hhi] ) <= 0.5001, "KHỚP", "LỆCH" ) )
+
+// ===== Khối 12g: T4 trung vị P75/P25 theo nhóm cấp 1: theo cặp loại hàng x đơn vị gốc và theo sản phẩm =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "khoa", STRING, "so_cap", INTEGER, "r_cap", DOUBLE, "so_sp", INTEGER, "r_sp", DOUBLE,
+        {
+            { "Hóa chất, sinh phẩm xét nghiệm", 185, 1.92, 5083, 1.05 },
+            { "Máy, thiết bị y tế", 12, 1.49, 236, 1.18 },
+            { "Vật tư y tế", 58, 1.53, 4218, 1.07 },
+            { "Vật tư, vật phẩm khác", 53, 1.51, 2146, 1.14 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_so_cap", VAR _k = [khoa] RETURN CALCULATE ( [Số cặp đủ điều kiện phân tán], tq_nhom_cap_1[nhom_cap_1] = _k ),
+        "pbi_r_cap", VAR _k = [khoa] RETURN CALCULATE ( [P75/P25 theo loại hàng], tq_nhom_cap_1[nhom_cap_1] = _k ),
+        "pbi_so_sp", VAR _k = [khoa] RETURN CALCULATE ( [Số sản phẩm đủ điều kiện phân tán], tq_nhom_cap_1[nhom_cap_1] = _k ),
+        "pbi_r_sp", VAR _k = [khoa] RETURN CALCULATE ( [P75/P25 theo sản phẩm], tq_nhom_cap_1[nhom_cap_1] = _k )
+    )
+RETURN
+    ADDCOLUMNS ( _pbi, "KẾT QUẢ", IF ( [so_cap] = [pbi_so_cap] && [so_sp] = [pbi_so_sp] && ABS ( [r_cap] - [pbi_r_cap] ) <= 0.0051 && ABS ( [r_sp] - [pbi_r_sp] ) <= 0.0051, "KHỚP", "LỆCH" ) )
+
+// ===== Khối 12h: T5 trung vị tỷ số nhóm nước / cặp và số cặp =====
+EVALUATE
+VAR _dapan =
+    DATATABLE (
+        "khoa", STRING, "so_cap", INTEGER, "ty_so", DOUBLE,
+        {
+            { "G7", 173, 1.097 },
+            { "Trung Quốc", 173, 0.934 },
+            { "Khác", 164, 1.002 },
+            { "EU ngoài G7", 121, 0.991 },
+            { "Việt Nam", 86, 0.993 }
+        }
+    )
+VAR _pbi =
+    ADDCOLUMNS (
+        _dapan,
+        "pbi_so_cap", VAR _k = [khoa] RETURN CALCULATE ( [Số cặp theo nhóm nước], tq_cap_nuoc[nhom_nuoc_sx] = _k ),
+        "pbi_ty_so", VAR _k = [khoa] RETURN CALCULATE ( [Tỷ số trung vị nhóm nước / cặp], tq_cap_nuoc[nhom_nuoc_sx] = _k )
+    )
+RETURN
+    ADDCOLUMNS ( _pbi, "KẾT QUẢ", IF ( [so_cap] = [pbi_so_cap] && ABS ( [ty_so] - [pbi_ty_so] ) <= 0.00051, "KHỚP", "LỆCH" ) )

@@ -1003,6 +1003,181 @@ table _Measures
 		displayFolder: Cảnh báo màu
 		lineageTag: d27d6cfe-09e6-5423-b27e-3032a05c8877
 
+	/// Số dòng kết quả trúng thầu theo bộ lọc trang (một dòng là một lần trúng).
+	measure 'Lần trúng' = [Tổng số dòng]
+		formatString: #,0
+		displayFolder: 6 Tổng quan
+		lineageTag: ac5e0b21-8b1e-542a-8925-9d6d4e47d15b
+
+	/// Số đơn vị mua (bên mời thầu) khác nhau theo bộ lọc trang, bỏ dòng không xác định.
+	measure 'Đơn vị mua (tổng quan)' = CALCULATE ( DISTINCTCOUNT ( fact[buyer_key] ), fact[buyer_key] <> -1 )
+		formatString: #,0
+		displayFolder: 6 Tổng quan
+		lineageTag: acf97cbc-1f4a-5e7e-8abf-bc576a5f6222
+
+	/// Số nhà thầu trúng thầu khác nhau theo bộ lọc trang, bỏ dòng không xác định. Nhà thầu thường là nhà phân phối, không phải hãng sản xuất.
+	measure 'Nhà thầu (tổng quan)' = CALCULATE ( DISTINCTCOUNT ( fact[contractor_key] ), fact[contractor_key] <> -1 )
+		formatString: #,0
+		displayFolder: 6 Tổng quan
+		lineageTag: 50ffbec9-e903-53ee-b8e2-1b545046e2c6
+
+	/// Số sản phẩm (hãng + model + quy cách) khác nhau đã xác định được, theo bộ lọc trang.
+	measure 'Sản phẩm định danh' = CALCULATE ( DISTINCTCOUNT ( fact[product_key] ), fact[product_key] <> -1 )
+		formatString: #,0
+		displayFolder: 6 Tổng quan
+		lineageTag: b75bdabd-1134-5b19-9f61-77ce9de1a6e5
+
+	/// Tổng số lượng x đơn giá, CHỈ trên dòng sạch (đã kiểm giá và giá bình thường). Không phải giá trị hợp đồng; thấp hơn tổng thật vì dòng chưa kiểm giá không được cộng.
+	measure 'Giá trị ước tính' = CALCULATE ( SUMX ( fact, fact[so_luong] * fact[don_gia] ), fact[dong_sach] = TRUE () )
+		formatString: #,0" đ"
+		displayFolder: 6 Tổng quan
+		lineageTag: 6728944a-2807-5367-a511-5ce5d9022068
+
+	/// Giá trị ước tính đổi sang tỷ đồng (chia ngay trong measure vì thẻ số bỏ qua định dạng chia tỷ); dùng cho thẻ và tooltip.
+	measure 'Giá trị ước tính (tỷ đồng)' = DIVIDE ( [Giá trị ước tính], 1000000000 )
+		formatString: #,0" tỷ đ"
+		displayFolder: 6 Tổng quan
+		lineageTag: a4d58c2e-ab8e-5711-9c94-00c083b875c7
+
+	/// Số lần trúng là dòng sạch chia tổng số lần trúng, theo bộ lọc trang; cho biết giá trị ước tính phủ được bao nhiêu dữ liệu.
+	measure 'Tỷ lệ lần trúng đã kiểm giá' = [Tỷ lệ dòng dùng được để so giá]
+		formatString: 0.0%
+		displayFolder: 6 Tổng quan
+		lineageTag: a458390b-1966-5d08-a287-25ed30e58604
+
+	/// Dòng nhỏ dưới thẻ giá trị ước tính.
+	measure 'Dòng chữ tỷ lệ kiểm giá' = "trên " & FORMAT ( COALESCE ( [Tỷ lệ lần trúng đã kiểm giá], 0 ), "0.0%" ) & " lần trúng đã kiểm giá"
+		displayFolder: 6 Tổng quan
+		lineageTag: cca52e95-e20a-5e1f-90bb-b41decaa0095
+
+	/// Bằng 1 khi có giá trị để hiện; làm bộ lọc cấp thẻ để thẻ trống hẳn thay vì ghi (Blank), ví dụ năm 2023 chưa có dòng nào qua kiểm giá.
+	measure 'Có giá trị ước tính' = IF ( NOT ISBLANK ( [Giá trị ước tính] ), 1 )
+		formatString: 0
+		displayFolder: 6 Tổng quan
+		lineageTag: 739779a1-d734-5fc6-ab43-4fc16b72d950
+
+	/// Tỷ trọng số lần trúng của nhóm hàng đang xét trong các nhóm hàng đang chọn (T2).
+	measure '% lần trúng của nhóm hàng' = DIVIDE ( [Lần trúng], CALCULATE ( [Lần trúng], ALLSELECTED ( dim_nhom_hang ) ) )
+		formatString: 0.0%
+		displayFolder: 6 Tổng quan
+		lineageTag: ccbef705-abec-56ea-ae2c-9c09d85b9610
+
+	/// Tỷ trọng giá trị ước tính (số lượng x đơn giá, trên dòng đã kiểm giá) của nhóm hàng trong các nhóm đang chọn.
+	measure '% giá trị ước tính của nhóm hàng' = DIVIDE ( [Giá trị ước tính], CALCULATE ( [Giá trị ước tính], ALLSELECTED ( dim_nhom_hang ) ) )
+		formatString: 0.0%
+		displayFolder: 6 Tổng quan
+		lineageTag: 566f4ee4-6b96-50e5-9bef-2794cf4f7924
+
+	/// Chỉ số tập trung Herfindahl-Hirschman theo số lần trúng của nhà thầu trong nhóm, 36 tháng đến ngày mốc (không theo bộ lọc năm): tổng bình phương thị phần (%). Chỉ tính nhóm có từ 30 lần trúng và từ 30 dòng sạch (T3).
+	measure 'HHI lần trúng' =
+			VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 )
+			VAR t =
+			    CALCULATETABLE (
+			        ADDCOLUMNS ( VALUES ( fact[contractor_key] ), "so_dong", CALCULATE ( COUNTROWS ( fact ) ) ),
+			        REMOVEFILTERS ( dim_thoi_gian ),
+			        dim_thoi_gian[ngay] >= d0,
+			        fact[contractor_key] <> -1
+			    )
+			VAR tong = SUMX ( t, [so_dong] )
+			VAR sach =
+			    CALCULATE ( COUNTROWS ( fact ), REMOVEFILTERS ( dim_thoi_gian ), dim_thoi_gian[ngay] >= d0, fact[contractor_key] <> -1, fact[dong_sach] = TRUE () )
+			RETURN IF ( tong >= 30 && sach >= 30, SUMX ( t, ( 100 * [so_dong] / tong ) ^ 2 ) )
+		formatString: #,0
+		displayFolder: 6 Tổng quan
+		lineageTag: 82f94016-4c0f-5314-bc7e-1d6647756d1c
+
+	/// Số nhà thầu trong nhóm, 36 tháng đến ngày mốc.
+	measure 'Nhà thầu 36 tháng' =
+			VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 )
+			RETURN CALCULATE ( DISTINCTCOUNT ( fact[contractor_key] ), REMOVEFILTERS ( dim_thoi_gian ), dim_thoi_gian[ngay] >= d0, fact[contractor_key] <> -1 )
+		formatString: #,0
+		displayFolder: 6 Tổng quan
+		lineageTag: 7c3c294d-184c-562a-b9b6-e24bb36ffd61
+
+	/// Tỷ trọng số lần trúng của 5 nhà thầu đứng đầu trong nhóm, 36 tháng đến ngày mốc.
+	measure 'Top 5 nhà thầu 36 tháng' =
+			VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 )
+			VAR t =
+			    CALCULATETABLE (
+			        ADDCOLUMNS ( VALUES ( fact[contractor_key] ), "so_dong", CALCULATE ( COUNTROWS ( fact ) ) ),
+			        REMOVEFILTERS ( dim_thoi_gian ),
+			        dim_thoi_gian[ngay] >= d0,
+			        fact[contractor_key] <> -1
+			    )
+			VAR tong = SUMX ( t, [so_dong] )
+			RETURN DIVIDE ( SUMX ( TOPN ( 5, t, [so_dong], DESC, fact[contractor_key], ASC ), [so_dong] ), tong )
+		formatString: 0.0%
+		displayFolder: 6 Tổng quan
+		lineageTag: cb338871-d207-522f-b605-353de8372361
+
+	/// Trung vị của tỷ số P75/P25 các cặp (loại hàng, đơn vị gốc) có từ 10 dòng sạch trong 36 tháng, theo nhóm cấp 1 (T4a). Không theo bộ lọc năm.
+	measure 'P75/P25 theo loại hàng' =
+			MEDIANX (
+			    FILTER (
+			        tq_cap,
+			        tq_cap[so_dong] >= 10
+			            && tq_cap[nhom_cap_1] IN VALUES ( tq_nhom_cap_1[nhom_cap_1] )
+			            && tq_cap[nhom_cap_1] IN VALUES ( dim_nhom_hang[nhom_cap_1] )
+			    ),
+			    DIVIDE ( tq_cap[q75], tq_cap[q25] )
+			)
+		formatString: 0.00
+		displayFolder: 6 Tổng quan
+		lineageTag: 66daabc7-6dea-5778-ad3c-8379bf052000
+
+	/// Trung vị của tỷ số P75/P25 các sản phẩm có từ 10 dòng sạch trong 36 tháng, theo nhóm cấp 1 (T4b). Không theo bộ lọc năm.
+	measure 'P75/P25 theo sản phẩm' =
+			MEDIANX (
+			    FILTER (
+			        tq_san_pham,
+			        tq_san_pham[nhom_cap_1] IN VALUES ( tq_nhom_cap_1[nhom_cap_1] )
+			            && tq_san_pham[nhom_cap_1] IN VALUES ( dim_nhom_hang[nhom_cap_1] )
+			    ),
+			    DIVIDE ( tq_san_pham[q75], tq_san_pham[q25] )
+			)
+		formatString: 0.00
+		displayFolder: 6 Tổng quan
+		lineageTag: 28e4af90-44cb-5dfc-88ac-cd556ece069e
+
+	/// Số cặp (loại hàng, đơn vị gốc) có từ 10 dòng sạch, dùng cho tỷ số theo loại hàng.
+	measure 'Số cặp đủ điều kiện phân tán' =
+			COUNTROWS (
+			    FILTER (
+			        tq_cap,
+			        tq_cap[so_dong] >= 10
+			            && tq_cap[nhom_cap_1] IN VALUES ( tq_nhom_cap_1[nhom_cap_1] )
+			            && tq_cap[nhom_cap_1] IN VALUES ( dim_nhom_hang[nhom_cap_1] )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 6 Tổng quan
+		lineageTag: a0baca4c-6de4-5c58-859a-52dd39bd8b7a
+
+	/// Số sản phẩm có từ 10 dòng sạch, dùng cho tỷ số theo sản phẩm.
+	measure 'Số sản phẩm đủ điều kiện phân tán' =
+			COUNTROWS (
+			    FILTER (
+			        tq_san_pham,
+			        tq_san_pham[nhom_cap_1] IN VALUES ( tq_nhom_cap_1[nhom_cap_1] )
+			            && tq_san_pham[nhom_cap_1] IN VALUES ( dim_nhom_hang[nhom_cap_1] )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 6 Tổng quan
+		lineageTag: 59f75ce4-db3b-535f-83dd-c58a3b3cf1f8
+
+	/// Trung vị, qua các cặp (loại hàng, đơn vị gốc) đủ điều kiện, của tỷ số trung vị giá nhóm nước chia trung vị giá cả cặp (T5). 1,0 là ngang mức chung; quan sát, không phải nhân quả.
+	measure 'Tỷ số trung vị nhóm nước / cặp' = MEDIANX ( FILTER ( tq_cap_nuoc, tq_cap_nuoc[nhom_cap_1] IN VALUES ( dim_nhom_hang[nhom_cap_1] ) ), tq_cap_nuoc[ty_so] )
+		formatString: 0.000
+		displayFolder: 6 Tổng quan
+		lineageTag: 15ac8a74-101c-5eb6-a28f-6a2e43782fbd
+
+	/// Số cặp (loại hàng, đơn vị gốc) mà nhóm nước có từ 3 dòng sạch và cặp có từ 2 nhóm nước.
+	measure 'Số cặp theo nhóm nước' = COUNTROWS ( FILTER ( tq_cap_nuoc, tq_cap_nuoc[nhom_cap_1] IN VALUES ( dim_nhom_hang[nhom_cap_1] ) ) )
+		formatString: #,0
+		displayFolder: 6 Tổng quan
+		lineageTag: 31c56144-853d-5861-8e9e-50d1ea785a85
+
 	column Column1
 		dataType: string
 		isHidden

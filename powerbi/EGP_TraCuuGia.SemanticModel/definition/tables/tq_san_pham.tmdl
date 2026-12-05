@@ -1,0 +1,69 @@
+/// Mỗi dòng là một sản phẩm có từ 10 dòng sạch trong 36 tháng: P25, P75, nhóm cấp 1 là nhóm xuất hiện nhiều nhất của sản phẩm (cùng định nghĩa gold.v_tra_cuu_gia). Tính sẵn lúc Refresh (T4).
+table tq_san_pham
+	isHidden
+	lineageTag: addc6904-aeac-5c7b-bb91-26b3405ed212
+
+	column product_key
+		dataType: int64
+		isNameInferred
+		formatString: 0
+		lineageTag: 5c906f7b-1fab-50a5-89f7-1111c4f81c3c
+		summarizeBy: none
+		sourceColumn: [product_key]
+
+	column so_dong
+		dataType: int64
+		isNameInferred
+		formatString: 0
+		lineageTag: b2cfa088-023e-50e3-9d7d-a242edb133d1
+		summarizeBy: none
+		sourceColumn: [so_dong]
+
+	column q25
+		dataType: double
+		isNameInferred
+		lineageTag: 18153e3f-da17-50ef-908e-b93ffaf004e3
+		summarizeBy: none
+		sourceColumn: [q25]
+
+	column q75
+		dataType: double
+		isNameInferred
+		lineageTag: 9a0cd87a-a4e6-591b-a901-d5b708e352d7
+		summarizeBy: none
+		sourceColumn: [q75]
+
+	column nhom_cap_1
+		dataType: string
+		isNameInferred
+		lineageTag: 58414418-601b-59df-b4f3-5c9215b12fd0
+		summarizeBy: none
+		sourceColumn: [nhom_cap_1]
+
+	partition tq_san_pham = calculated
+		mode: import
+		source =
+				VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 )
+				VAR sp = CALCULATETABLE ( VALUES ( fact[product_key] ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0, fact[product_key] <> -1 )
+				VAR du = FILTER ( ADDCOLUMNS ( sp, "so_dong", CALCULATE ( COUNTROWS ( fact ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ) ), [so_dong] >= 10 )
+				VAR tk =
+				    ADDCOLUMNS (
+				        du,
+				        "q25", CALCULATE ( PERCENTILEX.INC ( fact, fact[gia_don_vi_goc], 0.25 ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ),
+				        "q75", CALCULATE ( PERCENTILEX.INC ( fact, fact[gia_don_vi_goc], 0.75 ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ),
+				        "nhom",
+				            VAR dem = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( fact[group_key] ), "c", CALCULATE ( COUNTROWS ( fact ) ) ) )
+				            VAR gk = MINX ( TOPN ( 1, dem, [c], DESC, fact[group_key], ASC ), fact[group_key] )
+				            RETURN LOOKUPVALUE ( dim_nhom_hang[nhom_cap_1], dim_nhom_hang[group_key], gk )
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        tk,
+				        "product_key", fact[product_key],
+				        "so_dong", [so_dong],
+				        "q25", [q25],
+				        "q75", [q75],
+				        "nhom_cap_1", [nhom]
+				    )
+
+	annotation PBI_Id = afa1954ddad4594eb66abd7014929fa6

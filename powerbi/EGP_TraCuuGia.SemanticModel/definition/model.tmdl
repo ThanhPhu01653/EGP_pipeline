@@ -6,7 +6,7 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["PgServer", "PgDatabase", "fact", "dim_thoi_gian", "dim_san_pham", "dim_loai_hang", "dim_nha_thau", "dim_hang", "dim_don_vi_mua", "dim_tinh", "dim_xuat_xu", "etl_run_log", "tra_cuu_loai_hang", "_Measures"]
+annotation PBI_QueryOrder = ["PgServer", "PgDatabase", "fact", "dim_thoi_gian", "dim_san_pham", "dim_loai_hang", "dim_nha_thau", "dim_hang", "dim_don_vi_mua", "dim_tinh", "dim_xuat_xu", "etl_run_log", "tra_cuu_loai_hang", "dim_nhom_hang", "_Measures"]
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
@@ -23,6 +23,11 @@ ref table dim_tinh
 ref table dim_xuat_xu
 ref table etl_run_log
 ref table tra_cuu_loai_hang
+ref table dim_nhom_hang
+ref table tq_nhom_cap_1
+ref table tq_cap
+ref table tq_san_pham
+ref table tq_cap_nuoc
 ref table _Measures
 
 ref cultureInfo vi-VN
