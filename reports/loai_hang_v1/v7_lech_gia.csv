@@ -1,0 +1,162 @@
+﻿ma_loai_hang,ten_loai_hang,don_vi_goc,ten_hien_thi,hang,model,comparison_key,so_dong,so_dong_sach,trung_vi_san_pham,trung_vi_cap,ty_so
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,"Chất hiệu chuẩn xét nghiệm Natri, Kali, Clorid mức thấp",Roche Diagnostics,11183974216,roche diagnostic|11183974216|ml,73,73,10878.0,164190.0,0.0663
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,"Chất hiệu chuẩn xét nghiệm Natri, Kali, Clorid mức cao",Roche Diagnostics,11183982216,roche diagnostic|11183982216|ml,70,70,10878.0,164190.0,0.0663
+SH-DTS.KIEM_CHUAN.DA_THONG_SO,Chất kiểm chuẩn sinh hóa đa thông số,ml,Dung dịch kiểm chuẩn,Canterbury Scientific,71287,canterbury scientific|71287|ml,57,57,3780000.0,158340.0,23.8727
+HH-HCL,Dung dịch hồng cầu lưới (reticulocyte),ml,Dung dịch pha loãng để đo hồng cầu lưới,Sysmex,ZPPAR829995,sysmex|zppar829995|lít,27,27,2391.6,285502.0,0.0084
+HH-HCL,Dung dịch hồng cầu lưới (reticulocyte),ml,Dung dịch pha loãng để đo hồng cầu lưới,Sysmex,ZPPAR829995,sysmex|zppar829995|ml,27,27,2392.0,285502.0,0.0084
+HH-RUA.DINH_KY_DAM_DAC,Dung dịch rửa máy huyết học định kỳ / đậm đặc,ml,Hóa chất rửa dùng cho máy phân tích huyết học loại đậm đặc,Nihon Kohden,T438R,nihon kohden tomioka|t438r|ml,22,22,102222.0,1830.0,55.859
+DAY-NOI-BTD,Dây nối bơm tiêm điện,cái,Dây nối bơm tiêm cản quang 2 nòng theo máy Stellant,Anntom Medica,AT2297,anntom medica|at2297|cái,21,20,49980.0,4650.0,10.7484
+HH.PHA_LOANG,Dung dịch pha loãng máy huyết học,ml,Dung dịch pha loãng hồng cầu,Diagast,69301,diagast|69301|ml,21,21,20979.0,148.05,141.7021
+BT.10,Bơm tiêm 10ml,cái,Bơm tiêm 10ml đầu luerlock dùng trong can thiệp mạch,Merit Medical Systems,MSS111-LB,merit medical system|mss111lb|cái,21,21,70000.0,888.0,78.8288
+HH.PHA_LOANG,Dung dịch pha loãng máy huyết học,ml,Dung dịch pha loãng hồng cầu,Haemokinesis,GT2011,haemokinesis|gt2011|ml,19,19,3600.0,148.05,24.3161
+SH.HBA1C.HIEU_CHUAN,Chất hiệu chuẩn HbA1c,ml,Chất hiệu chuẩn xét nghiệm định lượng HbA1c,Arkray Factory,105730,arkray|105730|ml,17,17,125000.0,1431875.0,0.0873
+SH.HBA1C.HIEU_CHUAN,Chất hiệu chuẩn HbA1c,ml,Chất hiệu chuẩn 80 xét nghiệm định lượng HbA1c,Arkray Factory,71266,arkray|71266|ml,17,17,130625.0,1431875.0,0.0912
+HH.LY_GIAI,Dung dịch ly giải hồng cầu máy huyết học,ml,Dung dịch ly giải hồng cầu,Antibodies,349202,antibodies|349202|ml,16,16,57535.0,4499.25,12.7877
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,"Chất hiệu chuẩn xét nghiệm định lượng natri, kali, chloride",Roche Diagnostics,04880455190,roche diagnostic|04880455190|ml,16,16,437.0,164190.0,0.0027
+HH-RUA.DINH_KY_DAM_DAC,Dung dịch rửa máy huyết học định kỳ / đậm đặc,ml,Hóa chất rửa dùng cho máy phân tích huyết học loại đậm đặc,Tesla,TES-CL820-1013,tesla|tescl8201013|ml,16,16,84100.0,1830.0,45.9563
+BT.10,Bơm tiêm 10ml,cái,Bơm tiêm áp lực cao 10ml,USM Healthcare,CSM-10FLXTPX,usm healthcare|csm10flxtpx|cái,16,16,43975.0,888.0,49.5214
+SH.CRP.THUOC_THU,Thuốc thử CRP,hộp,Test CRP,Spectrum Diagnostics,514002,egyptian company for biotechnology s a e spectrum diagnostic|514002|hộp,15,15,367500.0,4290000.0,0.0857
+HH-HCL,Dung dịch hồng cầu lưới (reticulocyte),ml,Hoá chất pha sẵn định lượng tỷ lệ tế bào hồng cầu lưới trong máu,Fisher Diagnostics,10330709,fisher diagnostic|10330709|ml,15,15,16953.0,285502.0,0.0594
+DAY-THO-OXY,Dây thở oxy,cái,Dây thở oxy hai nhánh,Epsilon Medical Devices Snd.Bhd,"CNL-10000 CNL-10001 CNL-10002",epsilon medical device snd bhd|cnl10000cnl10001cnl10002|cái,13,13,162000.0,4800.0,33.75
+SH.CRP.HIEU_CHUAN,Chất hiệu chuẩn CRP,ml,Hoá chất hiệu chuẩn CRP,Chemelex,41035,chemelex|41035|ml,12,12,27000.0,379000.0,0.0712
+DAY-TRUYENDICH,Dây truyền dịch,cái,Dây truyền dịch dùng vô hóa chất điều trị ung thư có màng lọc hóa chất,B. Braun Medical Kft Production Division,4099842N,b braun medical kft production division|4099842n|cái,11,11,146118.0,13650.0,10.7046
+KIM-CHICHMAU,Kim chích máu (lancet),cái,Kim chích máu,HTL-Strefa,9590,htl strefa|9590|cái,11,11,7560.0,200.0,37.8
+DAY-TRUYENDICH,Dây truyền dịch,bộ,"Bộ dây lọc máu các loại, các cỡ (4 bộ phận: dây lọc máu, dây truyền dịch, túi xả, transducer)",Jiangxi Hongda Medical Equipment Group,22-A,jiangxi hongda medical equipment group|22a|bộ,11,11,47985.0,3800.0,12.6276
+BT.1,Bơm tiêm 1ml,cái,Bơm tiêm lấy máu 1ml (có chứa Heparin),SPM Medicare,1BQ9B1WL,spm medicare|1bq9b1wl|cái,11,11,13629.0,650.0,20.9677
+BANG-CUON,Băng cuộn,cuộn,Băng cuộn bản lớn 15cm x 10m Urgoderm hoặc tương đương,Young Chemical Vina,F1510,young chemical vina|f1510|cuộn,11,11,158000.0,1575.0,100.3175
+KIM-LAYTHUOC,Kim lấy thuốc,cái,Kim lấy thuốc nhiều lần,B. Braun,4550579,b braun surgical|4550579|cái,10,10,28455.0,290.0,98.1207
+BT.1,Bơm tiêm 1ml,cái,Bơm tiêm 1ml có đầu xoắn.,BD (Becton Dickinson),309628,becton dickinson and company bd|309628|cái,10,10,10762.5,650.0,16.5577
+BONG,Bông y tế thấm nước,gói,Bông y tế 2cm x 2cm,Bông Bạch Tuyết,10109,bông bạch tuyết|10109|gói,10,10,1989.0,61950.0,0.0321
+BANG-CUON,Băng cuộn,cuộn,Băng cuộn co giãn,Honnes,C4110,honnes saglik ve endustriyel urunleri a s|c4110|cuộn,10,10,40000.0,1575.0,25.3968
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,"Chất hiệu chuẩn điện cực xét nghiệm định lượng natri, kali, clo",Roche Diagnostics,09137742190,roche diagnostic|09137742190|ml,10,10,5324.0,164190.0,0.0324
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản trên bóng,Smiths Healthcare Manufacturing S.A. de C.V,100/189/xxx,smiths medical asd|100189xxx|cái,10,10,367384.5,12000.0,30.6154
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản lò xo các cỡ,SUMI spółka z ograniczoną odpowiedzialnością sp. k,12-xx10,sumi spółka z ograniczoną odpowiedzialnością sp k|12xx10|cái,10,10,251895.0,12000.0,20.9913
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản hút dịch bóng quả lê,Covidien,"18865, 18870, 18875, 18880",covidien|18865188701887518880|cái,9,9,400000.0,12000.0,33.3333
+KIM-CHICHMAU,Kim chích máu (lancet),cái,Kim chích máu,HTL-Strefa,"Acti-Lance, safety lancet type 610",htl strefa|actilancesafetylancettype610|cái,9,9,7560.0,200.0,37.8
+HH-RUA.DINH_KY_DAM_DAC,Dung dịch rửa máy huyết học định kỳ / đậm đặc,ml,Dung dịch rửa máy định kỳ dùng cho máy phân tích huyết học,Maccura Biotechnology,Automatic Hematology Analyzer CC-5 Cell Clean A/ EBL2201009,maccura biotechnology|automatichematologyanalyzercc5cellcleanaebl2201009|ml,9,9,88167.0,1830.0,48.1787
+HH.PHA_LOANG,Dung dịch pha loãng máy huyết học,ml,Hóa chất pha loãng dùng cho máy xét nghiệm huyết học,Mindray,105-012286-00,shenzhen mindray bio medical electronics|10501228600|ml,9,9,2950.0,148.05,19.9257
+SH.GLU.THUOC_THU,Thuốc thử Glucose,test,Anti Beta 2 glucose protein,AESKU.Diagnostics,3206,aesku diagnostic gmbh co kg|3206|test,8,8,78183.0,1818.0,43.005
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,"Chất hiệu chuẩn xét nghiệm định lượng các chất điện giải K+ (Kali), Ca2+ (Calci), Na+ (Natri), Cl- (Clo), Li+ (Lithi)",Diamond Diagnostics,AV-BP5186D,diamond diagnostic|avbp5186d|ml,8,8,8259.0,164190.0,0.0503
+SH.CA.THUOC_THU,Thuốc thử Calcium,ml,Hóa chất xét nghiệm định lượng Calcium,Medicon Hellas,1418-0207,medicon hellas|14180207|ml,8,8,56526.5,5145.0,10.9867
+BT.1,Bơm tiêm 1ml,cái,"Bơm tiêm chứa Lithium Heparin, 1mL",BD (Becton Dickinson),364356,becton dickinson and company bd|364356|cái,7,7,25500.0,650.0,39.2308
+HH.LY_GIAI,Dung dịch ly giải hồng cầu máy huyết học,ml,Dung dịch ly giải hồng cầu dùng cho xét nghiệm HbA1c.,Biolabo,22011,biolabo|22011|ml,7,5,50000.0,4499.25,11.113
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,Chất chuẩn cho xét nghiệm HDL/LDL CHOLESTEROL,"Dialab Produktion und Vertrieb von chemisch-technischen Produkten und Laborinstrumenten Gesellschaft m.b.H. (tên viết tắt DIALAB hoặc DIALAB GmbH), Áo",D13585SV,dialab produktion und vertrieb von chemisch technischen produkten und laborinstrumenten gesellschaft m b h tên viết tắt dialab hoặc dialab|d13585sv|ml,7,7,1943025.0,164190.0,11.834
+GT.KHAM,Găng tay khám không tiệt trùng,đôi,Găng khám sản,SX TM Tân Xuân Tâm,GSK,sx tm tân xuân tâm|gsk|đôi,7,7,12950.0,1150.0,11.2609
+KIM-CHICHMAU,Kim chích máu (lancet),cái,Kim chích máu ( test tiểu đường ),Asahi Polyslider,OneTouch Delica Plus,asahi polyslider|onetouchdelicaplus|cái,6,6,2100.0,200.0,10.5
+SH.CRP.KIEM_CHUAN,Chất kiểm chuẩn CRP,hộp,CRP Control Serum,Cliniqa,ODC0013,cliniqa|odc0013|hộp,6,6,12582990.0,1219000.0,10.3224
+BANG-CUON,Băng cuộn,cuộn,"Băng cuộn xô 5m x 0,07m",Dragon Medical,Dragon,dragon medical|dragon|cuộn,6,6,20250.0,1575.0,12.8571
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,"Chất hiệu chuẩn xét nghiệm định lượng các chất điện giải K+ (Kali), Ca2+ (Calci), Na+ (Natri), Cl- (Clo), Li+ (Lithi)","Fisher Diagnostics, A Division of Fisher Scientific Company, LLC, A Part of Thermo Fisher Scientific",03112349180,fisher diagnostic a division of fisher scientific company llc a part of thermo fisher scientific|03112349180|ml,6,6,7068.0,164190.0,0.043
+MASK.THO_OXY,Mặt nạ thở oxy,cái,"Mặt nạ (mask) mũi miệng, dùng cho máy thở không xâm lấn, dùng 1 lần",Fisher & Paykel Healthcare,RT057XS;RT057S;RT057M;RT057L,fisher paykel healthcare|rt057xsrt057srt057mrt057l|cái,6,6,2195000.0,12600.0,174.2063
+BT.3,Bơm tiêm 3ml,cái,Bơm tiêm 3ml đầu luerlock dùng trong can thiệp mạch,Merit Medical Systems,MSS031,merit medical system|mss031|cái,6,6,70000.0,640.0,109.375
+TIP-LOC.200,Đầu típ 200µL có lọc tiệt trùng,hộp,"Đầu tip có lọc 200 µl, dùng cho máy tách chiết tự động",Nolato Treff,990332,nolato treff|990332|hộp,6,6,2916176.0,100800.0,28.9303
+SH.CRP.THUOC_THU,Thuốc thử CRP,hộp,CRP,Reckon Diagnostics,IS-CRP.75V,reckon diagnostic|iscrp75v|hộp,6,6,378000.0,4290000.0,0.0881
+SH.GLU.THUOC_THU,Thuốc thử Glucose,test,"Chất thử xét nghiệm 16 chỉ số khí máu, điện giải, glucose, lactat, Co-Ox trên mẫu máu toàn phần. Đóng gói dạng Cartridge sử dụng trên thiết bị tự động",Siemens Healthcare Diagnostics,10491449,siemens healthcare diagnostic|10491449|test,6,6,71333.0,1818.0,39.2371
+DAY-TRUYENDICH,Dây truyền dịch,cái,Bộ dây truyền dịch cho ống thông đốt tưới dung dịch,AvailMed S.A.De C.V,M0041170,availmed s a de c v|m0041170|cái,5,5,3500000.0,13650.0,256.4103
+SH.ALB.THUOC_THU,Thuốc thử Albumin,test,"Thuốc thử xét nghiệm Albumin trong nước tiểu, dịch não tủy",Beckman Coulter,B38858,beckman coulter|b38858|test,5,5,16065.0,929.0,17.2928
+SH.HBA1C.THUOC_THU,Thuốc thử HbA1c,bộ,Huyết thanh kiểm tra mức 1 và 2 của HbA1c,BILIMSEL TIBBI URUNLER PAZ,GLYCON-301,bilimsel tibbi urunler paz san ve tic ltd sti|glycon301|bộ,5,5,2200000.0,27994050.0,0.0786
+SH.ALB.THUOC_THU,Thuốc thử Albumin,hộp,Hóa chất cho xét nghiệm Albumin trong nước tiểu và dịch não tủy,DiaSys Diagnostic Systems,102429910964/ ZPS00156,diasys diagnostic system|102429910964zps00156|hộp,5,5,19401000.0,1633800.0,11.8748
+DAY-THO-OXY,Dây thở oxy,cái,Dây thở Oxy hai nhánh,Epsilon Medical Devices,"CNL-10000 CNL- 10001 CNL- 10002",epsilon medical device|cnl10000cnl10001cnl10002|cái,5,5,143000.0,4800.0,29.7917
+SH.GLU.THUOC_THU,Thuốc thử Glucose,hộp,"Hộp hóa chất chạy khí máu kèm chuẩn 300 test đo các thông số pH, pCO2, pO2, Na⁺, K⁺, Ca⁺⁺, Clˉ, Glucose, Lactate, Hct, tBili, tHb, O2Hb, COHb, MetHb, HHb, So2",Instrumentation Laboratory,00055430011,instrumentation laboratory|00055430011|hộp,5,5,48000000.0,2145000.0,22.3776
+GIUONG-BN,Giường bệnh nhân,cái,Giường bệnh nhân-Cấu hình 3,Linet spol. s r.o,Essenza 200,linet spol|essenza200|cái,5,5,125000000.0,6250124.0,19.9996
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản có lò xo có bóng chèn số 4.5,Mallinckrodt Medical,118-45,mallinckrodt medical|11845|cái,5,5,1010000.0,12000.0,84.1667
+GT.KHAM,Găng tay khám không tiệt trùng,đôi,Găng Tay Dài (Khám Sản),Merufa,GPTCTD6.5/ GPTCTD7.0/ GPTCTD7.5/ GPTDK6.5/ GPTDK7.0/ GPTDK7.,merufa|gptctd65gptctd70gptctd75gptdk65gptdk70gptdk75gptctdac65gptctdac70gptctdac75gptctdak65gptctdak70gptctdak75|đôi,5,5,14100.0,1150.0,12.2609
+FOLEY.2,Sonde Foley 2 nhánh,cái,"Ống thông tiểu (foley) 2 nhánh, silicone",Ningbo Greatcare Trading,All Silicone Foley Catheter,ningbo greatcare trading|allsiliconefoleycatheter|cái,5,5,94500.0,9450.0,10.0
+ONG-THONG-DAHAY,Ống thông dạ dày,cái,Sonde dạ dày silicone có nắp các số,Pacific Hospital Supply,I023xx,pacific hospital supply|i023xx|cái,5,5,146790.0,4500.0,32.62
+SH.TP.THUOC_THU,Thuốc thử Protein toàn phần,hộp,Thuốc thử xét nghiệm định lượng Total Protein,Randox Laboratories,11097604,randox laboratories|11097604|hộp,5,5,16060000.0,1512500.0,10.6182
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,hộp,Chất hiệu chuẩn xét nghiệm,Randox Laboratories,IT2691,randox laboratories|it2691|hộp,5,5,31599330.0,1570170.0,20.1248
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,hộp,Hóa chất chuẩn bị mẫu cho xét nghiệm HBV/HCV-960,Roche Molecular Systems,06979521190,roche molecular system|06979521190|hộp,5,5,26460000.0,1570170.0,16.8517
+SH.HBA1C.THUOC_THU,Thuốc thử HbA1c,bộ,Hóa chất dùng chuẩn HbA1c - 2 mức,Shanghai Medconn Biotechnology,HC236T01,shanghai medconn biotechnology|hc236t01|bộ,5,5,2240000.0,27994050.0,0.08
+GIAY-IN-NHIET,Giấy in nhiệt,cuộn,Giấy in nhiệt cho máy hấp EO,3M,1217,3m|1217|cuộn,4,4,1500000.0,11550.0,129.8701
+LAM-KINH,Lam kính,hộp,Lam kính,Bio-Optica Milano,09-3000,bio optica milano|093000|hộp,4,4,811500.0,20160.0,40.253
+SH.CRP.HIEU_CHUAN,Chất hiệu chuẩn CRP,ml,Chất chuẩn cho các xét nghiệm C-Reactive Protein (CRP),"Bioscience Medical, S.L",KCRP-T434,bioscience medical|kcrpt434|ml,4,3,29260.0,379000.0,0.0772
+SH.ALB.THUOC_THU,Thuốc thử Albumin,ml,Hóa chất dùng cho xét nghiệm Albumin (Microalbuminuria),BioSystems,13324,biosystems|13324|ml,4,4,52101.0,2800.0,18.6075
+BANG-CUON,Băng cuộn,cuộn,Băng cuộn cá nhân đã tiệt trùng,Dược phẩm và Thiết bị y tế An Phú,AP,cpdp và tbyt an phú|ap|cuộn,4,4,24650.0,1575.0,15.6508
+HH-RUA.DINH_KY_DAM_DAC,Dung dịch rửa máy huyết học định kỳ / đậm đặc,ml,"Dung dịch rửa kim hút mẫu, ống hút và buồng đo máy huyết học",Dewei Medical Equipment,Probe S3/ MTC-324107,dewei medical equipment|probes3mtc324107|ml,4,4,33300.0,1830.0,18.1967
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,hộp,"Chất hiệu chuẩn 5 mức cho các xét nghiệm Albumin, C3c, C4, IgA, IgG, IgM, Prealbumin, Transferrin",DiaSys Diagnostic Systems,592009910039/ZPS00213,diasys diagnostic system|592009910039zps00213|hộp,4,4,16363000.0,1570170.0,10.4212
+NM.D,Huyết thanh mẫu định nhóm máu Anti-D,hộp,Anti-D IgM + IgG Monoclonal Blend,Dominion Biologicals,0066037,dominion biologicals|0066037|hộp,4,4,3992100.0,152250.0,26.2207
+ONG-THONG-DAHAY,Ống thông dạ dày,cái,"Dây cho ăn (sonde dạ dày) sử dụng dài ngày, có nắp",Fortune Medical Instrument,2020-00xx,fortune medical instrument|202000xx|cái,4,4,94290.0,4500.0,20.9533
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản hai nòng phổi trái/phải,Fuij Systems,1203533; 1203535 1203537; 1203539 1203633; 1203635 1203637; ,fuij system|12035331203535120353712035391203633120363512036371203639|cái,4,4,2125000.0,12000.0,177.0833
+BT.1,Bơm tiêm 1ml,cái,"Bơm tiêm 1mL, chứa Lithium Heparin, có kim 23G, 25G",ICU Medical,4619PG 4629PG,icu medical|4619pg4629pg|cái,4,4,48410.0,650.0,74.4769
+FOLEY.2,Sonde Foley 2 nhánh,cái,Sonde foley 2 nhánh silicone các cỡ,Ideal Healthcare,IC4115xxxx,ideal healthcare|ic4115xxxx|cái,4,4,126000.0,9450.0,13.3333
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản có lò xo có bóng chèn số 5,Mallinckrodt Medical,118-50,mallinckrodt medical|11850|cái,4,4,1010000.0,12000.0,84.1667
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản có lò xo có bóng chèn số 5.5,Mallinckrodt Medical,118-55,mallinckrodt medical|11855|cái,4,4,710000.0,12000.0,59.1667
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản có lò xo có bóng chèn số 6,Mallinckrodt Medical,118-60,mallinckrodt medical|11860|cái,4,4,710000.0,12000.0,59.1667
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản có lò xo có bóng chèn số 6.5,Mallinckrodt Medical,118-65,mallinckrodt medical|11865|cái,4,4,710000.0,12000.0,59.1667
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản có lò xo có bóng chèn số 7,Mallinckrodt Medical,118-70,mallinckrodt medical|11870|cái,4,4,710000.0,12000.0,59.1667
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản có lò xo có bóng chèn số 7.5,Mallinckrodt Medical,118-75,mallinckrodt medical|11875|cái,4,4,710000.0,12000.0,59.1667
+GIAY-IN-NHIET,Giấy in nhiệt,cuộn,Giấy in nhiệt máy khí máu,Medica,Printer Paper/6505,medica|printerpaper6505|cuộn,4,4,159200.0,11550.0,13.7835
+MASK.THO_OXY,Mặt nạ thở oxy,cái,Mask giúp thở sơ sinh các cỡ,Non-Change Enterprise,"NCS-100A-19 NCS-100A-20 NCS-100A-21",non change enterprise|ncs100a19ncs100a20ncs100a21|cái,4,4,939750.0,12600.0,74.5833
+SH.CRP.THUOC_THU,Thuốc thử CRP,hộp,CRP Latex,Reckon Diagnostics,CRP Latex,reckon diagnostic|crplatex|hộp,4,4,351325.0,4290000.0,0.0819
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,hộp,Hóa chất dùng chuẩn hóa các xét nghiệm sinh hóa thường quy Multical (Calib),Roche Diagnostics,A11A01652,roche diagnostic|a11a01652|hộp,4,4,15750000.0,1570170.0,10.0308
+SH.HBA1C.THUOC_THU,Thuốc thử HbA1c,bộ,Hóa chất dùng chuẩn HbA1c - 2 mức,Shanghai Medconn Biotechnology,41110815,shanghai medconn biotechnology|41110815|bộ,4,4,2240000.0,27994050.0,0.08
+MASK.THO_OXY,Mặt nạ thở oxy,cái,Mask thở không xâm lấn,Shaoxing Undis,BCCN-120 (HXM-01-01V) BCCP-100 (HXM-01-02V) BCCP-120 (HXM-01,shaoxing undis|bccn120hxm0101vbccp100hxm0102vbccp120hxm0103v|cái,4,4,1260000.0,12600.0,100.0
+SH.HBA1C.THUOC_THU,Thuốc thử HbA1c,ml,Hóa chất định lượng nồng độ HbA1c trong máu,Mindray,105-002165-00,shenzhen mindray bio medical electronics|10500216500|ml,4,3,393000.0,28090.5,13.9905
+HH-HCL,Dung dịch hồng cầu lưới (reticulocyte),ml,Dung dịch pha loãng xét nghiệm hồng cầu lưới,Mindray,M-6 DR DILUENT/105-012286-00,shenzhen mindray bio medical electronics|m6drdiluent10501228600|lít,4,4,2950.0,285502.0,0.0103
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,Chất chuẩn C3; C4; CRP; IgA; IgG; IgM,Mindray,Specific Proteins Calibrator/105-001129-00,shenzhen mindray bio medical electronics|specificproteinscalibrator10500112900|ml,4,3,3645830.0,164190.0,22.2049
+SH.TP.THUOC_THU,Thuốc thử Protein toàn phần,hộp,Total Protein,Siemens Healthcare Diagnostics,11537228,siemens healthcare diagnostic|11537228|hộp,4,4,15893500.0,1512500.0,10.5081
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản có dây hút đàm trên bóng các cỡ,Smiths Healthcare Manufacturing S.A. de C.V,100/189/060; 100/189/065; 100/189/070; 100/189/075; 100/189/,smiths medical asd|100189060100189065100189070100189075100189080100189085100189090|cái,4,4,367500.0,12000.0,30.625
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản hút trên cuff (Hi-lo Evac) 6.5/7.0,Smiths Healthcare Manufacturing S.A. de C.V,100/189/0xx,smiths medical asd|1001890xx|cái,4,4,356790.0,12000.0,29.7325
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản lò xo có bóng chèn,SUMI spółka z ograniczoną odpowiedzialnością sp. k,12-2510; 12-3010; 12-3510; 12-4010; 12-4510; 12-5010; 12-551,sumi spółka z ograniczoną odpowiedzialnością sp k|122510123010123510124010124510125010125510126010126510127010127510128010128510129010129510121010|cái,4,4,273000.0,12000.0,22.75
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản 2 nòng,SUMI spółka z ograniczoną odpowiedzialnością sp. k,21-2422; 21-2622; 21-2822; 21-3222; 21-3522; 21-3722; 21-392,sumi spółka z ograniczoną odpowiedzialnością sp k|212422212622212822213222213522213722213922214122222422222622222822223222223522223722223922224122|cái,4,4,1617000.0,12000.0,134.75
+SH.TP.THUOC_THU,Thuốc thử Protein toàn phần,hộp,Hoá chất xét nghiệm Total Protein dùng cho máy Furuno CA,UMA,84A0066,uma|84a0066|hộp,4,3,21600000.0,1512500.0,14.281
+DAY-NOI-BTD,Dây nối bơm tiêm điện,cái,Dây nối chữ Y dùng cho bơm tiêm nhựa 190ml,Union Medical Shenzhen,WLM150,union medical shenzhen|wlm150|cái,4,4,72450.0,4650.0,15.5806
+BT.3,Bơm tiêm 3ml,cái,Bơm tiêm 3ml chất liệu nhựa polycabonate có đầu xoáy,USM Healthcare,CSM-03FLXTPX,usm healthcare|csm03flxtpx|cái,4,4,48900.0,640.0,76.4062
+DAY-TRUYENDICH,Dây truyền dịch,sợi,Dây truyền dịch vô hóa chất ung thư,USM Healthcare,UVX-T10 (UVX-T1011011),usm healthcare|uvxt10uvxt1011011|sợi,4,4,118000.0,6762.0,17.4505
+DAY-TRUYENDICH,Dây truyền dịch,bộ,Bộ dây truyền dịch loại 3 bóng,Zoll Circulation,IC-3893AE,zoll circulation|ic3893ae|bộ,4,4,24700000.0,3800.0,6500.0
+BONG,Bông y tế thấm nước,gói,Bông hút nước y tế,Đầu tư và Thương mại An Lành,BYT1,đầu tư và thương mại an lành|byt1|gói,4,3,5250.0,61950.0,0.0847
+BONG,Bông y tế thấm nước,gói,Bông y tế cắt miếng,Đầu tư và Thương mại An Lành,BYT,đầu tư và thương mại an lành|byt|gói,4,3,3500.0,61950.0,0.0565
+SH-DTS.KIEM_CHUAN.DA_THONG_SO,Chất kiểm chuẩn sinh hóa đa thông số,lọ,Kiểm chuẩn,Ameda Labordiagnostik,HR9161,ameda labordiagnostik|hr9161|lọ,3,3,5250.0,681450.0,0.0077
+HH-HCL,Dung dịch hồng cầu lưới (reticulocyte),ml,Dung dịch nhuộm hồng cầu lưới dùng cho xét nghiệm huyết học,Beckman Coulter,628021,beckman coulter|628021|ml,3,3,9345.0,285502.0,0.0327
+SH.ALB.THUOC_THU,Thuốc thử Albumin,test,Chất thử cho xét nghiệm định lượng Pre-albumin,Beckman Coulter,OSR6175,beckman coulter|osr6175|test,3,3,69250.0,929.0,74.5425
+LAM-KINH,Lam kính,cái,Lam kính,Bionit,WellPrep Coating Slide,bionit|wellprepcoatingslide|cái,3,3,13435.0,279.0,48.1541
+ONG-THONG-DAHAY,Ống thông dạ dày,cái,Sonde dạ dày silicon,Cardinal Health (Kenmex Medical Specialties),8884711519,cardinal health kenmex medical specialties|8884711519|cái,3,3,168000.0,4500.0,37.3333
+SH.GLU.THUOC_THU,Thuốc thử Glucose,test,Kháng thể GLUT-1 (Glucose transporter -1),Cell Marque,06419178001,cell marque|06419178001|test,3,3,185802.0,1818.0,102.2013
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,hộp,Serum Protein Multi-Calibrator 2,Cliniqa,ODR3023,cliniqa|odr3023|hộp,3,3,16990050.0,1570170.0,10.8205
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản có hút dịch trên cuff các cỡ,Covidien,"TaperGuard Evac Oral Tracheal Tube 18865, 18870, 18875, 1888",covidien|taperguardevacoraltrachealtube18865188701887518880|cái,3,3,399000.0,12000.0,33.25
+GAC-PT,Gạc phẫu thuật,miếng,Gạc phẫu thuật,Danameco,GOB58WS005,danameco|gob58ws005|miếng,3,3,4059.0,399.0,10.1729
+HH-RUA.DINH_KY_DAM_DAC,Dung dịch rửa máy huyết học định kỳ / đậm đặc,ml,Dung dịch rửa kim hút và ống hút mẫu máy huyết học,Dewei Medical Equipment,Clean - SYS/ DWX-30143,dewei medical equipment|cleansysdwx30143|ml,3,3,33260.0,1830.0,18.1749
+NM.A,Huyết thanh mẫu định nhóm máu Anti-A,hộp,Anti A 10ml,Spectrum Diagnostics,Anti A,egyptian company for biotechnology s a e spectrum diagnostic|antia|hộp,3,3,96000.0,3589950.0,0.0267
+NM.B,Huyết thanh mẫu định nhóm máu Anti-B,hộp,Anti B 10ml,Spectrum Diagnostics,Anti B,egyptian company for biotechnology s a e spectrum diagnostic|antib|hộp,3,3,96000.0,3207750.0,0.0299
+QT-NT.11,Que thử nước tiểu 11 thông số,hộp,Que thử nước tiểu 11 thông số,"Eiken Chemical Co., Ltd., Nogi Plant",CM374009,eiken chemical co ltd nogi plant|cm374009|hộp,3,3,13000000.0,842000.0,15.4394
+QT-NT.11,Que thử nước tiểu 11 thông số,hộp,Que nhúng 11 thông số sử dụng trên máy phân tích sinh hóa nước tiểu tự động,Eiken Chemical,CM-374-009,eiken chemical|cm374009|hộp,3,3,13000000.0,842000.0,15.4394
+MASK.THO_OXY,Mặt nạ thở oxy,cái,Mặt nạ thở dùng một lần dùng cho dây thở 1 nhánh,Fisher & Paykel Healthcare,RT057S/ RT057M/ RT057L,fisher paykel healthcare|rt057srt057mrt057l|cái,3,3,2195000.0,12600.0,174.2063
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản lò xo loại mềm số 5,Flexicare Medical,038-975-050,flexicare medical|038975050|cái,3,3,300000.0,12000.0,25.0
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản lò xo loại mềm số 5.5,Flexicare Medical,038-975-055,flexicare medical|038975055|cái,3,3,300000.0,12000.0,25.0
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản 2 nòng phổi trái/phải,Fuji Systems,1203533; 1203535; 1203537; 1203539; 1203633; 1203635; 120363,fuji system|1203533120353512035371203539120363312036351203637120363913035331303535130353713035391303633130363513036371303639|cái,3,3,1950000.0,12000.0,162.5
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản 2 nòng,Fuji Systems,1203533 1203535 1203537 1203539 1203633 1203635 1203637 1203,fuji system|12035331203535120353712035391203633120363512036371203639|cái,3,3,1950000.0,12000.0,162.5
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,Chất chuẩn cho xét nghiệm HDL/LDL CHOLESTEROL DIRECT,FUTURA SYSTEM GROUP,3276,futura system group|3276|ml,3,3,1940706.0,164190.0,11.8199
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống cook - Ống đặt nội khí quản khó,GMMI,CM001-EU,gmmi|cm001eu|cái,3,3,650000.0,12000.0,54.1667
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản 2 nòng phổi phải/trái các cỡ,Hangzhou Tappa Medical Technology,DLT0132S DLT0135S DLT0137S DLT0139S DLT0232S DLT0235S DLT023,hangzhou tappa medical technology|dlt0132sdlt0135sdlt0137sdlt0139sdlt0232sdlt0235sdlt0237sdlt0239s|cái,3,3,1470000.0,12000.0,122.5
+HH-HCL,Dung dịch hồng cầu lưới (reticulocyte),ml,Dung dịch nhuộm để đếm hồng cầu lưới máu ngoại vi,HORIBA ABX,11374309,horiba abx|11374309|lít,3,3,2859.5,285502.0,0.01
+KIM-CHICHMAU,Kim chích máu (lancet),cái,Kim chích máu dùng để lấy máu làm sàng lọc sơ sinh,HTL-Strefa,"Acti-Lance, safety  lanccet type 610",htl strefa|actilancesafetylanccettype610|cái,3,3,7300.0,200.0,36.5
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản cong miệng (có bóng) số 5.0-8.0,Hudson Respiratory Care Tecate S.De R.L De C.v,5-222xx,hudson respiratory care tecate s de r l de c v|5222xx|cái,3,3,193200.0,12000.0,16.1
+FOLEY.2,Sonde Foley 2 nhánh,cái,Sonde Foley 2 nhánh số 8,Ideal Healthcare,IC43150803,ideal healthcare|ic43150803|cái,3,3,125790.0,9450.0,13.3111
+KIM-CHAMCUU,Kim châm cứu,cây,Kim châm cứu số 15,Jiangsu Tianxie Medical Instrument,Tianxie,jiangsu tianxie medical instrument|tianxie|cây,3,3,2890.0,231.0,12.5108
+MASK.THO_OXY,Mặt nạ thở oxy,cái,Mask thở không xâm lấn,Kngmed Medikal Elektronik Sağlik Hiz Ve Kimyasal Maddeler Ith Ihr,"7600040-S 7600040-M 7600040-L ",kngmed medikal elektronik sağlik hiz ve kimyasal maddeler ith ihr tic ltd sti|7600040s7600040m7600040l|cái,3,3,1362900.0,12600.0,108.1667
+SH.UREA.THUOC_THU,Thuốc thử Urea,bộ,Hóa chất dùng cho xét nghiệm UREA,Medicon Hellas,1418-0027,medicon hellas|14180027|bộ,3,3,2000250.0,177500.0,11.269
+SH.CA.THUOC_THU,Thuốc thử Calcium,cái,"Van động mạch chủ sinh học làm từ màng tim bò, được xử lý chống canxi hóa",Medtronic,"40019, 40021, 40023, 40025, 40027",medtronic mexico s de r l de cv|4001940021400234002540027|cái,3,3,125000000.0,7900000.0,15.8228
+DAY-TRUYENDICH,Dây truyền dịch,bộ,Bộ dây truyền dịch kèm túi chứa dịch giảm đau 200ml,Micrel Medical Devices,KE1.EE.190.0,micrel medical device|ke1ee1900|bộ,3,3,735000.0,3800.0,193.4211
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,Chất hiệu chuẩn nhiều thông số để hiệu chuẩn máy đếm tế bào máu,R&D Systems,2032002,r d system|2032002|ml,3,3,2600000.0,164190.0,15.8353
+SH.ALB.THUOC_THU,Thuốc thử Albumin,hộp,Thuốc thử xét nghiệm định lượng albumin,Randox Laboratories,11097610,randox laboratories|11097610|hộp,3,3,20818875.0,1633800.0,12.7426
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,"Chất chuẩn cho xét nghiệm FLC Kappa, FLC Lambda",Sanquin Reagents B.V. (Also trading as Essange Reagents),10482440,sanquin reagents b v also trading as essange reagents|10482440|ml,3,3,4044333.0,164190.0,24.632
+SH-DTS.KIEM_CHUAN.DA_THONG_SO,Chất kiểm chuẩn sinh hóa đa thông số,ml,"Chất kiểm chuẩn mức 1 cho xét nghiệm FLC Kappa, FLC Lambda",Sanquin Reagents B.V. (Also trading as Essange Reagents),10482441,sanquin reagents b v also trading as essange reagents|10482441|ml,3,3,2566666.0,158340.0,16.2098
+SH-DTS.KIEM_CHUAN.DA_THONG_SO,Chất kiểm chuẩn sinh hóa đa thông số,ml,"Chất kiểm chuẩn mức 2 cho xét nghiệm FLC Kappa, FLC Lambda",Sanquin Reagents B.V. (Also trading as Essange Reagents),10482442,sanquin reagents b v also trading as essange reagents|10482442|ml,3,3,2566666.0,158340.0,16.2098
+KIM-CHICHMAU,Kim chích máu (lancet),cái,Kim chích máu,Sarstedt,85.1018,sarstedt ag co kg|851018|cái,3,3,6195.0,200.0,30.975
+BT.10,Bơm tiêm 10ml,cái,Bơm tiêm 10ml có đầu khóa xoắn dùng tiêm thuốc cản quang,SCW Medicath,SCW-CCS-010P,scw medicath|scwccs010p|cái,3,3,37000.0,888.0,41.6667
+SH.GLU.THUOC_THU,Thuốc thử Glucose,ml,Thuốc thử xét nghiệm định lượng Glucose hoặc tương đương,Sekisui Diagnostics,3L82-22,sekisui diagnostic p e i|3l8222|ml,3,3,49105.0,3000.0,16.3683
+KIM-CHICHMAU,Kim chích máu (lancet),cái,Kim chích máu,Shandong Chengwu Medical Products Factory,CY-133D,shandong chengwu|cy133d|cái,3,3,2100.0,200.0,10.5
+SH.HBA1C.THUOC_THU,Thuốc thử HbA1c,bộ,Hóa chất dùng chuẩn HbA1c - 2 mức,Shanghai Medconn Biotechnology,41210815,shanghai medconn biotechnology|41210815|bộ,3,3,2240000.0,27994050.0,0.08
+SH-DTS.HIEU_CHUAN.DA_THONG_SO,Chất hiệu chuẩn sinh hóa đa thông số,ml,"Chất chuẩn cho xét nghiệm FLC Kappa, FLC Lambda",Siemens Healthcare Diagnostics,10482440,siemens healthcare diagnostic|10482440|ml,3,3,4094000.0,164190.0,24.9345
+SH-DTS.KIEM_CHUAN.DA_THONG_SO,Chất kiểm chuẩn sinh hóa đa thông số,ml,"Chất kiểm chuẩn mức 1 cho xét nghiệm FLC Kappa, FLC Lambda",Siemens Healthcare Diagnostics,10482441,siemens healthcare diagnostic|10482441|ml,3,3,2724333.0,158340.0,17.2056
+SH-DTS.KIEM_CHUAN.DA_THONG_SO,Chất kiểm chuẩn sinh hóa đa thông số,ml,"Chất kiểm chuẩn mức 2 cho xét nghiệm FLC Kappa, FLC Lambda",Siemens Healthcare Diagnostics,10482442,siemens healthcare diagnostic|10482442|ml,3,3,2724333.0,158340.0,17.2056
+DAY-THO-OXY,Dây thở oxy,cái,Canula dùng trong nội soi khớp (dùng trong cắt lọc và khâu sụn khớp vai),"Cơ sở sản xuất: SMC Medical Manufacturing Private Limited Hãng sở hữu (Legal Manufacturer): Smith & Nephew, Inc. Endoscopy",72200902; 72200903; 72200904; 72200905; 72200906; 72200907; ,smc medical manufacturing private limited hãng sở hữu legal manufacturer smith nephew inc endoscopy|722009027220090372200904722009057220090672200907722009087220090972200427722004287220042972200430722004317220043272200433|cái,3,3,1500000.0,4800.0,312.5
+NOI-KHI-QUAN,Ống nội khí quản,cái,"Ống nội khí quản 2 nòng trái, phải (sonde carlen)",Smiths Healthcare Manufacturing S.A. de C.V,"198-xxL 197-xxR",smiths medical asd|198xxl197xxr|cái,3,3,2097900.0,12000.0,174.825
+NOI-KHI-QUAN,Ống nội khí quản,cái,Ống nội khí quản cong miệng có bóng,SUMI spółka z ograniczoną odpowiedzialnością sp. k,25-xx10,sumi spółka z ograniczoną odpowiedzialnością sp k|25xx10|cái,3,3,199500.0,12000.0,16.625
+GIUONG-BN,Giường bệnh nhân,cái,Giường bệnh nhân-Cấu hình 6,Thiết bị Y tế 130 Armephaco,G1-2409,thiết bị y tế 130 armephaco|g12409|cái,3,3,69000000.0,6250124.0,11.0398
+DAY-THO-OXY,Dây thở oxy,cái,"Canula động mạch thẳng, đầu vát các cỡ",Viant Medical,"75318, 75320, 75322",viant medical|753187532075322|cái,3,3,910000.0,4800.0,189.5833
+DAY-TRUYENDICH,Dây truyền dịch,bộ,"Bộ dây lọc thận nhân tạo (gồm dây truyền dịch, dây dẫn máu, transducer và túi xả)",Vital Healthcare,BLU008E,vital healthcare|blu008e|bộ,3,3,46200.0,3800.0,12.1579
+NOI-KHI-QUAN,Ống nội khí quản,ống,"Ống nội khí quản lò xo các số, có bóng",Well Lead Medical,WELLEAD,well lead medical|wellead|ống,3,3,147000.0,10500.0,14.0
+DAY-TRUYENDICH,Dây truyền dịch,bộ,Dây truyền dịch đếm giọt,Wenzhou K.L.F. Medical Plastics,GCC2R.60,wenzhou k l f medical plastics|gcc2r60|bộ,3,3,45000.0,3800.0,11.8421
+BANG-CUON,Băng cuộn,cuộn,Băng cuộn,Zhende Medical,Urgoderm 10cm x 10m,zhende medical|urgoderm10cmx10m|cuộn,3,3,240000.0,1575.0,152.381
+DAY-TRUYENDICH,Dây truyền dịch,bộ,Bộ dây truyền dịch loại 2 bóng,Zoll Circulation,CL - 2295AE,zoll circulation|cl2295ae|bộ,3,3,17700000.0,3800.0,4657.8947
+BONG,Bông y tế thấm nước,gói,Bông y tế,Đầu tư và Thương mại An Lành,BYTM1,đầu tư và thương mại an lành|bytm1|gói,3,3,2960.0,61950.0,0.0478

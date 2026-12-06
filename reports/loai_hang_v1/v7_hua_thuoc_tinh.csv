@@ -1,0 +1,15 @@
+﻿ma_ho,vi_tri,ten_loai_hang,tu_hua,so_san_pham_pham_vi,so_san_pham_co_tu,so_san_pham_khong_co_tu,cap_quyet_dinh,so_dong_sach_co,so_dong_sach_khong,trung_vi_co,trung_vi_khong,ty_so,quyet_dinh,ly_do
+SH,chat.HDL,HDL-Cholesterol,cholesterol,439,320,119,SH.HDL.THUOC_THU / hộp,565,198,9912000.0,4925000.0,2.01,(a) đổi tên,chênh 2.01 lần < 3
+SH,chat.LDL,LDL-Cholesterol,cholesterol,366,274,92,SH.LDL.THUOC_THU / hộp,466,128,9000000.0,9520050.0,1.06,(a) đổi tên,chênh 1.06 lần < 3
+SH,chat.UREA,Urea (BUN),bun,348,15,333,SH.UREA.THUOC_THU / hộp,54,739,5657400.0,3349500.0,1.69,(a) đổi tên,chênh 1.69 lần < 3
+TN-DENGUE,muc_tieu.COMBO,kết hợp (kháng nguyên + kháng thể),kết,17,0,17,,,,,,,(a) đổi tên,"không có cặp (loại hàng, đơn vị) nào đủ >= 3 dòng sạch ở cả hai nhóm: không có bằng chứng giá"
+TN-COVID,muc_tieu.COMBO,kết hợp (kháng nguyên + kháng thể),kết,0,0,0,,,,,,,(a) đổi tên,"không có cặp (loại hàng, đơn vị) nào đủ >= 3 dòng sạch ở cả hai nhóm: không có bằng chứng giá"
+TN-CUM,muc_tieu.COMBO,kết hợp (kháng nguyên + kháng thể),kết,0,0,0,,,,,,,(a) đổi tên,"không có cặp (loại hàng, đơn vị) nào đủ >= 3 dòng sạch ở cả hai nhóm: không có bằng chứng giá"
+NM,khang_the.D,Anti-D (Rh),rh,133,13,120,NM.D / lọ,18,533,252500.0,156000.0,1.62,(a) đổi tên,chênh 1.62 lần < 3
+KIM-LUON,(họ),Kim luồn tĩnh mạch {co},tĩnh,214,155,59,KIM-LUON.24G / cái,299,47,15620.0,10500.0,1.49,(a) đổi tên,chênh 1.49 lần < 3
+ONG-NGHIEM,chat.CITRAT,citrate,citrate,19,0,19,,,,,,,(b') biến thể chính tả,'citrate' là cách viết khác của 'citrat' mà luật đã đòi nhưng mẫu chỉ khớp 'citrat' nguyên từ: thêm biến thể vào mẫu
+DE-LUOI,(họ),Đè lưỡi gỗ,gỗ,226,176,50,DE-LUOI / cái,759,31,266.0,22000.0,82.71,(b) thêm vào điều kiện,chênh 82.71 lần >= 3
+KHI-ACETYLEN,(họ),Bình khí acetylene,acetylene,4,0,4,,,,,,,(b') biến thể chính tả,'acetylene' là cách viết khác của 'acetylen' mà luật đã đòi nhưng mẫu chỉ khớp 'acetylen' nguyên từ: thêm biến thể vào mẫu
+ATCC,(họ),Chủng chuẩn {chung} ATCC,atcc,120,85,35,ATCC.SAUREUS / que,28,21,750000.0,635000.0,1.18,(a) đổi tên,chênh 1.18 lần < 3
+NHM-PHALOANG,(họ),Dung dịch pha loãng hồng cầu ngân hàng máu,ngân,27,0,27,,,,,,,(a) đổi tên,"không có cặp (loại hàng, đơn vị) nào đủ >= 3 dòng sạch ở cả hai nhóm: không có bằng chứng giá"
+NHM-PHALOANG,(họ),Dung dịch pha loãng hồng cầu ngân hàng máu,hàng,27,0,27,,,,,,,(a) đổi tên,"không có cặp (loại hàng, đơn vị) nào đủ >= 3 dòng sạch ở cả hai nhóm: không có bằng chứng giá"
