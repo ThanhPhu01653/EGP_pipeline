@@ -4,6 +4,8 @@ Chỉ giữ các mục từ 23/10/2026. Các mục trước đó: [`docs/archive
 
 ## Trạng thái hiện tại (cập nhật 2026-12-07, sau tên hiển thị v2; trước đó: loại hàng v7 06/12 tối, kết phiên khung báo cáo)
 
+- **Chuẩn NFC (08/12, `task_0812_chuan_hoa_nfc.md`; 519 test OK, `--sample 24` đối chiếu đạt, Gold đầy đủ CHƯA nạp)**: cột hiển thị và tìm kiếm của Gold ép NFC bằng một hàm chung; bản bỏ dấu sinh từ chuỗi NFC; thêm 2 điều kiện đối chiếu. Đo trên toàn Silver: Gold đang chạy có 4.196 tên sản phẩm chưa NFC, mã đã sửa còn 0 ở mọi cột. Kiểm 60 truy vấn x 3 ô tìm: 3 phép đo có sản phẩm mất (19 lượt sản phẩm, do cột tìm cắt ở 1.200 ký tự, không do NFC; chờ chủ dự án quyết). `reports/nfc_0812/`.
+- **Sửa sau chấm (07/12 tối, `task_0712_sua_sau_cham_gon.md`; 511 test OK, `--sample 24` 42/42, Gold đầy đủ CHƯA nạp)**: 4 lỗi tên hiển thị sửa bằng luật chung (tên nước, ngoặc hở ở model, nhãn ở từng mục ô nhiều hãng, ký tự thừa cuối mã) và luật lệch giá bỏ qua đơn vị bao bì (161 → 123 sản phẩm bị loại; 38 sản phẩm / 175 dòng được giữ). `reports/display_names_v2/sua_sau_cham.md`, `reports/loai_hang_v1/sua_sau_cham_luat1.md`. Hạn chế ghi ở `docs/data_rules.md` mục 5g. Chờ chủ dự án chạy tay `--only gold` thứ Tư 09/12.
 - **Tên hiển thị v2 (07/12, đã viết + 498 test OK + `--sample 24` 42/42; Gold đầy đủ CHƯA nạp; nhãn AI chưa duyệt)**: `reports/display_names_v2/REPORT.md`. Làm sạch tên hãng, model, tên sản phẩm bằng luật chung (`src/display_clean.py`, `config/display_labels.csv`, `config/display_rules.csv`), mỗi trường có ba dạng gốc/hiển thị/tìm kiếm; cột mới `dim_hang.la_nhieu_hang, hang_tim_kiem`, `dim_san_pham.model_hien_thi, model_tim_kiem, ten_tim_kiem_gold`. Đo trên toàn Silver hiện hành: giá trị có ≥ 1 kiểu lỗi hãng 3.771 → 955, model 67.717 → 57.119, tên 8.058 → 551; đổi tên không thuộc kiểu lỗi nào ≤ 0,47% (ngưỡng dừng 5% không chạm); tìm kiếm không hụt ở cả 9 ô (0 mất); loại hàng không đổi (tên phân loại giữ luật cũ, 0 ca lệch). **Chờ chủ dự án**: chấm `mau_soat.csv` và `mau_soat_da_doi.csv`; duyệt/bỏ quy tắc viết hoa (không áp, `viet_hoa_30.csv`); quyết giới hạn tên 100 ký tự (707 tên mất token cuối); chạy tay `--only gold` thứ Tư 09/12 (nạp cả loại hàng v7 và task này). Power BI chưa chuyển sang cột mới (`docs/powerbi_guide.md` mục 14).
 
 - **Loại hàng v7 (06/12 tối, đã viết + 448 test OK + `--sample 24` 34/34; Gold đầy đủ CHƯA nạp bằng v7; nhãn AI chưa duyệt)**: `reports/loai_hang_v1/REPORT_v7.md`. Gold hiện hành vẫn là v6 (lượt 06/12). Đo trên Silver hiện hành: **v6 17,9777% → v7 17,8489% (−0,1288 điểm)**, 24.135 → 23.986 sản phẩm, 170 → 172 loại hàng. Luật 1 lệch giá −0,1738 (161 sản phẩm / 1.174 dòng, 41 loại hàng); luật 2 tên hứa thì luật đòi +0,0450; lỗi mẫu v6 0,0000. Q5 đè lưỡi: B. Braun hết, 280 đ giữ. **Chờ chủ dự án chấm** `v7_lech_gia_sample.csv` (20) và `sample_to_review_v7.csv` (30); chạy `--only gold` giữa tuần (09/12) sau khi task tên hiển thị xong.
@@ -20,6 +22,23 @@ Chỉ giữ các mục từ 23/10/2026. Các mục trước đó: [`docs/archive
 - **Graph**: refresh 06/12 tối sau v7 (thêm hai module vào pipeline): 661 node, 1.419 cạnh, 28 cộng đồng (`graphify extract ./src --code-only --out ./graphify-out`, tăng dần: 4 file đổi, 22 file giữ); phản ánh `loai_hang_gia`, `loai_hang_hua`, `drop_price_mismatches`, `Hay`, `acc_regex`.; refresh lại 07/12 sau tên hiển thị v2 (thêm `display_clean`): **727 node, 1.566 cạnh, 36 cộng đồng** (tăng dần: 2 file đổi, 25 file giữ; `GRAPH_REPORT.md` chưa tạo lại)
 - **Bản trạng thái 29/11 đầy đủ** nằm ở mục "Trạng thái cũ đã lưu" ngay bên dưới.
 
+## Nhật ký 2026-12-08: chuẩn hóa NFC (task `task_0812_chuan_hoa_nfc.md`)
+
+- **Việc làm**: `display_clean.to_nfc` (một hàm), `display_clean.fold_plain` (bản bỏ dấu từ chuỗi NFC, bỏ dấu rời đứng một mình), `gold_load.normalize_display_columns` (ép NFC bước cuối, cột liệt kê ở `NFC_COLUMNS`), 2 điều kiện đối chiếu mới; 8 test mới (`NfcTests`).
+- **Đo trước**: Gold đang chạy: `dim_san_pham.ten_hien_thi` 4.196 giá trị / 11.410 dòng, `ten_thiet_bi` 4.168, `dim_hang.ten_hien_thi` 79 / 170, `dim_don_vi_mua.ten_don_vi` 19 / 6.257. Mã của 07/12 đã NFC tên hiển thị, còn lại 6 giá trị cột tìm kiếm không NFC (5 sản phẩm / 37 dòng và 1 hãng): bản bỏ dấu của chữ có hai dấu.
+- **Đo sau (toàn Silver, `do_nfc_silver.md`)**: 0 giá trị chưa NFC ở các cột trên; trên `gold_staging` của `--sample 24` còn lại chỉ cột gốc (`ten_thiet_bi` 1.066, `model_goc` 47, `ten_goc_pho_bien` 29), giữ nguyên theo task.
+- **Kiểm ô tìm** (`kiem_o_tim.md`): 60 truy vấn x 3 ô; phép mô phỏng ILIKE khớp PostgreSQL ở cả 180 phép đo. Sau so với trước: 96 phép đo (truy vấn x ô) có nhiều sản phẩm hơn (cột tìm có cả bản bỏ dấu và biến thể gốc), 3 phép đo có sản phẩm MẤT: Model `Abbott` -1, Model `ho` -12, Hãng `ho` -6 (19 lượt sản phẩm). Nguyên nhân không phải NFC: cột tìm cắt ở `toi_da_ky_tu_tim_kiem` = 1.200 ký tự, model gốc dài (1.177 ký tự, 2.375 model > 600 ký tự) mất phần biến thể gốc. Chưa sửa; chờ chủ dự án quyết (nâng ngưỡng thì cột tìm to ra).
+- **Chưa làm**: Gold đầy đủ; Power BI chưa nạp lại.
+
+## Nhật ký 2026-12-07 (tối): sửa sau chấm mẫu (task `task_0712_sua_sau_cham_gon.md`)
+
+- **Việc làm**: bốn lỗi tên hiển thị bằng luật chung (`src/display_clean.py`: `is_origin_only`, `_close_brackets`, `LabelSet.strip_trailing_label`, dọn ký tự thừa cuối mã; config `tu_xuat_xu`, nhãn "Hãng sản xuất bước"); luật lệch giá bỏ qua cặp có đơn vị bao bì (`loai_hang_gia.find_mismatches(skip_units=...)`, `gold_load.drop_price_mismatches` dùng `packaging_units()`).
+- **Số đo**: luật 1 trước 161 sản phẩm / 1.174 dòng / 41 loại hàng → sau 123 / 999 / 31 (giữ lại 38 / 175 / 17; hộp 22, bộ 11, gói 4, lọ 1). Hãng: 16 giá trị / 134 dòng thành "Không rõ hãng"; ngoặc hở 1.575 → 0 (còn 108 dư ngoặc đóng từ gốc); ký tự thừa 735 → 0; nhãn sót 11 → 7. Tên sản phẩm, cột tìm kiếm tên, khóa, giá, cờ giá: không đổi.
+- **Kiểm tra**: 511 test OK (+13); `--sample 24` 42/42 (`reconcile_20261207_192120_sample.json`); mọi mẫu loại hàng v2–v7 không chứa sản phẩm nào bị luật 1 đổi (0/0); ca đã chấm "đúng" của hai mẫu tên hiển thị vẫn đúng (chỉ 1 ca đổi, mã `44401-BA03/` đã bỏ `/`).
+- **Phát hiện đáng nhớ**: lần viết đầu bỏ đuôi " - tên nước" của mọi tên hãng làm đổi 403 hãng ngoài phạm vi (đổi cả cách chọn đại diện); bỏ phần đó, còn 24. Từ chung so khớp bỏ dấu làm "Tài" thành "tại"; so khớp có dấu. "Nhật Anh", "Đức Anh" là hai tên nước liền nhau nhưng là tên công ty.
+- **Hệ quả chấp nhận**: hai ca chấm "loại đúng" (`SH.HBA1C.THUOC_THU` bộ, `SH.ALB.THUOC_THU` hộp) không còn bị loại; ca chấm "loại oan" HbA1c hiệu chuẩn theo ml vẫn bị loại (ml không phải bao bì).
+- **Chưa làm**: Gold đầy đủ; hạn chế a–h ở `docs/data_rules.md` mục 5g.
+
 ## Nhật ký 2026-12-07: tên hiển thị v2 (task `task_0612_ten_hien_thi_v2.md`)
 
 - **Việc làm**: bước 0 đo trên Gold hiện hành (`do_truoc.md`); luật chung làm sạch hãng (nhãn theo vai trò hãng sản xuất/chủ sở hữu/bỏ, ô nhiều hãng, cắt ranh giới từ), model (bỏ nhãn, mã đầu + "(+n mã)" bằng đúng `split_model_codes`) và tên (bỏ nhãn đầu tên, NFC, cắt 100); cột tìm kiếm; nối vào `gold_load.py` (đối chiếu thêm 8 điều kiện); `sql/gold/01_schema.sql` thêm 5 cột; viết hoa toàn bộ chỉ đo.
@@ -28,6 +47,12 @@ Chỉ giữ các mục từ 23/10/2026. Các mục trước đó: [`docs/archive
 - **Phát hiện đáng nhớ**: (1) luật cũ của hãng đã lấy tên từ biến thể gốc; chỉ 42 hãng còn tên là mã cụt; lỗi lớn của hãng là nhãn (1.789) và quá dài (2.526). (2) Tên sản phẩm gần như sạch (0 nhãn đầu tên; lỗi chính là quá dài và 4.196 tên dạng NFD). (3) Hai bản luật đầu bị chính bước đo bắt lỗi (cắt ở " - ", bỏ "+" cuối mã, bỏ dấu inch) trước khi vào Gold; có test hồi quy. (4) Dùng tên hiển thị đã cắt để phân loại sẽ đổi loại hàng của 53 sản phẩm: tên phân loại phải giữ riêng.
 - **Chưa làm / chưa xác minh**: Gold đầy đủ; Power BI chưa nạp cột mới; hai mẫu chấm; quy tắc viết hoa chưa áp; so từng sản phẩm loại hàng với Gold v7 (chưa có Gold v7).
 - **Bước tiếp theo**: chủ dự án chạy `--only gold` thứ Tư 09/12; sau đó chuyển cột Power BI và chạy `do_o_tim.py`, `kiem_dap_an.py`.
+
+## Nhật ký 2026-12-07 tối: thử culture en-US trên bản sao (sửa ô tìm)
+
+- **Việc làm**: chủ dự án chọn hướng A, thử trên bản sao trước. Thêm biến `PBI_PORT` cho công cụ kiểm, mở rộng `do_o_tim.py` (gõ dở, không dấu, so với `ILIKE` sau NFC), mới `reports/powerbi_culture/`.
+- **Đã chạy trên dữ liệu thật**: en-US 27/27 khối KHỚP; hụt so với `ILIKE` sau NFC còn 61 sản phẩm (vi-VN hiện tại 42.603; hướng B 2.345). **A không đạt tiêu chí 0 hụt**; chưa áp gì vào bản chính. Chi tiết: `reports/powerbi_culture/REPORT.md`.
+- **Chưa giải quyết / chờ chủ dự án**: chọn A + chuẩn hóa NFC cột tìm (mới giả lập) hay B như tiêu chí đã đặt; duyệt thứ tự sắp xếp mới; định dạng số trên thẻ vốn không theo kiểu vi-VN; thẻ `(Blank)` ở trang Tra theo sản phẩm.
 
 ## Nhật ký 2026-12-07: Power BI không ghi cứng số liệu; đo ô tìm
 
