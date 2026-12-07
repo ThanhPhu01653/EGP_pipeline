@@ -38,6 +38,7 @@ import shutil
 import sys
 import tempfile
 import time
+import unicodedata
 from contextlib import contextmanager, nullcontext
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -48,9 +49,11 @@ from project_paths import project_root
 import duckdb
 import pyarrow as pa
 
+import display_clean
 from display_names import (clean_manufacturer_raw, load_manufacturer_overrides, manufacturer_display_name, pick_display_name,
                            product_display_names)
 from loai_hang import default_catalog
+import loai_hang_gia
 
 for _stream in (sys.stdout, sys.stderr):
     try:
@@ -84,6 +87,8 @@ NO_ORIGIN_REGION = "Chưa xác định"            # dòng không có nước: k
 NO_GROUP_ORIGIN = "Chưa phân nhóm"            # có nước (origin_standard) nhưng chưa có trong config/origin_regions.csv: không dừng lượt nạp, ghi file để duyệt
 NO_LOAI_HANG = "Chưa gán loại hàng"           # tên dòng khóa -1 của dim_loai_hang
 PRICE_FLAGS = ("none", "price_outlier", "suspected_total", "no_group", "not_evaluated")   # thứ tự báo cáo
+PRICE_OUTLIER_RATIO = 10.0                   # price_outlier: don_gia / trung vị sản phẩm >= 10 hoặc <= 1/10. sql/gold/02_tang3.sql dùng cùng số (test so khớp); luật loại hàng v7 (lech_gia_loai_hang) dùng đúng ngưỡng này
+LOAI_HANG_GIA_METHOD = "row"                 # cách tính trung vị của cặp (loại hàng, đơn vị gốc) cho luật lệch giá v7: "row" (theo dòng) hoặc "product" (trung vị các trung vị sản phẩm); chọn theo reports/loai_hang_v1/REPORT_v7.md
 REPORT_DIR = ROOT / "reports/gold_load"
 ORIGIN_MISSING_CSV = REPORT_DIR / "origin_regions_missing.csv"
 VN_TZ = timezone(timedelta(hours=7))
@@ -91,7 +96,8 @@ VN_TZ = timezone(timedelta(hours=7))
 SILVER_COLUMNS = ("source_id, tender_code, buyer_code, buyer_name_raw, equipment_name_raw, model_raw, manufacturer_raw, "
                   "manufacturer_key, manufacturer_status, manufacturer_rule, origin_standard, quantity, unit_price, unit_compare, "
                   "base_unit, base_factor, price_per_base_unit, comparison_key, model_loose, identity_tier, product_group_l1, "
-                  "product_group_l2, published_date, decision_date, supplier_codes_raw, supplier_names_raw, locations_raw, model_nhieu_ma")
+                  "product_group_l2, published_date, decision_date, supplier_codes_raw, supplier_names_raw, locations_raw, model_nhieu_ma, "
+                  "manufacturer_nhieu_hang, model_mo_ta")
 
 
 # ============================ Hàm thuần (có test: tests/test_gold_load.py) ============================
@@ -178,7 +184,7 @@ def classify_price(identified, don_gia, so_luong, trung_vi, so_dong_nhom):
     if so_luong is not None and so_luong >= 3 and abs(float(don_gia) / trung_vi / float(so_luong) - 1) <= 0.1:
         return "suspected_total"
     ratio = float(don_gia) / trung_vi
-    if ratio >= 10 or ratio <= 0.1:
+    if ratio >= PRICE_OUTLIER_RATIO or ratio <= 1 / PRICE_OUTLIER_RATIO:
         return "price_outlier"
     return "none"
 
@@ -450,6 +456,52 @@ def manufacturer_display_names(con, overrides, is_bare=None):
     return {key: manufacturer_display_name(counts, key, overrides, is_bare) for key, counts in raw.items()}
 
 
+def manufacturer_display_table(con, overrides, is_bare=None):
+    """{manufacturer_key: {ten_hien_thi, la_nhieu_hang, hang_tim_kiem, ten_cu}} cho mọi hãng accepted (tên hiển thị v2, src/display_clean.py): tên từ CÁC BIẾN THỂ GỐC (manufacturer_raw), không từ mã hãng bị cắt.
+    Cờ Silver manufacturer_nhieu_hang đi vào la_nhieu_hang qua số dòng có cờ của mỗi key."""
+    raw, flags = {}, {}
+    for key, name, n, flagged in con.execute("""select manufacturer_key, manufacturer_raw, count(*), count(*) filter (where manufacturer_nhieu_hang) from silver
+                                              where manufacturer_status = 'accepted' and manufacturer_key is not null group by 1, 2""").fetchall():
+        raw.setdefault(key, {})[name] = n
+        flags[key] = flags.get(key, 0) + flagged
+    return display_clean.manufacturer_table(raw, flags, overrides, display_clean.LabelSet.load(), display_clean.load_rules(), is_bare)
+
+
+def _product_name_rows(con):
+    """Con trỏ + bộ sinh các dòng (comparison_key, tên gốc, model gốc nhiều nhất của key, số dòng), sắp theo comparison_key (đầu vào của product_display_names)."""
+    cur = con.cursor()
+    cur.execute(f"""with m as ({mode_sql('silver', 'comparison_key', 'model_raw', "identity_tier = 'identified'")})
+        select s.comparison_key, s.equipment_name_raw, m.v, count(*) from silver s left join m on m.k = s.comparison_key
+        where s.identity_tier = 'identified' and s.equipment_name_raw is not null and trim(s.equipment_name_raw) <> ''
+        group by 1, 2, 3 order by 1, 2""")
+
+    def rows():
+        while True:
+            chunk = cur.fetchmany(PRODUCT_CHUNK_ROWS)
+            if not chunk:
+                return
+            yield from chunk
+    return cur, rows()
+
+
+def product_display_maps(con):
+    """(ten_cu, ten_moi) cho sản phẩm identified. ten_cu = {comparison_key: tên} đúng đầu ra của luật cũ (display_names.product_display_names): DÙNG ĐỂ PHÂN LOẠI,
+    không đổi so với trước task tên hiển thị v2. ten_moi = {comparison_key: (tên hiển thị v2, ten_tim_kiem_gold)}. Hai lượt độc lập: lượt cũ gọi hàm cũ, lượt mới gọi
+    display_clean.product_display_names_v2; ten_cu của lượt mới phải trùng lượt cũ (kiểm trong reconcile, số ca lệch ghi ở report)."""
+    cur, rows = _product_name_rows(con)
+    old = {key: display for key, display, _o in product_display_names(rows)}
+    cur.close()
+    labels, rules = display_clean.LabelSet.load(), display_clean.load_rules()
+    cur, rows = _product_name_rows(con)
+    new, mismatch = {}, 0
+    for key, ten_cu, ten_moi, tim in display_clean.product_display_names_v2(rows, labels, rules):
+        new[key] = (ten_moi, tim)
+        if old.get(key) != ten_cu:
+            mismatch += 1
+    cur.close()
+    return old, new, mismatch
+
+
 def product_display_name_map(con):
     """{comparison_key: tên hiển thị} cho sản phẩm identified (quyết định 23/11): tên làm sạch, đếm KHÔNG phân biệt hoa thường."""
     cur = con.cursor()
@@ -604,17 +656,19 @@ def build_dimensions(con, new_provinces):
           union all select -1, null, '{UNKNOWN}'""")
     # --- dim_hang: chỉ manufacturer_key trạng thái accepted (đúng định nghĩa 21.431 của thiết kế) ---
     acc = "manufacturer_status = 'accepted'"
-    hang_names = manufacturer_display_names(con, load_manufacturer_overrides(MANUFACTURER_OVERRIDES_CSV), bare_name_checker())
-    con.register("hang_display", pa.table({"k": list(hang_names), "v": list(hang_names.values())}))
+    hang_tab = manufacturer_display_table(con, load_manufacturer_overrides(MANUFACTURER_OVERRIDES_CSV), bare_name_checker())
+    con.register("hang_display", pa.table({"k": list(hang_tab), "v": [x["ten_hien_thi"] for x in hang_tab.values()], "la": [x["la_nhieu_hang"] for x in hang_tab.values()],
+                                           "tim": [x["hang_tim_kiem"] for x in hang_tab.values()]}))
     q(f"""create table d_hang as
           with names as ({mode_sql('silver', 'manufacturer_key', 'manufacturer_raw', acc)}),
                agg as (select manufacturer_key, count(distinct manufacturer_raw) so_cach, bool_or(manufacturer_rule = '{ALIAS_RULE}') co_alias
                        from silver where {acc} and manufacturer_key is not null group by 1)
           select cast(row_number() over (order by a.manufacturer_key) as integer) manufacturer_id, a.manufacturer_key,
                  coalesce(d.v, n.v, a.manufacturer_key) ten_hien_thi, cast(a.so_cach as integer) so_cach_ghi_goc, a.co_alias,
-                 coalesce(n.v, a.manufacturer_key) ten_goc_pho_bien
+                 coalesce(n.v, a.manufacturer_key) ten_goc_pho_bien, coalesce(d.la, false) la_nhieu_hang,
+                 coalesce(d.tim, lower(coalesce(d.v, n.v, a.manufacturer_key))) hang_tim_kiem
           from agg a left join names n on n.k = a.manufacturer_key left join hang_display d on d.k = a.manufacturer_key
-          union all select -1, null, '{UNKNOWN}', null, null, null""")
+          union all select -1, null, '{UNKNOWN}', null, null, null, false, null""")
     con.unregister("hang_display")
     # --- dim_nhom_hang ---
     q(f"""create table d_group as
@@ -650,21 +704,72 @@ def build_dimensions(con, new_provinces):
     q("insert into d_tinh values (-1, null, ?, null)", [UNKNOWN])
     for i, (name, info) in enumerate(sorted(new_provinces.items(), key=lambda kv: kv[1]["ma_tinh"]), start=1):
         q("insert into d_tinh values (?, ?, ?, ?)", [i, info["ma_tinh"], name, info["loai"]])
-    build_products(con)
-    return {"origin_regions_missing": missing}
+    lech_gia, name_mismatch = build_products(con)
+    return {"origin_regions_missing": missing, "loai_hang_lech_gia": lech_gia, "ten_phan_loai_lech_luat_cu": name_mismatch}
+
+
+def drop_price_mismatches(con, assigned):
+    """Luật 1 của loại hàng v7 (src/loai_hang_gia.py): bỏ khỏi `assigned` ({comparison_key: Result}) các sản phẩm lệch giá quá xa loại hàng của chúng.
+    Ngưỡng = PRICE_OUTLIER_RATIO (cùng cờ price_outlier Tầng 3), cách tính trung vị của cặp = LOAI_HANG_GIA_METHOD. Từ 07/12 bỏ qua cặp có đơn vị gốc là bao bì
+    (packaging_units(), cùng danh sách của cờ don_vi_dong_goi): giá theo hộp lệch vì quy cách. Trả thống kê để ghi báo cáo đối chiếu."""
+    if LOAI_HANG_GIA_METHOD not in loai_hang_gia.METHODS:
+        raise ValueError(f"cách tính trung vị của cặp không hợp lệ: {LOAI_HANG_GIA_METHOD}")
+    skip = packaging_units()
+    products, pair_row, pair_product = loai_hang_gia.price_stats(con, {k: r.ma_loai_hang for k, r in assigned.items()}, clean_price_rows_sql())
+    pairs = pair_row if LOAI_HANG_GIA_METHOD == "row" else pair_product
+    without_skip = loai_hang_gia.find_mismatches(products, pairs, PRICE_OUTLIER_RATIO)
+    mismatches = loai_hang_gia.find_mismatches(products, pairs, PRICE_OUTLIER_RATIO, skip_units=skip)
+    for m in mismatches:
+        del assigned[m.comparison_key]
+    return {"ly_do": loai_hang_gia.LY_DO, "cach_tinh_trung_vi_cap": LOAI_HANG_GIA_METHOD, "nguong": PRICE_OUTLIER_RATIO, "san_pham_bi_loai": len(mismatches),
+            "loai_hang_anh_huong": len({m.ma_loai_hang for m in mismatches}), "don_vi_bao_bi_bo_qua": list(skip),
+            "san_pham_se_bi_loai_neu_khong_bo_qua_bao_bi": len(without_skip), "san_pham_duoc_giu_nho_bo_qua_bao_bi": len(without_skip) - len(mismatches)}
+
+
+def _fallback_product_name(raw_name, model_raw, labels, rules):
+    """Sản phẩm không có tên làm sạch (tên gốc rỗng sau khi bỏ nhãn): dùng tên gốc nhiều nhất đã bỏ ký tự đầu dòng, gộp khoảng trắng, cắt theo giới hạn. (tên hiển thị, cột tìm kiếm)."""
+    name = display_clean.finish_product_name(display_clean.clean_product_name_v2(raw_name, model_raw, labels) or display_clean.collapse(raw_name).lstrip(display_clean._LEAD), rules) or None
+    return name, (display_clean.search_text([name, raw_name], rules) if name else None)
+
+
+# Cột hiển thị và tìm kiếm của Gold phải ở dạng NFC (task 08/12). Cột gốc (ten_thiet_bi, model_goc, ten_hang, ten_goc_pho_bien, ten_don_vi...) giữ nguyên.
+NFC_COLUMNS = {"d_buyer": ["ten_don_vi"], "d_hang": ["ten_hien_thi", "hang_tim_kiem"], "d_loai_hang": ["ten_loai_hang"],
+               "d_product": ["ten_hien_thi", "model_hien_thi", "model_tim_kiem", "ten_tim_kiem_gold"]}
+
+
+def normalize_display_columns(con):
+    """Bước cuối dựng cột hiển thị/tìm kiếm: ép NFC bằng display_clean.to_nfc. Các cột đã được dựng bằng chuỗi NFC nên số giá trị đổi ở đây phải là 0;
+    nếu khác 0 thì có đường dựng nào đó chưa qua NFC (kết quả ghi vào d_nfc_stats và báo ở đối chiếu). Trả {'bảng.cột': số giá trị đổi}."""
+    changed = {}
+    for table, cols in NFC_COLUMNS.items():
+        for col in cols:
+            vals = [v for (v,) in con.execute(f"select distinct {col} from {table} where {col} is not null").fetchall()]
+            fix = {v: display_clean.to_nfc(v) for v in vals if v != display_clean.to_nfc(v)}
+            if fix:
+                con.register("nfc_map", pa.table({"old": list(fix), "new": list(fix.values())}))
+                con.execute(f"update {table} set {col} = m.new from nfc_map m where {table}.{col} = m.old")
+                con.unregister("nfc_map")
+            changed[f"{table}.{col}"] = len(fix)
+    con.execute("create or replace table d_nfc_stats(k varchar, n bigint)")
+    con.executemany("insert into d_nfc_stats values (?, ?)", list(changed.items()))
+    return changed
 
 
 def build_products(con):
     """dim_san_pham: 1 dòng/comparison_key (chỉ identified). Dựng và đẩy THEO PHẦN (PRODUCT_CHUNK_ROWS dòng) để Python
     không giữ cả 222.665 dòng; base_key và is_generic_model do hàm thuần tính. Thêm: ten_hien_thi (tên làm sạch), loại hàng (họ + trục thuộc tính
     áp lên tên hiển thị) và dim_loai_hang (chỉ các loại hàng có sản phẩm + dòng -1)."""
-    display = product_display_name_map(con)
+    display, display_new, name_mismatch = product_display_maps(con)   # display = tên của luật CŨ: đầu vào phân loại, không đổi bởi task tên hiển thị v2
+    labels, rules = display_clean.LabelSet.load(), display_clean.load_rules()
+    from equipment_normalization import identity as _identity, identity_fixes as _fixes
+    _identity.load_rules()
     catalog = default_catalog(ROOT)
     assigned = {}                                   # comparison_key -> Result có loại hàng
     for key, name in display.items():
         res = catalog.classify(name)
         if res.ma_loai_hang:
             assigned[key] = res
+    lech_gia = drop_price_mismatches(con, assigned)  # luật 1 của v7: sản phẩm lệch giá quá xa loại hàng thì không thuộc loại hàng đó
     loai = {}                                       # ma_loai_hang -> (tên, nhóm)
     for res in assigned.values():
         loai[res.ma_loai_hang] = (res.ten_loai_hang, res.nhom_hang)
@@ -680,7 +785,8 @@ def build_products(con):
     loai_key = dict(con.execute("select ma_loai_hang, loai_hang_key from d_loai_hang where loai_hang_key <> -1").fetchall())
     con.execute(f"""create table d_product(product_key integer, comparison_key varchar, manufacturer_key varchar, ten_hang varchar,
         model_loose varchar, unit_compare varchar, base_unit varchar, base_key varchar, ten_thiet_bi varchar, model_goc varchar,
-        is_generic_model boolean, ten_hien_thi varchar, loai_hang_key integer, ma_loai_hang varchar, ti_le_model_nhieu_ma double)""")
+        is_generic_model boolean, ten_hien_thi varchar, loai_hang_key integer, ma_loai_hang varchar, ti_le_model_nhieu_ma double,
+        model_hien_thi varchar, model_tim_kiem varchar, ten_tim_kiem_gold varchar)""")
     cursor = con.cursor()                         # kết nối phụ để đọc dần kết quả trong lúc con ghi bảng
     cursor.execute(f"""
         with names_t as ({mode_sql('silver', 'comparison_key', 'equipment_name_raw', "identity_tier = 'identified'")}),
@@ -689,9 +795,9 @@ def build_products(con):
              p as (select comparison_key, any_value(manufacturer_key) mk, any_value(model_loose) ml, any_value(unit_compare) uc,
                           any_value(base_unit) bu, count(distinct manufacturer_key) c_mk, count(distinct model_loose) c_ml,
                           count(distinct unit_compare) c_uc, count(distinct coalesce(base_unit, '')) c_bu,
-                          avg(case when model_nhieu_ma then 1.0 else 0.0 end) r_nm
+                          avg(case when model_nhieu_ma then 1.0 else 0.0 end) r_nm, avg(case when model_mo_ta then 1.0 else 0.0 end) r_mt
                    from silver where identity_tier = 'identified' group by 1)
-        select p.comparison_key, p.mk, h.ten_hien_thi, p.ml, p.uc, p.bu, t.v, m.v, nmk.n, p.c_mk, p.c_ml, p.c_uc, p.c_bu, p.r_nm
+        select p.comparison_key, p.mk, h.ten_hien_thi, p.ml, p.uc, p.bu, t.v, m.v, nmk.n, p.c_mk, p.c_ml, p.c_uc, p.c_bu, p.r_nm, p.r_mt
         from p left join d_hang h on h.manufacturer_key = p.mk
                left join names_t t on t.k = p.comparison_key left join names_m m on m.k = p.comparison_key
                left join nmk on nmk.model_loose = p.ml
@@ -706,6 +812,8 @@ def build_products(con):
             raise SystemExit(f"DỪNG: comparison_key có hãng/model_loose/unit_compare/base_unit không duy nhất, vd {bad[:3]}")
         cols = list(zip(*rows))
         res = [assigned.get(r[0]) for r in rows]
+        shown = [display_new.get(r[0]) or _fallback_product_name(r[6], r[7], labels, rules) for r in rows]
+        model_cols = [display_clean.model_fields(r[7], r[14] or 0.0, labels, rules, _fixes.split_model_codes) for r in rows]
         tbl = pa.table({
             "product_key": pa.array(range(key + 1, key + len(rows) + 1), type=pa.int32()),
             "comparison_key": list(cols[0]), "manufacturer_key": list(cols[1]), "ten_hang": list(cols[2]),
@@ -713,16 +821,20 @@ def build_products(con):
             "base_key": [base_key(r[1], r[3], r[5]) for r in rows],
             "ten_thiet_bi": list(cols[6]), "model_goc": list(cols[7]),
             "is_generic_model": [is_generic_model(r[8]) for r in rows],
-            "ten_hien_thi": [display.get(r[0]) or r[6] for r in rows],
+            "ten_hien_thi": [s[0] for s in shown],
             "loai_hang_key": pa.array([loai_key[x.ma_loai_hang] if x else -1 for x in res], type=pa.int32()),
             "ma_loai_hang": [x.ma_loai_hang if x else None for x in res],
-            "ti_le_model_nhieu_ma": pa.array([r[13] for r in rows], type=pa.float64())})
+            "ti_le_model_nhieu_ma": pa.array([r[13] for r in rows], type=pa.float64()),
+            "model_hien_thi": [m[0] for m in model_cols], "model_tim_kiem": [m[1] for m in model_cols], "ten_tim_kiem_gold": [s[1] for s in shown]})
         con.register("prod_chunk", tbl)
         con.execute("insert into d_product select * from prod_chunk")
         con.unregister("prod_chunk")
         key += len(rows)
     cursor.close()
-    con.execute(f"insert into d_product values (-1, null, null, '{UNKNOWN}', null, null, null, null, '{UNKNOWN}', null, null, '{UNKNOWN}', -1, null, null)")
+    con.execute(f"insert into d_product values (-1, null, null, '{UNKNOWN}', null, null, null, null, '{UNKNOWN}', null, null, '{UNKNOWN}', -1, null, null, null, null, null)")
+    con.execute("create or replace table d_display_stats as select cast(? as bigint) ten_phan_loai_lech_luat_cu", [name_mismatch])
+    normalize_display_columns(con)
+    return lech_gia, name_mismatch
 
 
 DIM_TABLES = [("d_time", "dim_thoi_gian"), ("d_buyer", "dim_don_vi_mua"), ("d_hang", "dim_hang"), ("d_group", "dim_nhom_hang"),
@@ -902,6 +1014,46 @@ def reconcile(con, pg, silver_run, n_silver, lookups, full_run):
           pg.scalar("select count(*) from gold_staging.dim_hang where ten_hien_thi is null or trim(ten_hien_thi) = ''"))
     check("số sản phẩm có loại hàng khớp bảng d_product dựng trong DuckDB (từ bộ luật)", con.execute("select count(*) from d_product where loai_hang_key <> -1").fetchone()[0],
           pg.scalar("select count(*) from gold_staging.dim_san_pham where loai_hang_key <> -1"))
+    # 6c. tên hiển thị v2 (task 06/12): phân loại giữ nguyên tên của luật cũ; tên hiển thị mới sạch; cột tìm kiếm không hụt; la_nhieu_hang khớp cờ Silver
+    rules, labels = display_clean.load_rules(), display_clean.LabelSet.load()
+    check("tên dùng để phân loại loại hàng = đầu ra luật cũ (display_names.product_display_names): số sản phẩm lệch", 0,
+          con.execute("select ten_phan_loai_lech_luat_cu from d_display_stats").fetchone()[0])
+    forbidden = {"dau_dong", "nhan", "qua_dai"}
+
+    def bad_names(field, sql):
+        return sum(1 for (v,) in con.execute(sql).fetchall() if v is None or not v.strip() or (display_clean.error_kinds(field, v, labels, rules) & forbidden))
+    check("tên hãng hiển thị không rỗng, không bắt đầu bằng ký tự đầu dòng, không chứa nhãn trong config, không vượt giới hạn", 0,
+          bad_names("hang", "select ten_hien_thi from d_hang where manufacturer_id <> -1"))
+    check("model hiển thị (model_hien_thi) như trên, có mặt ở mọi sản phẩm có model gốc (trừ model gốc chỉ gồm nhãn, vd 'Model:')", 0,
+          bad_names("model", "select model_hien_thi from d_product where model_hien_thi is not null")
+          + sum(1 for (m,) in con.execute("select model_goc from d_product where product_key <> -1 and model_hien_thi is null and model_goc is not null and trim(model_goc) <> ''").fetchall()
+                if not display_clean.is_label_only(m, labels, "model")))
+    check("tên sản phẩm hiển thị không rỗng, không bắt đầu bằng ký tự đầu dòng hoặc nhãn trong config, không vượt giới hạn", 0,
+          bad_names("ten", "select ten_hien_thi from d_product where product_key <> -1 and ten_thiet_bi is not null"))
+    check("la_nhieu_hang đúng với mọi manufacturer_key có cờ manufacturer_nhieu_hang ở >= 50% số dòng (số key lệch)", 0, con.execute("""
+          select count(*) from (select manufacturer_key from silver where manufacturer_status = 'accepted' and manufacturer_key is not null
+                                group by 1 having count(*) filter (where manufacturer_nhieu_hang) * 2 >= count(*)) f
+          left join d_hang h using (manufacturer_key) where not coalesce(h.la_nhieu_hang, false)""").fetchone()[0])
+    check("số hãng la_nhieu_hang trong dim_hang khớp bảng d_hang dựng trong DuckDB", con.execute("select count(*) from d_hang where la_nhieu_hang").fetchone()[0],
+          pg.scalar("select count(*) from gold_staging.dim_hang where la_nhieu_hang"))
+    check("ba cột tìm kiếm mới không NULL khi trường nguồn có giá trị", 0,
+          pg.scalar("select count(*) from gold_staging.dim_hang where manufacturer_id <> -1 and hang_tim_kiem is null")
+          + pg.scalar("select count(*) from gold_staging.dim_san_pham where product_key <> -1 and model_goc is not null and trim(model_goc) <> '' and model_tim_kiem is null")
+          + pg.scalar("select count(*) from gold_staging.dim_san_pham where product_key <> -1 and ten_hien_thi is not null and ten_tim_kiem_gold is null"))
+    # So trong Python (không dùng lower() của PostgreSQL: collation C của cơ sở dữ liệu không đổi chữ hoa có dấu như Đ, Ấ)
+    miss_search = sum(1 for ten, tim in con.execute("select ten_hien_thi, hang_tim_kiem from d_hang where manufacturer_id <> -1").fetchall() if ten.lower() not in (tim or ""))
+    miss_search += sum(1 for ten, tim in con.execute("select ten_hien_thi, ten_tim_kiem_gold from d_product where product_key <> -1 and ten_hien_thi is not null").fetchall() if ten.lower() not in (tim or ""))
+    check("cột tìm kiếm chứa tên hiển thị (chữ thường) của chính nó (hãng, sản phẩm)", 0, miss_search)
+    # NFC (task 08/12): kiểm cả trên DuckDB bằng Python (unicodedata) lẫn trên PostgreSQL (IS NFC NORMALIZED, PostgreSQL >= 13)
+    nfc_py = sum(sum(1 for (v,) in con.execute(f"select distinct {c} from {t} where {c} is not null").fetchall() if not unicodedata.is_normalized("NFC", v))
+                 for t, cs in NFC_COLUMNS.items() for c in cs)
+    check("cột hiển thị và tìm kiếm ở dạng NFC (DuckDB, số giá trị khác dạng NFC của chính nó)", 0, nfc_py)
+    pg_cols = [("dim_don_vi_mua", "ten_don_vi"), ("dim_hang", "ten_hien_thi"), ("dim_hang", "hang_tim_kiem"), ("dim_loai_hang", "ten_loai_hang"), ("dim_san_pham", "ten_hien_thi"), ("dim_san_pham", "model_hien_thi"),
+               ("dim_san_pham", "model_tim_kiem"), ("dim_san_pham", "ten_tim_kiem_gold")]
+    check("cột hiển thị và tìm kiếm ở dạng NFC (PostgreSQL: IS NFC NORMALIZED, số dòng khác)", 0,
+          sum(pg.scalar(f"select count(*) from gold_staging.{t} where {c} is not null and not ({c} is nfc normalized)") for t, c in pg_cols))
+    late = {k: n for k, n in con.execute("select k, n from d_nfc_stats").fetchall() if n}
+    print(f"  [thông tin] bước ép NFC cuối cùng đã đổi: {late if late else 'không giá trị nào (mọi cột dựng đã NFC từ đầu)'}", flush=True)
     # 7. số kỳ vọng của thiết kế (chỉ khi nạp đủ Silver của run đã đóng)
     if full_run and silver_run == EXPECTED_RUN:
         check("[thiết kế] số dòng fact", DESIGN_FACT_ROWS, n_fact)
@@ -973,22 +1125,39 @@ def apply_powerbi(pg, timer=None):
     return {"dong_v_fact_trung_thau_pbi": pg.scalar("select count(*) from gold_staging.v_fact_trung_thau_pbi")}
 
 
+def price_flag_case_sql(s="s", m="m"):
+    """Biểu thức CASE của cờ giá (cùng luật classify_price và sql/gold/02_tang3.sql) cho DuckDB: s = dòng Silver, m = (n, med) của comparison_key."""
+    hi, lo = repr(float(PRICE_OUTLIER_RATIO)), repr(1.0 / PRICE_OUTLIER_RATIO)
+    return f"""case
+            when {s}.identity_tier <> 'identified' or {s}.unit_price is null or {s}.unit_price <= 0 then 'not_evaluated'
+            when {m}.n < 3 then 'no_group'
+            when {s}.quantity >= 3 and abs({s}.unit_price::double / {m}.med / {s}.quantity::double - 1) <= 0.1 then 'suspected_total'
+            when {s}.unit_price::double / {m}.med >= {hi} or {s}.unit_price::double / {m}.med <= {lo} then 'price_outlier'
+            else 'none' end"""
+
+
 def expected_price_flag_counts(con):
     """Đếm cờ giá tính ĐỘC LẬP trong DuckDB từ view `silver` (cùng luật, engine khác) để đối chiếu với kết quả SQL trong PostgreSQL."""
-    rows = con.execute("""
+    rows = con.execute(f"""
         select flag, count(*) from (
-          select case
-            when s.identity_tier <> 'identified' or s.unit_price is null or s.unit_price <= 0 then 'not_evaluated'
-            when m.n < 3 then 'no_group'
-            when s.quantity >= 3 and abs(s.unit_price::double / m.med / s.quantity::double - 1) <= 0.1 then 'suspected_total'
-            when s.unit_price::double / m.med >= 10 or s.unit_price::double / m.med <= 0.1 then 'price_outlier'
-            else 'none' end flag
+          select {price_flag_case_sql()} flag
           from silver s
           left join (select comparison_key, count(*) n, median(unit_price::double) med from silver
                      where identity_tier = 'identified' and unit_price > 0 group by 1) m on m.comparison_key = s.comparison_key
         ) group by 1""").fetchall()
     found = dict(rows)
     return {flag: int(found.get(flag, 0)) for flag in PRICE_FLAGS}
+
+
+def clean_price_rows_sql(extra_columns=""):
+    """Dòng SẠCH của Gold (price_flag = 'none', có base_unit, giá theo đơn vị gốc > 0) tính từ view `silver`: (comparison_key, base_unit, gia, published_date).
+    Cùng định nghĩa với mv_dong_sach_loai_hang (sql/gold/03_loai_hang.sql) nhưng chưa cắt cửa sổ thời gian. extra_columns: cột Silver thêm (vd ', s.manufacturer_key')."""
+    return f"""
+        select s.comparison_key, s.base_unit, s.price_per_base_unit::double as gia, s.published_date{extra_columns}
+        from silver s
+        join (select comparison_key, count(*) n, median(unit_price::double) med from silver
+              where identity_tier = 'identified' and unit_price > 0 group by 1) m on m.comparison_key = s.comparison_key
+        where ({price_flag_case_sql()}) = 'none' and s.base_unit is not null and s.price_per_base_unit > 0"""
 
 
 def swap_schemas(con, pg):
@@ -1103,6 +1272,9 @@ def main(argv=None):
         with timer.step("Dựng 8 bảng chiều trong DuckDB"):
             dims = build_dimensions(con, new_provinces)
         origin_missing = dims["origin_regions_missing"]
+        report["loai_hang_lech_gia"] = dims["loai_hang_lech_gia"]
+        report["ten_phan_loai_lech_luat_cu"] = dims["ten_phan_loai_lech_luat_cu"]
+        print(f"Loại hàng: luật lệch giá (v7) loại {dims['loai_hang_lech_gia']['san_pham_bi_loai']:,} sản phẩm khỏi {dims['loai_hang_lech_gia']['loai_hang_anh_huong']} loại hàng")
         missing_csv = ORIGIN_MISSING_CSV if full_run else ORIGIN_MISSING_CSV.with_name("origin_regions_missing_sample.csv")      # --sample không xóa file của lượt đầy đủ
         write_origin_missing(missing_csv, origin_missing)
         report["warnings"] = []
