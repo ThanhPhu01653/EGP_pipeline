@@ -201,16 +201,42 @@ def cut_words(text, limit, mark="…"):
     return head.rstrip(" ,;/-–(|") + mark
 
 
+CUT_LOG = None            # đo lường: gán [] để ghi lại (độ dài gốc, số ký tự còn lại) của mỗi biến thể bị cắt/bỏ vì ngưỡng ký tự (mặc định tắt)
+_MIN_CUT = 20             # phần còn lại của ngưỡng ít hơn số ký tự này thì bỏ biến thể (không đủ để tìm được gì)
+
+
+def _cut_to_budget(text, room):
+    """Giữ phần ĐẦU của text trong `room` ký tự, cắt ở ranh giới từ (không giữa chữ). Không thêm '…': đây là cột tìm kiếm, không hiển thị."""
+    if len(text) <= room:
+        return text
+    cut = text[:room]
+    if not text[room].isspace():
+        sp = cut.rfind(" ")
+        if sp >= room // 2:
+            cut = cut[:sp]
+    return cut.rstrip()
+
+
 def search_text(parts, rules):
-    """Dạng TÌM KIẾM: chữ thường, các phần khác nhau (theo chữ thường) nối ' | ', thêm một bản bỏ dấu của toàn chuỗi nếu khác. Phần đầu (tên hiển thị) luôn có.
-    Tối đa `toi_da_bien_the_tim_kiem` phần và `toi_da_ky_tu_tim_kiem` ký tự (bỏ các biến thể cuối, không bao giờ bỏ phần đầu)."""
+    """Dạng TÌM KIẾM: chữ thường, các phần khác nhau (theo chữ thường) nối ' | ', thêm một bản bỏ dấu của toàn chuỗi nếu khác. Phần đầu (tên hiển thị) luôn có, nguyên vẹn.
+    Tối đa `toi_da_bien_the_tim_kiem` phần và `toi_da_ky_tu_tim_kiem` ký tự. Biến thể gốc làm vượt ngưỡng KHÔNG bị bỏ cả: giữ phần đầu vừa số ký tự còn lại, cắt ở ranh giới từ
+    (từ 08/12; trước đó bỏ cả biến thể nên model dài mất hết phần gốc). Phần còn lại < 20 ký tự thì bỏ biến thể."""
     seen, out, total = set(), [], 0
     for p in parts:
         t = to_nfc(collapse(p).lower())
         if not t or t in seen:
             continue
-        if out and (len(out) >= rules["toi_da_bien_the_tim_kiem"] or total + len(t) + 3 > rules["toi_da_ky_tu_tim_kiem"]):
+        if out and len(out) >= rules["toi_da_bien_the_tim_kiem"]:
             continue
+        if out and total + len(t) + 3 > rules["toi_da_ky_tu_tim_kiem"]:
+            room = rules["toi_da_ky_tu_tim_kiem"] - total - 3
+            if CUT_LOG is not None:
+                CUT_LOG.append((len(t), room))
+            if room < _MIN_CUT:
+                continue
+            t = _cut_to_budget(t, room)
+            if not t or t in seen:
+                continue
         seen.add(t)
         out.append(t)
         total += len(t) + 3

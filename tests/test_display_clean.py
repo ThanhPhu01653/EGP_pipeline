@@ -537,3 +537,40 @@ class NfcTests(unittest.TestCase):
         self.assertEqual(con.execute("select ma_cdt, ten_don_vi from d_buyer").fetchone(), ("B1", nfc))                                  # khóa không đổi
         self.assertEqual(sum(n for (n,) in con.execute("select n from d_nfc_stats").fetchall()), 7)
         self.assertEqual(sum(g.normalize_display_columns(con).values()), 0)                                                               # chạy lại: không còn gì để đổi
+
+
+class SearchBudgetTests(unittest.TestCase):
+    """08/12: biến thể gốc dài quá ngưỡng ký tự được cắt ở ranh giới từ và giữ phần đầu, không bị bỏ cả."""
+    R = dict(RULES, toi_da_ky_tu_tim_kiem=100)
+
+    def test_long_variant_is_cut_to_the_remaining_budget_at_a_word_boundary(self):
+        shown = "Mã ngắn"
+        raw = " ".join(f"tu{i:03d}" for i in range(60))                    # 60 từ x 6 ký tự = 359 ký tự
+        tim = D.search_text([shown, raw], self.R)
+        parts = tim.split(" | ")
+        self.assertEqual(parts[0], "mã ngắn")
+        cut = parts[1]
+        self.assertTrue(raw.startswith(cut))                                # giữ phần ĐẦU
+        self.assertLessEqual(len("mã ngắn") + 3 + len(cut) + 3, 100)       # trong ngưỡng của phần chữ thường
+        self.assertTrue(cut.split()[-1] in raw.split())                     # từ cuối còn nguyên (không cắt giữa chữ)
+        self.assertIn("tu000", tim)
+        self.assertNotIn("tu059", tim)
+
+    def test_first_part_is_never_cut(self):
+        long_shown = "a " * 80
+        self.assertEqual(D.search_text([long_shown], self.R).split(" | ")[0], long_shown.strip())
+
+    def test_too_little_room_drops_the_variant(self):
+        shown = "x" * 85
+        self.assertEqual(D.search_text([shown, "y" * 200], self.R), shown)            # còn 100 - 88 - 3 = 9 < 20 ký tự
+
+    def test_short_variants_unchanged(self):
+        self.assertEqual(D.search_text(["Máy đo", "May do 2"], self.R), "máy đo | may do 2 | may do")
+
+    def test_cut_log_records_over_budget_variants(self):
+        D.CUT_LOG = []
+        try:
+            D.search_text(["a", "b " * 100], self.R)
+            self.assertEqual(D.CUT_LOG, [(len(("b " * 100).strip()), 100 - 1 - 3 - 3)])
+        finally:
+            D.CUT_LOG = None
