@@ -4,27 +4,22 @@
 
 | ô | tổng sản phẩm trước | tổng sau | truy vấn ít hơn | truy vấn nhiều hơn | truy vấn bằng nhau |
 |---|---:|---:|---:|---:|---:|
-| Tên | 46867 | 128117 | 0 | 50 | 10 |
-| Hãng | 56620 | 78176 | 1 | 26 | 34 |
-| Model | 5296 | 9595 | 2 | 20 | 39 |
+| Tên | 46867 | 128123 | 0 | 50 | 10 |
+| Hãng | 56620 | 78187 | 0 | 26 | 34 |
+| Model | 5296 | 9680 | 0 | 20 | 40 |
 
 Truy vấn có sản phẩm MẤT (có ở trước, không có ở sau):
-- [Model] `Abbott`: trước 18, sau 17, mất 1; ví dụ (cũ => cột tìm mới): bộ kit alinity m realtime hpv bao gồm:
-- bộ hóa chất khuếch => bộ kit alinity m realtime hpv bao gồm:… | bo kit alinity m realtime hpv bao gom:
-- [Hãng] `ho`: trước 16120, sau 34170, mất 6; ví dụ (cũ => cột tìm mới): a. thiết bị 1. trạm làm việc đa năng phòng mổ hãng sản xuất: => nhiều hãng: shd italia, cường thịnh medical, bóng đèn phích… | nhieu hang: shd i || aesculap chifa sp. z o.o.; b. braun medical industries sdn.  => aesculap chifa sp. z o.o.; b. braun medical industries sdn.…
-- [Model] `ho`: trước 2639, sau 6556, mất 12; ví dụ (cũ => cột tìm mới): 1. bộ xử lý hình ảnh kèm bộ ghi hình: 71-064-05 uhd usb;
-ip => 1. bộ xử lý hình ảnh kèm bộ ghi hình:… | 1. bo xu ly hinh anh kem bo ghi hinh:… || bộ kit alinity m realtime hpv bao gồm:
-- bộ hóa chất khuếch => bộ kit alinity m realtime hpv bao gồm:… | bo kit alinity m realtime hpv bao gom:
+- (không có)
 
 Truy vấn có số đổi (nhiều hơn, top 40 theo chênh):
-- [Tên] `ho`: trước 30774 -> sau 95268 (+64494)
-- [Hãng] `ho`: trước 16120 -> sau 34170 (+18056)
-- [Model] `ho`: trước 2639 -> sau 6556 (+3929)
+- [Tên] `ho`: trước 30774 -> sau 95272 (+64498)
+- [Hãng] `ho`: trước 16120 -> sau 34180 (+18060)
+- [Model] `ho`: trước 2639 -> sau 6640 (+4001)
 - [Tên] `chat hieu chuan`: trước 0 -> sau 3788 (+3788)
 - [Tên] `dung dich rua`: trước 0 -> sau 2851 (+2851)
 - [Tên] `chi p`: trước 9 -> sau 2151 (+2142)
 - [Tên] `pha loang`: trước 0 -> sau 1708 (+1708)
-- [Hãng] `chi p`: trước 0 -> sau 1202 (+1202)
+- [Hãng] `chi p`: trước 0 -> sau 1203 (+1203)
 - [Tên] `chất hiệu chuẩn`: trước 2816 -> sau 3787 (+971)
 - [Tên] `gang tay`: trước 0 -> sau 822 (+822)
 - [Tên] `chỉ p`: trước 1345 -> sau 2138 (+793)
@@ -33,9 +28,9 @@ Truy vấn có số đổi (nhiều hơn, top 40 theo chênh):
 - [Hãng] `Roche Diagnostics`: trước 3211 -> sau 3556 (+345)
 - [Tên] `nin`: trước 1250 -> sau 1593 (+343)
 - [Hãng] `roc`: trước 3745 -> sau 4063 (+318)
-- [Tên] `ast`: trước 719 -> sau 1033 (+314)
+- [Tên] `ast`: trước 719 -> sau 1034 (+315)
 - [Hãng] `ast`: trước 1970 -> sau 2264 (+294)
-- [Tên] `roc`: trước 933 -> sau 1220 (+287)
+- [Tên] `roc`: trước 933 -> sau 1221 (+288)
 - [Hãng] `roche`: trước 3475 -> sau 3736 (+261)
 - [Tên] `pha loãng`: trước 1478 -> sau 1706 (+228)
 - [Tên] `giuong benh nhan`: trước 0 -> sau 219 (+219)
