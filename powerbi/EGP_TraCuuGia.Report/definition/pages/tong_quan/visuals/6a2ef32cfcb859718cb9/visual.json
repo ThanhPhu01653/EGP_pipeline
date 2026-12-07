@@ -32,6 +32,38 @@
             }
           ]
         },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Số cặp đủ điều kiện phân tán"
+                }
+              },
+              "queryRef": "_Measures.Số cặp đủ điều kiện phân tán",
+              "nativeQueryRef": "Số cặp đủ điều kiện phân tán"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Số sản phẩm đủ điều kiện phân tán"
+                }
+              },
+              "queryRef": "_Measures.Số sản phẩm đủ điều kiện phân tán",
+              "nativeQueryRef": "Số sản phẩm đủ điều kiện phân tán"
+            }
+          ]
+        },
         "Y": {
           "projections": [
             {
@@ -65,38 +97,6 @@
               "displayName": "Theo sản phẩm"
             }
           ]
-        },
-        "Tooltips": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Số cặp đủ điều kiện phân tán"
-                }
-              },
-              "queryRef": "_Measures.Số cặp đủ điều kiện phân tán",
-              "nativeQueryRef": "Số cặp đủ điều kiện phân tán"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Số sản phẩm đủ điều kiện phân tán"
-                }
-              },
-              "queryRef": "_Measures.Số sản phẩm đủ điều kiện phân tán",
-              "nativeQueryRef": "Số sản phẩm đủ điều kiện phân tán"
-            }
-          ]
         }
       },
       "sortDefinition": {
@@ -114,8 +114,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

@@ -1,4 +1,6 @@
-﻿nhan | base_unit | cs | so_lan_trung | so_san_pham | so_don_vi_mua | so_nha_thau | so_loai_hang_that | p25 | trung_vi | p75
+﻿[LỊCH SỬ] Số trong file này đo ở mốc dữ liệu cũ (trước lượt Gold 06/12/2026); không dùng làm đáp án. Đáp án hiện hành sinh lúc chạy: python powerbi/tools/kiem_dap_an.py
+
+nhan | base_unit | cs | so_lan_trung | so_san_pham | so_don_vi_mua | so_nha_thau | so_loai_hang_that | p25 | trung_vi | p75
 A | hộp | 12 | 40 | 1 | 39 | 11 | 0 | 1844310.00 | 1844310.00 | 1844310.00
 B | ml | 12 | 41 | 1 | 40 | 13 | 0 | 461078.00 | 461078.00 | 461078.00
 B | hộp | 12 | 40 | 1 | 39 | 11 | 0 | 1844310.00 | 1844310.00 | 1844310.00

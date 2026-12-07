@@ -32,24 +32,6 @@
             }
           ]
         },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Tổng số dòng"
-                }
-              },
-              "queryRef": "_Measures.Tổng số dòng",
-              "nativeQueryRef": "Tổng số dòng"
-            }
-          ]
-        },
         "Tooltips": {
           "projections": [
             {
@@ -65,6 +47,24 @@
               },
               "queryRef": "_Measures.Phân bố cờ giá (% tổng số dòng)",
               "nativeQueryRef": "Phân bố cờ giá (% tổng số dòng)"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Tổng số dòng"
+                }
+              },
+              "queryRef": "_Measures.Tổng số dòng",
+              "nativeQueryRef": "Tổng số dòng"
             }
           ]
         }
@@ -84,8 +84,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

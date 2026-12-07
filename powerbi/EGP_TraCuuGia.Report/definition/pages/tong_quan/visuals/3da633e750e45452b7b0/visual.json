@@ -32,24 +32,6 @@
             }
           ]
         },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "HHI lần trúng"
-                }
-              },
-              "queryRef": "_Measures.HHI lần trúng",
-              "nativeQueryRef": "HHI lần trúng"
-            }
-          ]
-        },
         "Tooltips": {
           "projections": [
             {
@@ -81,6 +63,24 @@
               "nativeQueryRef": "Top 5 nhà thầu 36 tháng"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "HHI lần trúng"
+                }
+              },
+              "queryRef": "_Measures.HHI lần trúng",
+              "nativeQueryRef": "HHI lần trúng"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -98,8 +98,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

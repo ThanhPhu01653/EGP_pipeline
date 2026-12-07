@@ -1,3 +1,5 @@
+[LỊCH SỬ] Số trong file này đo ở mốc dữ liệu cũ (trước lượt Gold 06/12/2026); không dùng làm đáp án. Đáp án hiện hành sinh lúc chạy: python powerbi/tools/kiem_dap_an.py
+
 BEGIN
 === 1. Trung vị theo hãng, theo nhóm nước và toàn loại hàng (độc lập với DAX; cột k = HANG, NUOC, TONG)
 k | g | n | sp | p25 | tv | p75

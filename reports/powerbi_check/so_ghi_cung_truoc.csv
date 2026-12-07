@@ -1,0 +1,747 @@
+﻿vị trí,chuỗi/biểu thức,giá trị,loại,cách sửa
+measure _Measures[Ngày dữ liệu cuối trong giao dịch],"VAR k = CALCULATE ( MAX ( fact[date_key] ), REMOVEFILTERS () ) RETURN DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 )",10000,hằng số kỹ thuật,giữ
+measure _Measures[Ngày dữ liệu cuối trong giao dịch],"VAR k = CALCULATE ( MAX ( fact[date_key] ), REMOVEFILTERS () ) RETURN DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 )",100,hằng số kỹ thuật,giữ
+measure _Measures[Ngày dữ liệu cuối trong giao dịch],"VAR k = CALCULATE ( MAX ( fact[date_key] ), REMOVEFILTERS () ) RETURN DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 )",100,hằng số kỹ thuật,giữ
+measure _Measures[Ngày dữ liệu cuối trong giao dịch],"VAR k = CALCULATE ( MAX ( fact[date_key] ), REMOVEFILTERS () ) RETURN DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 )",100,hằng số kỹ thuật,giữ
+measure _Measures[Ngày mốc dữ liệu],"VAR d = MAXX ( TOPN ( 1, FILTER ( ALL ( etl_run_log ), etl_run_log[status] = ""success"" ), etl_run_log[finished_at], DESC ), etl_run_log[late",1,hằng số kỹ thuật,giữ
+measure _Measures[Số dòng sạch 12 tháng],"VAR du = [Đơn vị tính giá] VAR d0 = EDATE ( [Ngày mốc dữ liệu], -12 ) RETURN CALCULATE ( COUNTROWS ( fact ), fact[dong_sach] = TRUE (), fact",-12,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Số dòng sạch 24 tháng],"VAR du = [Đơn vị tính giá] VAR d0 = EDATE ( [Ngày mốc dữ liệu], -24 ) RETURN CALCULATE ( COUNTROWS ( fact ), fact[dong_sach] = TRUE (), fact",-24,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Số dòng sạch 36 tháng],"VAR du = [Đơn vị tính giá] VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) RETURN CALCULATE ( COUNTROWS ( fact ), fact[dong_sach] = TRUE (), fact",-36,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Cửa sổ (tháng)],"VAR n12 = [Số dòng sạch 12 tháng] VAR n24 = [Số dòng sạch 24 tháng] RETURN IF ( n12 >= 3, 12, IF ( n24 >= 3, 24, 36 ) )",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Cửa sổ (tháng)],"VAR n12 = [Số dòng sạch 12 tháng] VAR n24 = [Số dòng sạch 24 tháng] RETURN IF ( n12 >= 3, 12, IF ( n24 >= 3, 24, 36 ) )",12,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Cửa sổ (tháng)],"VAR n12 = [Số dòng sạch 12 tháng] VAR n24 = [Số dòng sạch 24 tháng] RETURN IF ( n12 >= 3, 12, IF ( n24 >= 3, 24, 36 ) )",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Cửa sổ (tháng)],"VAR n12 = [Số dòng sạch 12 tháng] VAR n24 = [Số dòng sạch 24 tháng] RETURN IF ( n12 >= 3, 12, IF ( n24 >= 3, 24, 36 ) )",24,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Cửa sổ (tháng)],"VAR n12 = [Số dòng sạch 12 tháng] VAR n24 = [Số dòng sạch 24 tháng] RETURN IF ( n12 >= 3, 12, IF ( n24 >= 3, 24, 36 ) )",36,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Số đơn vị gốc trong phạm vi],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR n = CALCULATE ( DISTINCTCOUNT ( fact[base_unit] ), fact[dong_sach] = TRUE (), REMOVEFILTERS (",-36,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Số đơn vị gốc trong phạm vi],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR n = CALCULATE ( DISTINCTCOUNT ( fact[base_unit] ), fact[dong_sach] = TRUE (), REMOVEFILTERS (",0,hằng số kỹ thuật,giữ
+measure _Measures[Hiện dòng],"IF ( [Số lần trúng] > 0, 1, 0 )",0,hằng số kỹ thuật,giữ
+measure _Measures[Hiện dòng],"IF ( [Số lần trúng] > 0, 1, 0 )",1,hằng số kỹ thuật,giữ
+measure _Measures[Hiện dòng],"IF ( [Số lần trúng] > 0, 1, 0 )",0,hằng số kỹ thuật,giữ
+measure _Measures[Số đơn vị mua],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] RETURN CALCULATE ( DISTINCTCOUNT ( fact[buyer_key] ), fact",-1,hằng số kỹ thuật,giữ
+measure _Measures[Số nhà thầu],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] RETURN CALCULATE ( DISTINCTCOUNT ( fact[contractor_key] ),",-1,hằng số kỹ thuật,giữ
+measure _Measures[Số sản phẩm],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] RETURN CALCULATE ( DISTINCTCOUNT ( fact[product_key] ), fa",-1,hằng số kỹ thuật,giữ
+measure _Measures[Số tỉnh],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] RETURN CALCULATE ( DISTINCTCOUNT ( fact[province_key] ), f",-1,hằng số kỹ thuật,giữ
+measure _Measures[P25],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), ",0.25,hằng số định nghĩa,giữ
+measure _Measures[Trung vị],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), ",0.5,hằng số định nghĩa,giữ
+measure _Measures[P75],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), ",0.75,hằng số định nghĩa,giữ
+measure _Measures[Ngày trúng gần nhất],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR k = CALCULATE ( MAX ( fact[date_key] ), fact[dong_sach",10000,hằng số kỹ thuật,giữ
+measure _Measures[Ngày trúng gần nhất],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR k = CALCULATE ( MAX ( fact[date_key] ), fact[dong_sach",100,hằng số kỹ thuật,giữ
+measure _Measures[Ngày trúng gần nhất],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR k = CALCULATE ( MAX ( fact[date_key] ), fact[dong_sach",100,hằng số kỹ thuật,giữ
+measure _Measures[Ngày trúng gần nhất],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR k = CALCULATE ( MAX ( fact[date_key] ), fact[dong_sach",100,hằng số kỹ thuật,giữ
+measure _Measures[Nhãn so giá],"VAR n = [Số lần trúng] RETURN IF ( [Đủ bối cảnh giá], IF ( ISBLANK ( n ) || n < 3, ""Chưa đủ dữ liệu để so giá"", ""Đủ dữ liệu để so giá"" ) )",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Trung vị nhóm],"IF ( [Đủ bối cảnh giá] && [Số lần trúng của nhóm] >= 3, VAR du = [Đơn vị tính giá của loại hàng] VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa ",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Trung vị nhóm],"IF ( [Đủ bối cảnh giá] && [Số lần trúng của nhóm] >= 3, VAR du = [Đơn vị tính giá của loại hàng] VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa ",0.5,hằng số định nghĩa,giữ
+measure _Measures[Điểm xếp hạng hãng],"VAR n = [Số lần trúng của nhóm] RETURN IF ( NOT ISBLANK ( n ), n + MAX ( dim_hang[manufacturer_id] ) / 10000000 )",10000000,hằng số kỹ thuật,giữ
+measure _Measures[P25 nhóm],"IF ( [Đủ bối cảnh giá] && [Số lần trúng của nhóm] >= 3, VAR du = [Đơn vị tính giá của loại hàng] VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa ",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[P25 nhóm],"IF ( [Đủ bối cảnh giá] && [Số lần trúng của nhóm] >= 3, VAR du = [Đơn vị tính giá của loại hàng] VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa ",0.25,hằng số định nghĩa,giữ
+measure _Measures[P75 nhóm],"IF ( [Đủ bối cảnh giá] && [Số lần trúng của nhóm] >= 3, VAR du = [Đơn vị tính giá của loại hàng] VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa ",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[P75 nhóm],"IF ( [Đủ bối cảnh giá] && [Số lần trúng của nhóm] >= 3, VAR du = [Đơn vị tính giá của loại hàng] VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa ",0.75,hằng số định nghĩa,giữ
+measure _Measures[Nhãn nhóm],"VAR n = [Số lần trúng của nhóm] RETURN IF ( [Đủ bối cảnh giá], IF ( ISBLANK ( n ) || n < 3, ""Ít dữ liệu"", ""Đủ dữ liệu"" ) )",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[% chênh trung vị nhóm so với chung],"VAR g = [Trung vị nhóm] VAR c = [Trung vị chung của loại hàng] RETURN IF ( NOT ISBLANK ( g ) && NOT ISBLANK ( c ) && c <> 0, g / c - 1 )",0,hằng số kỹ thuật,giữ
+measure _Measures[% chênh trung vị nhóm so với chung],"VAR g = [Trung vị nhóm] VAR c = [Trung vị chung của loại hàng] RETURN IF ( NOT ISBLANK ( g ) && NOT ISBLANK ( c ) && c <> 0, g / c - 1 )",1,hằng số kỹ thuật,giữ
+measure _Measures[Trung vị theo quý],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit] = du ) RETURN I",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Trung vị theo quý],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit] = du ) RETURN I",0.5,hằng số định nghĩa,giữ
+measure _Measures[P25 theo kỳ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit] = du ) RETURN I",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[P25 theo kỳ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit] = du ) RETURN I",0.25,hằng số định nghĩa,giữ
+measure _Measures[P75 theo kỳ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit] = du ) RETURN I",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[P75 theo kỳ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit] = du ) RETURN I",0.75,hằng số định nghĩa,giữ
+measure _Measures[Trung vị theo tháng],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] RETURN PERCENTILEX.INC ( CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), fact[base_unit",0.5,hằng số định nghĩa,giữ
+measure _Measures[% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR m = [Ngày mốc dữ liệu] VAR d12 = EDATE ( m, -12 ) VAR d24 = EDATE ( m, -24 ) VAR gan ",-12,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR m = [Ngày mốc dữ liệu] VAR d12 = EDATE ( m, -12 ) VAR d24 = EDATE ( m, -24 ) VAR gan ",-24,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR m = [Ngày mốc dữ liệu] VAR d12 = EDATE ( m, -12 ) VAR d24 = EDATE ( m, -24 ) VAR gan ",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR m = [Ngày mốc dữ liệu] VAR d12 = EDATE ( m, -12 ) VAR d24 = EDATE ( m, -24 ) VAR gan ",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR m = [Ngày mốc dữ liệu] VAR d12 = EDATE ( m, -12 ) VAR d24 = EDATE ( m, -24 ) VAR gan ",0.5,hằng số định nghĩa,giữ
+measure _Measures[% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR m = [Ngày mốc dữ liệu] VAR d12 = EDATE ( m, -12 ) VAR d24 = EDATE ( m, -24 ) VAR gan ",0.5,hằng số định nghĩa,giữ
+measure _Measures[% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR m = [Ngày mốc dữ liệu] VAR d12 = EDATE ( m, -12 ) VAR d24 = EDATE ( m, -24 ) VAR gan ",1,hằng số kỹ thuật,giữ
+measure _Measures[% chênh giá mua số lượng lớn so với nhỏ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), ",0,hằng số kỹ thuật,giữ
+measure _Measures[% chênh giá mua số lượng lớn so với nhỏ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), ",0.25,hằng số định nghĩa,giữ
+measure _Measures[% chênh giá mua số lượng lớn so với nhỏ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), ",0.75,hằng số định nghĩa,giữ
+measure _Measures[% chênh giá mua số lượng lớn so với nhỏ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), ",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[% chênh giá mua số lượng lớn so với nhỏ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), ",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[% chênh giá mua số lượng lớn so với nhỏ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), ",0.5,hằng số định nghĩa,giữ
+measure _Measures[% chênh giá mua số lượng lớn so với nhỏ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), ",0.5,hằng số định nghĩa,giữ
+measure _Measures[% chênh giá mua số lượng lớn so với nhỏ],"IF ( [Đủ bối cảnh giá], VAR du = [Đơn vị tính giá] VAR d0 = [Ngày bắt đầu cửa sổ] VAR t = CALCULATETABLE ( fact, fact[dong_sach] = TRUE (), ",1,hằng số kỹ thuật,giữ
+measure _Measures[Cho phép vẽ biểu đồ xu hướng],"VAR du = CALCULATE ( [Đơn vị tính giá], REMOVEFILTERS ( fact[fact_id] ) ) RETURN IF ( [Phạm vi hợp lệ] && NOT ISBLANK ( du ) && MAX ( fact[b",1,hằng số kỹ thuật,giữ
+measure _Measures[Cho phép vẽ biểu đồ xu hướng],"VAR du = CALCULATE ( [Đơn vị tính giá], REMOVEFILTERS ( fact[fact_id] ) ) RETURN IF ( [Phạm vi hợp lệ] && NOT ISBLANK ( du ) && MAX ( fact[b",0,hằng số kỹ thuật,giữ
+measure _Measures[Nhãn sản phẩm],"VAR n = [Số lần trúng] RETURN IF ( [Đủ bối cảnh giá], IF ( ISBLANK ( n ) || n < 3, ""Chưa đủ dữ liệu để so giá"", IF ( MAX ( dim_san_pham[ti_l",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Nhãn sản phẩm],"VAR n = [Số lần trúng] RETURN IF ( [Đủ bối cảnh giá], IF ( ISBLANK ( n ) || n < 3, ""Chưa đủ dữ liệu để so giá"", IF ( MAX ( dim_san_pham[ti_l",0.5,hằng số định nghĩa,giữ
+measure _Measures[Ngày của dòng],"IF ( [Phạm vi hợp lệ], VAR k = SELECTEDVALUE ( fact[date_key] ) RETURN IF ( k > 0, DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), M",0,hằng số kỹ thuật,giữ
+measure _Measures[Ngày của dòng],"IF ( [Phạm vi hợp lệ], VAR k = SELECTEDVALUE ( fact[date_key] ) RETURN IF ( k > 0, DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), M",10000,hằng số kỹ thuật,giữ
+measure _Measures[Ngày của dòng],"IF ( [Phạm vi hợp lệ], VAR k = SELECTEDVALUE ( fact[date_key] ) RETURN IF ( k > 0, DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), M",100,hằng số kỹ thuật,giữ
+measure _Measures[Ngày của dòng],"IF ( [Phạm vi hợp lệ], VAR k = SELECTEDVALUE ( fact[date_key] ) RETURN IF ( k > 0, DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), M",100,hằng số kỹ thuật,giữ
+measure _Measures[Ngày của dòng],"IF ( [Phạm vi hợp lệ], VAR k = SELECTEDVALUE ( fact[date_key] ) RETURN IF ( k > 0, DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), M",100,hằng số kỹ thuật,giữ
+measure _Measures[Điểm xếp hạng nhà thầu],"VAR n = [Số lần trúng của nhà thầu] RETURN IF ( NOT ISBLANK ( n ), n + MAX ( dim_nha_thau[contractor_key] ) / 10000000 )",10000000,hằng số kỹ thuật,giữ
+measure _Measures[Trạng thái lượt chạy gần nhất],"VAR s = MAXX ( TOPN ( 1, ALL ( etl_run_log ), etl_run_log[started_at], DESC ), etl_run_log[status] ) RETURN SWITCH ( s, ""success"", ""Thành cô",1,hằng số kỹ thuật,giữ
+measure _Measures[Thời điểm lượt chạy gần nhất],"MAXX ( TOPN ( 1, ALL ( etl_run_log ), etl_run_log[started_at], DESC ), IF ( ISBLANK ( etl_run_log[finished_at] ), etl_run_log[started_at], e",1,hằng số kỹ thuật,giữ
+measure _Measures[Màu độ tin cậy],"VAR n = [Số lần trúng] RETURN IF ( ISBLANK ( n ) || n < 3, ""#5B6472"", IF ( n < 10, ""#8A5F00"", ""#1E7F52"" ) )",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Màu độ tin cậy],"VAR n = [Số lần trúng] RETURN IF ( ISBLANK ( n ) || n < 3, ""#5B6472"", IF ( n < 10, ""#8A5F00"", ""#1E7F52"" ) )",10,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Nền độ tin cậy],"VAR n = [Số lần trúng] RETURN IF ( ISBLANK ( n ) || n < 3, ""#F0EFEC"", IF ( n < 10, ""#FDF3D7"", ""#E5F4E4"" ) )",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Nền độ tin cậy],"VAR n = [Số lần trúng] RETURN IF ( ISBLANK ( n ) || n < 3, ""#F0EFEC"", IF ( n < 10, ""#FDF3D7"", ""#E5F4E4"" ) )",10,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Màu cửa sổ],"VAR w = [Cửa sổ (tháng)] RETURN IF ( NOT [Đủ bối cảnh giá], ""#5B6472"", IF ( w > 12, ""#8A5F00"", ""#1E7F52"" ) )",12,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Nền cửa sổ],"VAR w = [Cửa sổ (tháng)] RETURN IF ( NOT [Đủ bối cảnh giá], ""#F0EFEC"", IF ( w > 12, ""#FDF3D7"", ""#E5F4E4"" ) )",12,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Màu độ mới dữ liệu],"VAR n = [Số ngày từ dữ liệu mới nhất] RETURN IF ( ISBLANK ( n ), ""#5B6472"", IF ( n > 14, ""#B42318"", IF ( n > 8, ""#8A5F00"", ""#1E7F52"" ) ) )",14,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Màu độ mới dữ liệu],"VAR n = [Số ngày từ dữ liệu mới nhất] RETURN IF ( ISBLANK ( n ), ""#5B6472"", IF ( n > 14, ""#B42318"", IF ( n > 8, ""#8A5F00"", ""#1E7F52"" ) ) )",8,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Nền độ mới dữ liệu],"VAR n = [Số ngày từ dữ liệu mới nhất] RETURN IF ( ISBLANK ( n ), ""#F0EFEC"", IF ( n > 14, ""#FBEBEB"", IF ( n > 8, ""#FDF3D7"", ""#E5F4E4"" ) ) )",14,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Nền độ mới dữ liệu],"VAR n = [Số ngày từ dữ liệu mới nhất] RETURN IF ( ISBLANK ( n ), ""#F0EFEC"", IF ( n > 14, ""#FBEBEB"", IF ( n > 8, ""#FDF3D7"", ""#E5F4E4"" ) ) )",8,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Màu xu hướng],"VAR x = [% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước] RETURN IF ( ISBLANK ( x ), ""#5B6472"", IF ( x > 0.1, ""#8A5F00"", IF ( x ",0.1,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Màu xu hướng],"VAR x = [% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước] RETURN IF ( ISBLANK ( x ), ""#5B6472"", IF ( x > 0.1, ""#8A5F00"", IF ( x ",-0.1,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Nền xu hướng],"VAR x = [% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước] RETURN IF ( ISBLANK ( x ), ""#F0EFEC"", IF ( x > 0.1, ""#FDF3D7"", IF ( x ",0.1,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Nền xu hướng],"VAR x = [% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước] RETURN IF ( ISBLANK ( x ), ""#F0EFEC"", IF ( x > 0.1, ""#FDF3D7"", IF ( x ",-0.1,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Đơn vị tính giá],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR dv = ADDCOLUMNS ( CALCULATETABLE ( VALUES ( fact[base_unit] ), REMOVEFILTERS ( dim_thoi_gian ",-36,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Đơn vị tính giá],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR dv = ADDCOLUMNS ( CALCULATETABLE ( VALUES ( fact[base_unit] ), REMOVEFILTERS ( dim_thoi_gian ",1,hằng số kỹ thuật,giữ
+measure _Measures[Đơn vị tính giá],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR dv = ADDCOLUMNS ( CALCULATETABLE ( VALUES ( fact[base_unit] ), REMOVEFILTERS ( dim_thoi_gian ",0,hằng số kỹ thuật,giữ
+measure _Measures[Ghi chú đơn vị thẻ],"VAR du = [Đơn vị tính giá] VAR n = [Số đơn vị gốc trong phạm vi] RETURN IF ( ISBLANK ( du ), """", IF ( n > 1, ""theo "" & du & "", phổ biến nhất",1,hằng số kỹ thuật,giữ
+measure _Measures[Ghi chú đơn vị thẻ],"VAR du = [Đơn vị tính giá] VAR n = [Số đơn vị gốc trong phạm vi] RETURN IF ( ISBLANK ( du ), """", IF ( n > 1, ""theo "" & du & "", phổ biến nhất",1,hằng số kỹ thuật,giữ
+measure _Measures[Dòng chữ thay đổi 12 tháng] (chữ),Trung vị 12 tháng gần nhất so với 12 tháng trước:,12,hằng số nghiệp vụ,xem xét: thay bằng measure động hoặc bỏ
+measure _Measures[Dòng chữ thay đổi 12 tháng] (chữ),Trung vị 12 tháng gần nhất so với 12 tháng trước:,12,hằng số nghiệp vụ,xem xét: thay bằng measure động hoặc bỏ
+measure _Measures[Lý do trống (tra theo loại hàng)] (chữ),Không có lần trúng hợp lệ trong 36 tháng,36,hằng số nghiệp vụ,xem xét: thay bằng measure động hoặc bỏ
+measure _Measures[Thông báo biểu đồ (tra theo loại hàng)],"VAR ly_do = [Lý do trống (tra theo loại hàng)] RETURN IF ( ly_do <> """", ly_do, IF ( [Số lần trúng] < 3, ""Dưới 3 kết quả"", """" ) )",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Thông báo biểu đồ (tra theo loại hàng)] (chữ),Dưới 3 kết quả,3,hằng số nghiệp vụ,xem xét: thay bằng measure động hoặc bỏ
+measure _Measures[Thẻ có số liệu],"IF ( NOT ISBLANK ( [Số lần trúng] ), 1 )",1,hằng số kỹ thuật,giữ
+measure _Measures[Thông báo biểu đồ (tra theo sản phẩm)],"VAR ly_do = [Lý do trống (tra theo sản phẩm)] RETURN IF ( ly_do <> """", ly_do, IF ( NOT [Đủ bối cảnh giá], ""Không có lần trúng hợp lệ trong 3",3,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Thông báo biểu đồ (tra theo sản phẩm)] (chữ),Không có lần trúng hợp lệ trong 36 tháng,36,hằng số nghiệp vụ,xem xét: thay bằng measure động hoặc bỏ
+measure _Measures[Thông báo biểu đồ (tra theo sản phẩm)] (chữ),Dưới 3 kết quả,3,hằng số nghiệp vụ,xem xét: thay bằng measure động hoặc bỏ
+measure _Measures[Điểm xếp hạng sản phẩm],"IF ( [Phạm vi hợp lệ], COUNTROWS ( fact ) + SELECTEDVALUE ( dim_san_pham[product_key] ) / 10000000 )",10000000,hằng số kỹ thuật,giữ
+measure _Measures[Đơn vị mua (tổng quan)],"CALCULATE ( DISTINCTCOUNT ( fact[buyer_key] ), fact[buyer_key] <> -1 )",-1,hằng số kỹ thuật,giữ
+measure _Measures[Nhà thầu (tổng quan)],"CALCULATE ( DISTINCTCOUNT ( fact[contractor_key] ), fact[contractor_key] <> -1 )",-1,hằng số kỹ thuật,giữ
+measure _Measures[Sản phẩm định danh],"CALCULATE ( DISTINCTCOUNT ( fact[product_key] ), fact[product_key] <> -1 )",-1,hằng số kỹ thuật,giữ
+measure _Measures[Giá trị ước tính (tỷ đồng)],"DIVIDE ( [Giá trị ước tính], 1000000000 )",1000000000,hằng số kỹ thuật,giữ
+measure _Measures[Dòng chữ tỷ lệ kiểm giá],"""trên "" & FORMAT ( COALESCE ( [Tỷ lệ lần trúng đã kiểm giá], 0 ), ""0.0%"" ) & "" lần trúng đã kiểm giá""",0,hằng số kỹ thuật,giữ
+measure _Measures[Có giá trị ước tính],"IF ( NOT ISBLANK ( [Giá trị ước tính] ), 1 )",1,hằng số kỹ thuật,giữ
+measure _Measures[HHI lần trúng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR t = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( fact[contractor_key] ), ""so_dong"", CALCULATE ( COU",-36,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[HHI lần trúng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR t = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( fact[contractor_key] ), ""so_dong"", CALCULATE ( COU",-1,hằng số kỹ thuật,giữ
+measure _Measures[HHI lần trúng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR t = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( fact[contractor_key] ), ""so_dong"", CALCULATE ( COU",-1,hằng số kỹ thuật,giữ
+measure _Measures[HHI lần trúng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR t = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( fact[contractor_key] ), ""so_dong"", CALCULATE ( COU",30,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[HHI lần trúng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR t = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( fact[contractor_key] ), ""so_dong"", CALCULATE ( COU",30,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[HHI lần trúng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR t = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( fact[contractor_key] ), ""so_dong"", CALCULATE ( COU",100,hằng số kỹ thuật,giữ
+measure _Measures[HHI lần trúng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR t = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( fact[contractor_key] ), ""so_dong"", CALCULATE ( COU",2,hằng số kỹ thuật,giữ
+measure _Measures[Nhà thầu 36 tháng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) RETURN CALCULATE ( DISTINCTCOUNT ( fact[contractor_key] ), REMOVEFILTERS ( dim_thoi_gian ), dim_t",-36,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Nhà thầu 36 tháng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) RETURN CALCULATE ( DISTINCTCOUNT ( fact[contractor_key] ), REMOVEFILTERS ( dim_thoi_gian ), dim_t",-1,hằng số kỹ thuật,giữ
+measure _Measures[Top 5 nhà thầu 36 tháng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR t = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( fact[contractor_key] ), ""so_dong"", CALCULATE ( COU",-36,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Top 5 nhà thầu 36 tháng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR t = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( fact[contractor_key] ), ""so_dong"", CALCULATE ( COU",-1,hằng số kỹ thuật,giữ
+measure _Measures[Top 5 nhà thầu 36 tháng],"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR t = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( fact[contractor_key] ), ""so_dong"", CALCULATE ( COU",5,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[P75/P25 theo loại hàng],"MEDIANX ( FILTER ( tq_cap, tq_cap[so_dong] >= 10 && tq_cap[nhom_cap_1] IN VALUES ( tq_nhom_cap_1[nhom_cap_1] ) && tq_cap[nhom_cap_1] IN VALU",10,hằng số nghiệp vụ,gom về measure tham số
+measure _Measures[Số cặp đủ điều kiện phân tán],"COUNTROWS ( FILTER ( tq_cap, tq_cap[so_dong] >= 10 && tq_cap[nhom_cap_1] IN VALUES ( tq_nhom_cap_1[nhom_cap_1] ) && tq_cap[nhom_cap_1] IN VA",10,hằng số nghiệp vụ,gom về measure tham số
+mô tả trong _Measures,Ngày dữ liệu mới nhất của lượt chạy thành công gần nhất (latest_data_date trong etl_run_log); nếu nhật ký để trống thì lấy ngày cuối trong g,12/24,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Mức 25% (P25) của giá theo đơn vị gốc trên các dòng sạch trong cửa sổ đã dùng; nội suy tuyến tính như percentile_cont của SQL. Dùng được ở m,25%,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Mức 75% (P75) của giá theo đơn vị gốc trên các dòng sạch trong cửa sổ đã dùng; nội suy tuyến tính như percentile_cont của SQL. Dùng được ở m,75%,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Mức 25% (P25) của một nhóm trong cửa sổ của cả loại hàng; dùng làm cận dưới của vạch lỗi trong biểu đồ so sánh. Nhóm dưới 3 dòng để trống.,25%,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Mức 75% (P75) của một nhóm trong cửa sổ của cả loại hàng; dùng làm cận trên của vạch lỗi trong biểu đồ so sánh. Nhóm dưới 3 dòng để trống.,75%,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Trung vị giá của dòng sạch trong từng quý (đặt trên trục năm-quý). Quý dưới 3 dòng sạch để trống. Chịu bộ lọc năm của trang; không áp cửa sổ,12/24,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Mức 25% (P25) của giá theo đơn vị gốc trong từng kỳ (quý hoặc tháng) trên trục; kỳ dưới 3 dòng sạch để trống. Dùng trong tooltip của biểu đồ,25%,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Mức 75% (P75) của giá theo đơn vị gốc trong từng kỳ (quý hoặc tháng) trên trục; kỳ dưới 3 dòng sạch để trống. Dùng trong tooltip của biểu đồ,75%,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Nhãn cho từng sản phẩm: dưới 3 kết quả thì Chưa đủ dữ liệu để so giá; từ 50% dòng có ô model chứa nhiều mã trở lên thì Chưa đủ điều kiện so ,50%,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Giá tăng trên 10% thì chú ý; giảm trên 10% thì màu xanh dương; còn lại không tô; thiếu dữ liệu thì không có dữ liệu. Không dùng đỏ hay xanh ,10%,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Giá tăng trên 10% thì chú ý; giảm trên 10% thì màu xanh dương; còn lại không tô; thiếu dữ liệu thì không có dữ liệu. Không dùng đỏ hay xanh ,10%,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Giá tăng trên 10% thì chú ý; giảm trên 10% thì màu xanh dương; còn lại không tô; thiếu dữ liệu thì không có dữ liệu. Không dùng đỏ hay xanh ,10%,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,Giá tăng trên 10% thì chú ý; giảm trên 10% thì màu xanh dương; còn lại không tô; thiếu dữ liệu thì không có dữ liệu. Không dùng đỏ hay xanh ,10%,hằng số nghiệp vụ,"giữ: mô tả hằng số, không phải số liệu"
+mô tả trong _Measures,"Số dòng đã đăng của sản phẩm cộng một phần rất nhỏ theo khóa sản phẩm, chỉ để Top N của bảng Sản phẩm giữ đúng N sản phẩm (Top N của Power B",3.000,số liệu,bỏ số khỏi mô tả
+column dim_loai_hang[Loại hàng hiển thị],"IF ( CALCULATE ( COUNTROWS ( dim_loai_hang ), ALLEXCEPT ( dim_loai_hang, dim_loai_hang[ten_loai_hang] ) ) > 1, dim_loai_hang[ten_loai_hang] ",1,hằng số kỹ thuật,giữ
+column dim_nha_thau[ten_hien_thi],"VAR ds = { ""CÔNG TY TRÁCH NHIỆM HỮU HẠN MỘT THÀNH VIÊN"", ""CÔNG TY TRÁCH NHIỆM HỮU HẠN"", ""CÔNG TY TNHH MỘT THÀNH VIÊN"", ""CÔNG TY TNHH MTV"", """,1,hằng số kỹ thuật,giữ
+column dim_nha_thau[ten_hien_thi],"VAR ds = { ""CÔNG TY TRÁCH NHIỆM HỮU HẠN MỘT THÀNH VIÊN"", ""CÔNG TY TRÁCH NHIỆM HỮU HẠN"", ""CÔNG TY TNHH MỘT THÀNH VIÊN"", ""CÔNG TY TNHH MTV"", """,0,hằng số kỹ thuật,giữ
+column dim_nha_thau[ten_hien_thi],"VAR ds = { ""CÔNG TY TRÁCH NHIỆM HỮU HẠN MỘT THÀNH VIÊN"", ""CÔNG TY TRÁCH NHIỆM HỮU HẠN"", ""CÔNG TY TNHH MỘT THÀNH VIÊN"", ""CÔNG TY TNHH MTV"", """,1,hằng số kỹ thuật,giữ
+column dim_nha_thau[ten_hien_thi],"VAR ds = { ""CÔNG TY TRÁCH NHIỆM HỮU HẠN MỘT THÀNH VIÊN"", ""CÔNG TY TRÁCH NHIỆM HỮU HẠN"", ""CÔNG TY TNHH MỘT THÀNH VIÊN"", ""CÔNG TY TNHH MTV"", """,2,hằng số kỹ thuật,giữ
+column dim_thoi_gian[Năm quý sắp xếp],dim_thoi_gian[nam] * 10 + dim_thoi_gian[quy],10,hằng số kỹ thuật,giữ
+column dim_thoi_gian[Năm tháng sắp xếp],dim_thoi_gian[nam] * 100 + dim_thoi_gian[thang],100,hằng số kỹ thuật,giữ
+column dim_thoi_gian[Quý ngắn],"""Q"" & dim_thoi_gian[quy] & ""/"" & FORMAT ( MOD ( dim_thoi_gian[nam], 100 ), ""00"" )",100,hằng số kỹ thuật,giữ
+column dim_thoi_gian[Tháng (đầu tháng)],"DATE ( dim_thoi_gian[nam], dim_thoi_gian[thang], 1 )",1,hằng số kỹ thuật,giữ
+column fact[dong_sach],"fact[price_flag] = ""none"" && fact[gia_don_vi_goc] > 0 && LEN ( fact[base_unit] ) > 0",0,hằng số kỹ thuật,giữ
+column fact[dong_sach],"fact[price_flag] = ""none"" && fact[gia_don_vi_goc] > 0 && LEN ( fact[base_unit] ) > 0",0,hằng số kỹ thuật,giữ
+bảng tính tq_cap,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR cap = FILTER ( CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit",-36,hằng số nghiệp vụ,gom về measure tham số
+bảng tính tq_cap,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR cap = FILTER ( CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit",-1,hằng số kỹ thuật,giữ
+bảng tính tq_cap,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR cap = FILTER ( CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit",0.25,hằng số định nghĩa,giữ
+bảng tính tq_cap,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR cap = FILTER ( CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit",0.5,hằng số định nghĩa,giữ
+bảng tính tq_cap,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR cap = FILTER ( CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit",0.75,hằng số định nghĩa,giữ
+bảng tính tq_cap_nuoc,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR g = FILTER ( CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit],",-36,hằng số nghiệp vụ,gom về measure tham số
+bảng tính tq_cap_nuoc,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR g = FILTER ( CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit],",-1,hằng số kỹ thuật,giữ
+bảng tính tq_cap_nuoc,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR g = FILTER ( CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit],",0.5,hằng số định nghĩa,giữ
+bảng tính tq_cap_nuoc,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR g = FILTER ( CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit],",3,hằng số nghiệp vụ,gom về measure tham số
+bảng tính tq_cap_nuoc,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR g = FILTER ( CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit],",2,hằng số kỹ thuật,giữ
+bảng tính tq_san_pham,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR sp = CALCULATETABLE ( VALUES ( fact[product_key] ), fact[dong_sach] = TRUE (), dim_thoi_gian[",-36,hằng số nghiệp vụ,gom về measure tham số
+bảng tính tq_san_pham,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR sp = CALCULATETABLE ( VALUES ( fact[product_key] ), fact[dong_sach] = TRUE (), dim_thoi_gian[",-1,hằng số kỹ thuật,giữ
+bảng tính tq_san_pham,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR sp = CALCULATETABLE ( VALUES ( fact[product_key] ), fact[dong_sach] = TRUE (), dim_thoi_gian[",10,hằng số nghiệp vụ,gom về measure tham số
+bảng tính tq_san_pham,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR sp = CALCULATETABLE ( VALUES ( fact[product_key] ), fact[dong_sach] = TRUE (), dim_thoi_gian[",0.25,hằng số định nghĩa,giữ
+bảng tính tq_san_pham,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR sp = CALCULATETABLE ( VALUES ( fact[product_key] ), fact[dong_sach] = TRUE (), dim_thoi_gian[",0.75,hằng số định nghĩa,giữ
+bảng tính tq_san_pham,"VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 ) VAR sp = CALCULATETABLE ( VALUES ( fact[product_key] ), fact[dong_sach] = TRUE (), dim_thoi_gian[",1,hằng số kỹ thuật,giữ
+chat_luong_du_lieu/band (textbox) cấu hình,visualContainerObjects.background.0.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tong_quan (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+chat_luong_du_lieu/c_ngay (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/q_co (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.maxMarginFactor.expr.,40,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/q_co (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/q_co (clusteredBarChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/dataline (card) cấu hình,objects.labels.0.properties.fontSize.expr.,11,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+chat_luong_du_lieu/explain (textbox) chữ,"• Dòng sạch là kết quả có giá bình thường, có đơn vị gốc và giá lớn hơn 0; giá tính theo đơn vị gốc, không trộn đơn vị.",0,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+chat_luong_du_lieu/explain (textbox) chữ,"• Cửa sổ là 12 tháng tính từ ngày dữ liệu mới nhất; dưới 3 kết quả thì mở rộng lên 24, rồi 36 tháng.",12,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+chat_luong_du_lieu/explain (textbox) chữ,"• Cửa sổ là 12 tháng tính từ ngày dữ liệu mới nhất; dưới 3 kết quả thì mở rộng lên 24, rồi 36 tháng.",3,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+chat_luong_du_lieu/explain (textbox) chữ,"• Cửa sổ là 12 tháng tính từ ngày dữ liệu mới nhất; dưới 3 kết quả thì mở rộng lên 24, rồi 36 tháng.",36,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+chat_luong_du_lieu/explain (textbox) chữ,• Dưới 3 kết quả là chưa đủ dữ liệu để so giá; sản phẩm có model gộp nhiều mã thì chưa đủ điều kiện so giá.,3,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+chat_luong_du_lieu/explain (textbox) chữ,• Hạn chế: loại hàng mới phủ khoảng 17% số dòng đã xác định sản phẩm; mặt hàng còn lại tra ở trang Tra theo sản phẩm.,17,số liệu,thay bằng measure động hoặc bỏ
+chat_luong_du_lieu/c_cap (card) cấu hình,objects.labels.0.properties.fontSize.expr.,20,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/c_tong (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+chat_luong_du_lieu/tbl_run (tableEx) cấu hình,objects.columnWidth.0.properties.value.expr.,190,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/tbl_run (tableEx) cấu hình,objects.columnWidth.1.properties.value.expr.,90,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/tbl_run (tableEx) cấu hình,objects.columnWidth.2.properties.value.expr.,140,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/tbl_run (tableEx) cấu hình,objects.columnWidth.3.properties.value.expr.,140,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/tbl_run (tableEx) cấu hình,objects.columnWidth.4.properties.value.expr.,80,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/tbl_run (tableEx) cấu hình,objects.columnWidth.5.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/tbl_run (tableEx) cấu hình,objects.columnWidth.6.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/tbl_run (tableEx) cấu hình,objects.columnWidth.7.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/tbl_run (tableEx) cấu hình,objects.columnWidth.8.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chat_luong_du_lieu/nav_tra_theo_san_pham (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+chi_tiet_loai_hang/dataline (card) cấu hình,objects.labels.0.properties.fontSize.expr.,11,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/back (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+chi_tiet_loai_hang/k_lan_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/f_tinh (slicer) cấu hình,objects.general.0.properties.orientation.expr.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.0.properties.value.expr.,380,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.1.properties.value.expr.,200,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.2.properties.value.expr.,170,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.3.properties.value.expr.,110,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.4.properties.value.expr.,90,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.5.properties.value.expr.,80,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.6.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.7.properties.value.expr.,120,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.8.properties.value.expr.,120,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.9.properties.value.expr.,120,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.10.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) cấu hình,objects.columnWidth.11.properties.value.expr.,210,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_sp (tableEx) chữ,"Nhấp một dòng để xem riêng sản phẩm đó ở thẻ số, biểu đồ và danh sách bên dưới. Hiện tối đa 150 sản phẩm có nhiều lần đăng nhất: gõ thêm tên",150,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+chi_tiet_loai_hang/tbl_sp (tableEx) Top N,bộ lọc Top N,150,hằng số nghiệp vụ,giữ (cấu hình visual); ghi vào bảng hằng số
+chi_tiet_loai_hang/k_p25_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/e_tx (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+chi_tiet_loai_hang/t_ngu_canh (card) cấu hình,objects.labels.0.properties.fontSize.expr.,18,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_p75 (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_p75 (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+chi_tiet_loai_hang/k_dvm (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_dvm (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+chi_tiet_loai_hang/k_tv (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_tv (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+chi_tiet_loai_hang/q_thang (lineChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/q_thang (lineChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.0.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.1.properties.value.expr.,300,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.2.properties.value.expr.,150,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.3.properties.value.expr.,320,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.4.properties.value.expr.,280,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.5.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.6.properties.value.expr.,110,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.7.properties.value.expr.,130,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.8.properties.value.expr.,90,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.9.properties.value.expr.,220,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.10.properties.value.expr.,140,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/tbl_tx (tableEx) cấu hình,objects.columnWidth.11.properties.value.expr.,90,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_p25 (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_p25 (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+chi_tiet_loai_hang/q_nt (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.maxMarginFactor.expr.,40,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/q_nt (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/q_nt (clusteredBarChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/q_nt (clusteredBarChart) chữ,Top 10 nhà thầu,10,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+chi_tiet_loai_hang/q_nt (clusteredBarChart) Top N,bộ lọc Top N,10,hằng số nghiệp vụ,giữ (cấu hình visual); ghi vào bảng hằng số
+chi_tiet_loai_hang/f_nam (slicer) cấu hình,objects.general.0.properties.orientation.expr.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+chi_tiet_loai_hang/e_sp (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_lan (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_lan (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+chi_tiet_loai_hang/foot (textbox) chữ,Sản phẩm thuộc loại hàng đã chọn ở trang 1; bấm Quay lại để đổi.,1,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+chi_tiet_loai_hang/e_nt (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_tv_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/band (textbox) cấu hình,visualContainerObjects.background.0.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_p75_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+chi_tiet_loai_hang/e_thang (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/e_k (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_cs (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+chi_tiet_loai_hang/k_cs (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tong_quan/band (textbox) cấu hình,visualContainerObjects.background.0.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t3 (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.maxMarginFactor.expr.,40,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t3 (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t3 (clusteredBarChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t3 (clusteredBarChart) cấu hình,objects.valueAxis.0.properties.start.expr.,0,hằng số nghiệp vụ,giữ (đường tham chiếu / trục của visual); ghi vào bảng hằng số
+tong_quan/t3 (clusteredBarChart) cấu hình,objects.valueAxis.0.properties.end.expr.,2000,hằng số nghiệp vụ,giữ (đường tham chiếu / trục của visual); ghi vào bảng hằng số
+tong_quan/t3 (clusteredBarChart) cấu hình,objects.y1AxisReferenceLine.0.properties.value.expr.,1000,hằng số nghiệp vụ,giữ (đường tham chiếu / trục của visual); ghi vào bảng hằng số
+tong_quan/t3 (clusteredBarChart) chữ,1.000,1.000,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/t3 (clusteredBarChart) cấu hình,objects.y1AxisReferenceLine.0.selector.id,1,hằng số nghiệp vụ,giữ (đường tham chiếu / trục của visual); ghi vào bảng hằng số
+tong_quan/t3 (clusteredBarChart) cấu hình,objects.y1AxisReferenceLine.1.properties.value.expr.,1800,hằng số nghiệp vụ,giữ (đường tham chiếu / trục của visual); ghi vào bảng hằng số
+tong_quan/t3 (clusteredBarChart) chữ,1.800,1.800,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/t3 (clusteredBarChart) cấu hình,objects.y1AxisReferenceLine.1.selector.id,2,hằng số nghiệp vụ,giữ (đường tham chiếu / trục của visual); ghi vào bảng hằng số
+tong_quan/t3 (clusteredBarChart) chữ,"HHI theo số lần trúng của nhà thầu, 36 tháng. Mốc 1.000 và 1.800 của Bộ Tư pháp Hoa Kỳ, chỉ để tham chiếu.",36,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/t3 (clusteredBarChart) chữ,"HHI theo số lần trúng của nhà thầu, 36 tháng. Mốc 1.000 và 1.800 của Bộ Tư pháp Hoa Kỳ, chỉ để tham chiếu.",1.000,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/t3 (clusteredBarChart) chữ,"HHI theo số lần trúng của nhà thầu, 36 tháng. Mốc 1.000 và 1.800 của Bộ Tư pháp Hoa Kỳ, chỉ để tham chiếu.",1.800,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/f_nhom (slicer) chữ,Nhóm hàng cấp 1,1,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/f_nhom (slicer) cấu hình,objects.general.0.properties.orientation.expr.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+tong_quan/f_nam (slicer) cấu hình,objects.general.0.properties.orientation.expr.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+tong_quan/f_nam (slicer) chữ,"Áp cho thẻ số, biểu đồ theo tháng và cơ cấu nhóm hàng. Các chỉ số 36 tháng không đổi theo năm.",36,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/t4 (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.maxMarginFactor.expr.,40,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t4 (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t4 (clusteredBarChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t4 (clusteredBarChart) chữ,"Trung vị tỷ số P75/P25, 36 tháng, nhóm có từ 10 dòng đã kiểm giá; tính bên trong cặp loại hàng × đơn vị gốc hoặc một sản phẩm.",36,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/t4 (clusteredBarChart) chữ,"Trung vị tỷ số P75/P25, 36 tháng, nhóm có từ 10 dòng đã kiểm giá; tính bên trong cặp loại hàng × đơn vị gốc hoặc một sản phẩm.",10,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/k_sp (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/k_dvm (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/k_lan (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tong_quan/t2 (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.maxMarginFactor.expr.,40,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t2 (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t2 (clusteredBarChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_theo_san_pham (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tong_quan/t5 (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.maxMarginFactor.expr.,40,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t5 (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t5 (clusteredBarChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t5 (clusteredBarChart) cấu hình,objects.y1AxisReferenceLine.0.properties.value.expr.,1,hằng số nghiệp vụ,giữ (đường tham chiếu / trục của visual); ghi vào bảng hằng số
+tong_quan/t5 (clusteredBarChart) cấu hình,objects.y1AxisReferenceLine.0.selector.id,1,hằng số nghiệp vụ,giữ (đường tham chiếu / trục của visual); ghi vào bảng hằng số
+tong_quan/t5 (clusteredBarChart) chữ,"Trung vị giá nhóm nước chia trung vị cả cặp, 36 tháng; vạch đứt ở 1,0 là ngang mức chung. Quan sát, không phải nhân quả; không phải phân nhó",36,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/t5 (clusteredBarChart) chữ,"Trung vị giá nhóm nước chia trung vị cả cặp, 36 tháng; vạch đứt ở 1,0 là ngang mức chung. Quan sát, không phải nhân quả; không phải phân nhó",1.0,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/t5 (clusteredBarChart) chữ,"Trung vị giá nhóm nước chia trung vị cả cặp, 36 tháng; vạch đứt ở 1,0 là ngang mức chung. Quan sát, không phải nhân quả; không phải phân nhó",57,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tong_quan/k_gt_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/k_nt (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/k_gt (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/k_gt (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/nav_tong_quan (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tong_quan/t1 (lineClusteredColumnComboChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/t1 (lineClusteredColumnComboChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tong_quan/dataline (card) cấu hình,objects.labels.0.properties.fontSize.expr.,11,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/k_dvm (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/k_dvm (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/f_nhom (slicer) cấu hình,objects.general.0.properties.orientation.expr.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/f_nam (slicer) cấu hình,objects.general.0.properties.orientation.expr.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/k_p75_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/tbl (tableEx) cấu hình,objects.columnWidth.0.properties.value.expr.,430,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/tbl (tableEx) cấu hình,objects.columnWidth.1.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/tbl (tableEx) cấu hình,objects.columnWidth.2.properties.value.expr.,120,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/tbl (tableEx) cấu hình,objects.columnWidth.3.properties.value.expr.,130,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/tbl (tableEx) cấu hình,objects.columnWidth.4.properties.value.expr.,140,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/tbl (tableEx) cấu hình,objects.columnWidth.5.properties.value.expr.,140,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/tbl (tableEx) cấu hình,objects.columnWidth.6.properties.value.expr.,140,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/tbl (tableEx) cấu hình,objects.columnWidth.7.properties.value.expr.,120,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/tbl (tableEx) cấu hình,objects.columnWidth.8.properties.value.expr.,260,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/tbl (tableEx) cấu hình,objects.columnWidth.9.properties.value.expr.,160,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/tbl (tableEx) cấu hình,objects.columnWidth.10.properties.value.expr.,110,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tra_gia_loai_hang/k_tv (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/k_tv (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/band (textbox) cấu hình,visualContainerObjects.background.0.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/q6_sc (scatterChart) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/q6_sc (scatterChart) cấu hình,filterConfig.filters.1.filter.Where.0.Condition.Comparison.Right.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/q6_line (lineChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/q6_line (lineChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/q6_line (lineChart) chữ,Quý dưới 3 kết quả để trống.,3,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tra_gia_loai_hang/k_lan (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/k_lan (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/e_hang (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/dataline (card) cấu hình,objects.labels.0.properties.fontSize.expr.,11,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/e_k (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/e_nuoc (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_xoa (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tra_gia_loai_hang/s_loai (textSlicer) cấu hình,objects.inputText.0.properties.fontSize.expr.,14,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/k_tv_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/btn_drill (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tra_gia_loai_hang/q5_nuoc (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.maxMarginFactor.expr.,40,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/q5_nuoc (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/q5_nuoc (clusteredBarChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/q5_nuoc (clusteredBarChart) chữ,"Nhóm nước sản xuất chỉ để tham khảo, không phải phân nhóm theo Thông tư 57/2025.",57,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tra_gia_loai_hang/k_p75 (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/k_p75 (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/k_lan_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tra_gia_loai_hang/k_p25 (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/k_p25 (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/k_p25_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tong_quan (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tra_gia_loai_hang/f_dv (slicer) cấu hình,objects.general.0.properties.orientation.expr.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/e_line (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/k_cs (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/k_cs (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/q6_c1 (card) cấu hình,objects.labels.0.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/foot (textbox) chữ,"Giá tính trên các lần trúng hợp lệ trong 12 tháng gần nhất, cùng một đơn vị gốc.",12,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tra_gia_loai_hang/q5_hang (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.maxMarginFactor.expr.,40,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/q5_hang (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/q5_hang (clusteredBarChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/q5_hang (clusteredBarChart) chữ,10 hãng nhiều kết quả nhất; nhóm dưới 3 kết quả bị ẩn.,10,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tra_gia_loai_hang/q5_hang (clusteredBarChart) chữ,10 hãng nhiều kết quả nhất; nhóm dưới 3 kết quả bị ẩn.,3,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tra_gia_loai_hang/q5_hang (clusteredBarChart) Top N,bộ lọc Top N,10,hằng số nghiệp vụ,giữ (cấu hình visual); ghi vào bảng hằng số
+tra_gia_loai_hang/q6_c2 (card) cấu hình,objects.labels.0.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/e_sc (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/f_tinh (slicer) cấu hình,objects.general.0.properties.orientation.expr.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_gia_loai_hang/nav_tra_theo_san_pham (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tong_quan (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tra_theo_san_pham/q_nt (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.maxMarginFactor.expr.,40,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/q_nt (clusteredBarChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/q_nt (clusteredBarChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/q_nt (clusteredBarChart) chữ,Top 10 nhà thầu,10,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tra_theo_san_pham/q_nt (clusteredBarChart) Top N,bộ lọc Top N,10,hằng số nghiệp vụ,giữ (cấu hình visual); ghi vào bảng hằng số
+tra_theo_san_pham/k_lan (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/k_lan (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_theo_san_pham/k_p25_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/k_p75 (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/k_p75 (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_theo_san_pham/f_tinh (slicer) cấu hình,objects.general.0.properties.orientation.expr.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_theo_san_pham/k_tv (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/k_tv (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_theo_san_pham/f_nam (slicer) cấu hình,objects.general.0.properties.orientation.expr.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_theo_san_pham/k_dvm (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/k_dvm (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/btn_xoa (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.0.properties.value.expr.,380,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.1.properties.value.expr.,200,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.2.properties.value.expr.,170,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.3.properties.value.expr.,110,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.4.properties.value.expr.,90,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.5.properties.value.expr.,80,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.6.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.7.properties.value.expr.,120,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.8.properties.value.expr.,120,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.9.properties.value.expr.,120,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.10.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) cấu hình,objects.columnWidth.11.properties.value.expr.,210,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_sp (tableEx) chữ,"Nhấp một dòng để xem riêng sản phẩm đó ở thẻ số, biểu đồ và danh sách bên dưới. Hiện tối đa 150 sản phẩm có nhiều lần đăng nhất: gõ thêm tên",150,hằng số nghiệp vụ,"mô tả hằng số nghiệp vụ trong chữ: giữ, tham chiếu bảng tham số trong guide"
+tra_theo_san_pham/tbl_sp (tableEx) Top N,bộ lọc Top N,150,hằng số nghiệp vụ,giữ (cấu hình visual); ghi vào bảng hằng số
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.0.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.1.properties.value.expr.,300,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.2.properties.value.expr.,150,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.3.properties.value.expr.,320,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.4.properties.value.expr.,280,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.5.properties.value.expr.,100,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.6.properties.value.expr.,110,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.7.properties.value.expr.,130,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.8.properties.value.expr.,90,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.9.properties.value.expr.,220,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.10.properties.value.expr.,140,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/tbl_tx (tableEx) cấu hình,objects.columnWidth.11.properties.value.expr.,90,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/q_thang (lineChart) cấu hình,objects.categoryAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/q_thang (lineChart) cấu hình,objects.valueAxis.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/k_tv_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/e_tx (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/k_p25 (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/k_p25 (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_theo_san_pham/e_sp (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/s_ten (textSlicer) cấu hình,objects.inputText.0.properties.fontSize.expr.,14,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/k_lan_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_chat_luong_du_lieu (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tra_theo_san_pham/k_cs (card) cấu hình,objects.labels.0.properties.labelPrecision.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/k_cs (card) cấu hình,filterConfig.filters.0.filter.Where.0.Condition.Comparison.Right.,1,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_theo_san_pham/dataline (card) cấu hình,objects.labels.0.properties.fontSize.expr.,11,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_theo_san_pham (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+tra_theo_san_pham/e_k (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/e_nt (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/e_thang (card) cấu hình,objects.labels.0.properties.fontSize.expr.,16,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/s_hang (textSlicer) cấu hình,objects.inputText.0.properties.fontSize.expr.,14,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/f_dv (slicer) cấu hình,objects.general.0.properties.orientation.expr.,0,hằng số kỹ thuật,giữ (cấu hình visual)
+tra_theo_san_pham/s_model (textSlicer) cấu hình,objects.inputText.0.properties.fontSize.expr.,14,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/k_p75_u (card) cấu hình,objects.labels.0.properties.fontSize.expr.,10,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/band (textbox) cấu hình,visualContainerObjects.background.0.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.1.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.2.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.3.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.text.4.properties.fontSize.expr.,12,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.1.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.2.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.3.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.fill.4.properties.transparency.expr.,0,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.1.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.2.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.3.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.outline.4.properties.weight.expr.,1,hằng số kỹ thuật,"giữ (trình bày: độ rộng, cỡ chữ)"
+tra_theo_san_pham/nav_tra_gia_loai_hang (actionButton) cấu hình,objects.shape.0.properties.roundEdge.expr.,6,hằng số nghiệp vụ,giữ (cấu hình visual)
+"DAXQueries/kiem_tra_dap_an.dax Khối 1: 15 dòng (loại hàng x đơn vị gốc) của dap_an.md, tran",102 số kỳ vọng/hằng số trong khối,102,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 3: trang 2, top 5 nhà thầu của Cholesterol / ml (12 thá",5 số kỳ vọng/hằng số trong khối,5,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+DAXQueries/kiem_tra_dap_an.dax Khối 3b: top 5 thực tế của Power BI (đối chiếu bằng mắt với ,1 số kỳ vọng/hằng số trong khối,1,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 4: trang 2, 3 dòng mẫu mới nhất (cùng ngày thì fact_id ",17 số kỳ vọng/hằng số trong khối,17,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 5: ô tìm theo tên ""túi đựng nước tiểu"" (mọi sản phẩm kh",17 số kỳ vọng/hằng số trong khối,17,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 6: Q5, Cholesterol / ml theo nhóm nước sản xuất. Luật m",27 số kỳ vọng/hằng số trong khối,27,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 6b: Q5 theo HÃNG, Đè lưỡi gỗ (DE-LUOI) / cái so với SQL",51 số kỳ vọng/hằng số trong khối,51,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 6c: Q5 theo NHÓM NƯỚC, Đè lưỡi gỗ (DE-LUOI) / cái so vớ",18 số kỳ vọng/hằng số trong khối,18,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+DAXQueries/kiem_tra_dap_an.dax Khối 9: Top 10 nhà thầu và Top 10 hãng phải trả đúng 10 dòng,2 số kỳ vọng/hằng số trong khối,2,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+DAXQueries/kiem_tra_dap_an.dax Khối 10b: tên hiển thị không được rỗng; còn bao nhiêu tên vẫ,3 số kỳ vọng/hằng số trong khối,3,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+DAXQueries/kiem_tra_dap_an.dax Khối 8: Q6 so với SQL độc lập (reports/powerbi_check/dap_an_,11 số kỳ vọng/hằng số trong khối,11,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 11a: trang Tra theo sản phẩm, sản phẩm KHÔNG có loại hà",18 số kỳ vọng/hằng số trong khối,18,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 11b: ô tìm theo model 09175130190, mỗi đơn vị gốc một d",17 số kỳ vọng/hằng số trong khối,17,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 11c: ô tìm theo hãng chứa roche (hơn 3.000 sản phẩm), m",27 số kỳ vọng/hằng số trong khối,27,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 11g (v5 phần B): loại hàng nhiều đơn vị gốc, Găng tay k",9 số kỳ vọng/hằng số trong khối,9,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 12a: trang Tổng quan, thẻ tổng (T1.1) và giá trị ước tí",8 số kỳ vọng/hằng số trong khối,8,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+DAXQueries/kiem_tra_dap_an.dax Khối 12b: T1.2 số lần trúng và đơn vị mua theo từng tháng (4,92 số kỳ vọng/hằng số trong khối,92,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+DAXQueries/kiem_tra_dap_an.dax Khối 12c: T2 cơ cấu theo nhóm cấp 2 (tỷ trọng lần trúng; giá,83 số kỳ vọng/hằng số trong khối,83,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+DAXQueries/kiem_tra_dap_an.dax Khối 12d: giá trị ước tính và tỷ lệ đã kiểm giá theo nhóm cấ,10 số kỳ vọng/hằng số trong khối,10,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 12e: lần trúng, tỷ lệ đã kiểm giá, giá trị theo năm (20",17 số kỳ vọng/hằng số trong khối,17,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+"DAXQueries/kiem_tra_dap_an.dax Khối 12f: T3 HHI theo lần trúng, top 5, số nhà thầu theo nhó",62 số kỳ vọng/hằng số trong khối,62,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+DAXQueries/kiem_tra_dap_an.dax Khối 12g: T4 trung vị P75/P25 theo nhóm cấp 1: theo cặp loại,18 số kỳ vọng/hằng số trong khối,18,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm
+DAXQueries/kiem_tra_dap_an.dax Khối 12h: T5 trung vị tỷ số nhóm nước / cặp và số cặp,11 số kỳ vọng/hằng số trong khối,11,số liệu,bỏ: đáp án sinh từ SQL lúc kiểm

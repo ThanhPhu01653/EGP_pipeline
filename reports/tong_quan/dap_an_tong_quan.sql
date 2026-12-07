@@ -316,3 +316,53 @@ SELECT nhom_cap_1, COUNT(*) AS so_san_pham, ROUND((percentile_cont(0.5) WITHIN G
        ROUND((100.0 * COUNT(*) FILTER (WHERE r <= -0.3) / COUNT(*))::numeric, 2) AS ty_le_nho_hon_bang_am_0_3_pct,
        ROUND((100.0 * COUNT(*) FILTER (WHERE r >= 0.3) / COUNT(*))::numeric, 2) AS ty_le_lon_hon_bang_0_3_pct
 FROM x GROUP BY nhom_cap_1 ORDER BY so_san_pham DESC;
+
+-- ====================================================================
+-- Các khối `@khoi` dưới đây do powerbi/tools/kiem_dap_an.py chạy (đáp án tính lúc kiểm, không có số chép tay).
+-- Cột k_* là khóa ghép với khối DAX cùng mã. Mỗi câu kết thúc bằng dấu chấm phẩy ở cuối dòng cuối; /*MOC*/ là ngày mốc (định nghĩa trong kiem_dap_an.py).
+
+-- @khoi 12b: T1: số lần trúng và đơn vị mua theo từng tháng đăng kết quả
+
+SELECT d.nam_thang AS k_thang, COUNT(*) AS lan_trung, COUNT(DISTINCT f.buyer_key) FILTER (WHERE f.buyer_key <> -1) AS don_vi_mua
+FROM gold.fact_trung_thau f JOIN gold.dim_thoi_gian d USING (date_key) GROUP BY d.nam_thang ORDER BY 1;
+
+-- @khoi 12f: T3: số nhà thầu, top 5 và HHI theo số lần trúng, nhóm cấp 2, 36 tháng (HHI chỉ nhóm có từ 30 lần trúng và 30 dòng sạch)
+
+WITH /*MOC*/ r AS (
+  SELECT g.nhom_cap_2, f.contractor_key, (f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0) AS sach
+  FROM gold.fact_trung_thau f JOIN gold.dim_nhom_hang g USING (group_key) JOIN gold.dim_thoi_gian d USING (date_key) CROSS JOIN moc
+  WHERE d.ngay >= moc.ngay_moc - INTERVAL '36 months' AND f.contractor_key <> -1),
+c AS (SELECT nhom_cap_2, contractor_key, COUNT(*) AS n FROM r GROUP BY 1, 2),
+tot AS (SELECT nhom_cap_2, SUM(n) AS tn, COUNT(*) AS so_nt FROM c GROUP BY 1),
+ds AS (SELECT nhom_cap_2, COUNT(*) FILTER (WHERE sach) AS ns FROM r GROUP BY 1),
+rk AS (SELECT c.*, ROW_NUMBER() OVER (PARTITION BY nhom_cap_2 ORDER BY n DESC, contractor_key) AS rn FROM c)
+SELECT t.nhom_cap_2 AS k_nhom, t.so_nt AS nha_thau_36t, SUM(rk.n) FILTER (WHERE rk.rn <= 5)::double precision / t.tn AS top5_lan_trung,
+       CASE WHEN t.tn >= 30 AND s.ns >= 30 THEN SUM(POWER(100.0 * rk.n / t.tn, 2)) END AS hhi_lan_trung
+FROM tot t JOIN ds s USING (nhom_cap_2) JOIN rk USING (nhom_cap_2) GROUP BY t.nhom_cap_2, t.tn, t.so_nt, s.ns ORDER BY 1;
+
+-- @khoi 12g: T4: trung vị P75/P25 theo nhóm cấp 1, theo cặp (loại hàng, đơn vị gốc) và theo sản phẩm, 36 tháng, từ 10 dòng sạch
+
+WITH /*MOC*/ d AS (
+  SELECT f.product_key, p.loai_hang_key, f.base_unit, f.gia_don_vi_goc::double precision AS gia
+  FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) JOIN gold.dim_thoi_gian t USING (date_key) CROSS JOIN moc
+  WHERE f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+pa AS (SELECT loai_hang_key, base_unit, percentile_cont(0.25) WITHIN GROUP (ORDER BY gia) AS p25, percentile_cont(0.75) WITHIN GROUP (ORDER BY gia) AS p75 FROM d WHERE loai_hang_key <> -1 GROUP BY 1, 2 HAVING COUNT(*) >= 10),
+a AS (SELECT COALESCE((SELECT MIN(g.nhom_cap_1) FROM gold.dim_nhom_hang g WHERE g.nhom_cap_2 = l.nhom_hang), l.nhom_hang) AS nhom, pa.p75 / pa.p25 AS ty_so FROM pa JOIN gold.dim_loai_hang l USING (loai_hang_key)),
+pr AS (SELECT product_key, percentile_cont(0.25) WITHIN GROUP (ORDER BY gia) AS p25, percentile_cont(0.75) WITHIN GROUP (ORDER BY gia) AS p75 FROM d WHERE product_key <> -1 GROUP BY 1 HAVING COUNT(*) >= 10),
+b AS (SELECT v.nhom_cap_1 AS nhom, pr.p75 / pr.p25 AS ty_so FROM pr JOIN gold.v_tra_cuu_gia v USING (product_key)),
+ka AS (SELECT nhom, COUNT(*) AS so_cap, percentile_cont(0.5) WITHIN GROUP (ORDER BY ty_so) AS r FROM a GROUP BY nhom),
+kb AS (SELECT nhom, COUNT(*) AS so_sp, percentile_cont(0.5) WITHIN GROUP (ORDER BY ty_so) AS r FROM b GROUP BY nhom)
+SELECT COALESCE(ka.nhom, kb.nhom) AS k_nhom1, ka.so_cap AS so_cap, ka.r AS ty_so_cap, kb.so_sp AS so_sp, kb.r AS ty_so_sp
+FROM ka FULL JOIN kb ON ka.nhom = kb.nhom ORDER BY 1;
+
+-- @khoi 12h: T5: trung vị tỷ số (trung vị nhóm nước / trung vị cả cặp) và số cặp, 36 tháng, nhóm từ 3 dòng sạch, cặp có từ 2 nhóm nước
+
+WITH /*MOC*/ d AS (
+  SELECT p.loai_hang_key, f.base_unit, o.nhom_nuoc_sx, f.gia_don_vi_goc::double precision AS gia
+  FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) JOIN gold.dim_thoi_gian t USING (date_key) JOIN gold.dim_xuat_xu o USING (origin_key) CROSS JOIN moc
+  WHERE p.loai_hang_key <> -1 AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+pm AS (SELECT loai_hang_key, base_unit, percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) AS med_cap FROM d GROUP BY 1, 2),
+ng AS (SELECT loai_hang_key, base_unit, nhom_nuoc_sx, percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) AS med_nhom FROM d WHERE nhom_nuoc_sx <> 'Chưa xác định' GROUP BY 1, 2, 3 HAVING COUNT(*) >= 3),
+ok AS (SELECT loai_hang_key, base_unit FROM ng GROUP BY 1, 2 HAVING COUNT(*) >= 2),
+x AS (SELECT ng.nhom_nuoc_sx, ng.med_nhom / pm.med_cap AS ty_so FROM ng JOIN ok USING (loai_hang_key, base_unit) JOIN pm USING (loai_hang_key, base_unit))
+SELECT nhom_nuoc_sx AS k_nuoc, COUNT(*) AS so_cap, percentile_cont(0.5) WITHIN GROUP (ORDER BY ty_so) AS ty_so FROM x GROUP BY nhom_nuoc_sx ORDER BY 1;

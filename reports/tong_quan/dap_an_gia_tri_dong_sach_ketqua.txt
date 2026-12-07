@@ -1,4 +1,6 @@
-﻿== (a) so dong cua IB2300386139 thuoc dong sach (phai bang 0)
+﻿[LỊCH SỬ] Số trong file này đo ở mốc dữ liệu cũ (trước lượt Gold 06/12/2026); không dùng làm đáp án. Đáp án hiện hành sinh lúc chạy: python powerbi/tools/kiem_dap_an.py
+
+== (a) so dong cua IB2300386139 thuoc dong sach (phai bang 0)
 so_dong_cua_tbmt | so_dong_sach_cua_tbmt
 194 | 0
 (1 row)

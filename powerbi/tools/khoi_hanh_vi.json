@@ -1,0 +1,29 @@
+{
+  "_ghi_chu": "Khối hành vi: câu chữ giao diện (hằng số, không phụ thuộc dữ liệu) mà khối DAX cùng mã phải trả. null = để trống. Dùng bởi kiem_dap_an.py.",
+  "9": {
+    "top_nha_thau": 10,
+    "top_hang": 10
+  },
+  "11d": {
+    "pham_vi": false,
+    "so_lan_trung": null,
+    "ly_do": "Nhập tên, hãng hoặc model để tra",
+    "thong_bao_bieu_do": "Nhập tên, hãng hoặc model để tra"
+  },
+  "11e": {
+    "to_hop_so_lan_trung": null,
+    "to_hop_ly_do": "Không có sản phẩm khớp đồng thời các ô đã nhập. Bỏ bớt một ô.",
+    "to_hop_thong_bao": "Không có sản phẩm khớp đồng thời các ô đã nhập. Bỏ bớt một ô.",
+    "chi_model_ly_do": null,
+    "chi_model_thong_bao": null
+  },
+  "11f": {
+    "chua_chon_ly_do": "Chọn một dòng trong Danh mục đang rà",
+    "ngu_canh_chua_chon": null,
+    "the_co_so_lieu_chua_chon": null,
+    "go_cholesterol_ly_do": "Chọn một dòng trong Danh mục đang rà",
+    "da_chon_ly_do": null,
+    "da_chon_the_co_so_lieu": 1,
+    "to_hop_khong_co_dong": "Không có sản phẩm khớp đồng thời các ô đã nhập. Bỏ bớt một ô."
+  }
+}

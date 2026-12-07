@@ -32,24 +32,6 @@
             }
           ]
         },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Trung vị nhóm"
-                }
-              },
-              "queryRef": "_Measures.Trung vị nhóm",
-              "nativeQueryRef": "Trung vị nhóm"
-            }
-          ]
-        },
         "Tooltips": {
           "projections": [
             {
@@ -123,6 +105,24 @@
               "nativeQueryRef": "Nhãn nhóm"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Trung vị nhóm"
+                }
+              },
+              "queryRef": "_Measures.Trung vị nhóm",
+              "nativeQueryRef": "Trung vị nhóm"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -140,8 +140,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

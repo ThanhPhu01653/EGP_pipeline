@@ -32,52 +32,6 @@
             }
           ]
         },
-        "X": {
-          "projections": [
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "fact"
-                        }
-                      },
-                      "Property": "so_luong_goc"
-                    }
-                  },
-                  "Function": 1
-                }
-              },
-              "queryRef": "Average(fact.so_luong_goc)",
-              "nativeQueryRef": "Average of so_luong_goc"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "fact"
-                        }
-                      },
-                      "Property": "gia_don_vi_goc"
-                    }
-                  },
-                  "Function": 1
-                }
-              },
-              "queryRef": "Average(fact.gia_don_vi_goc)",
-              "nativeQueryRef": "Average of gia_don_vi_goc"
-            }
-          ]
-        },
         "Tooltips": {
           "projections": [
             {
@@ -135,6 +89,53 @@
               },
               "queryRef": "_Measures.Số lần trúng cả loại hàng",
               "nativeQueryRef": "Số lần trúng cả loại hàng"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "fact"
+                        }
+                      },
+                      "Property": "so_luong_goc"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Average(fact.so_luong_goc)",
+              "nativeQueryRef": "Average of so_luong_goc",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "fact"
+                        }
+                      },
+                      "Property": "gia_don_vi_goc"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Average(fact.gia_don_vi_goc)",
+              "nativeQueryRef": "Average of gia_don_vi_goc"
             }
           ]
         }

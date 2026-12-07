@@ -1,3 +1,5 @@
+[LỊCH SỬ] Số trong file này đo ở mốc dữ liệu cũ (trước lượt Gold 06/12/2026); không dùng làm đáp án. Đáp án hiện hành sinh lúc chạy: python powerbi/tools/kiem_dap_an.py
+
 ma_loai_hang | base_unit | cs | n12 | n24 | n_dong | n_sp | n_dvm | p25 | trung_vi | p75 | ngay_gan_nhat | ngay_moc
 DIEN-CHAM | cái | 12 | 55 | 152 | 55 | 7 | 55 | 1603250.0 | 1800000.0 | 2275000.0 | 2026-11-25 | 2026-11-28
 DIEN-CHAM | máy | 12 | 5 | 14 | 5 | 2 | 5 | 1600000.0 | 1850000.0 | 1942500.0 | 2026-11-11 | 2026-11-28

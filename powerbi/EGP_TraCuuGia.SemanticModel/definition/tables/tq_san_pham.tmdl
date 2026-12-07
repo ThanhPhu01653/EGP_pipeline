@@ -5,47 +5,47 @@ table tq_san_pham
 
 	column product_key
 		dataType: int64
-		isNameInferred
 		formatString: 0
 		lineageTag: 5c906f7b-1fab-50a5-89f7-1111c4f81c3c
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [product_key]
 
 	column so_dong
 		dataType: int64
-		isNameInferred
 		formatString: 0
 		lineageTag: b2cfa088-023e-50e3-9d7d-a242edb133d1
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [so_dong]
 
 	column q25
 		dataType: double
-		isNameInferred
 		lineageTag: 18153e3f-da17-50ef-908e-b93ffaf004e3
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [q25]
 
 	column q75
 		dataType: double
-		isNameInferred
 		lineageTag: 9a0cd87a-a4e6-591b-a901-d5b708e352d7
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [q75]
 
 	column nhom_cap_1
 		dataType: string
-		isNameInferred
 		lineageTag: 58414418-601b-59df-b4f3-5c9215b12fd0
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [nhom_cap_1]
 
 	partition tq_san_pham = calculated
 		mode: import
 		source =
-				VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 )
+				VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa sổ dài (tháng)] )
 				VAR sp = CALCULATETABLE ( VALUES ( fact[product_key] ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0, fact[product_key] <> -1 )
-				VAR du = FILTER ( ADDCOLUMNS ( sp, "so_dong", CALCULATE ( COUNTROWS ( fact ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ) ), [so_dong] >= 10 )
+				VAR du = FILTER ( ADDCOLUMNS ( sp, "so_dong", CALCULATE ( COUNTROWS ( fact ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ) ), [so_dong] >= [Ngưỡng dòng sạch để tính phân tán] )
 				VAR tk =
 				    ADDCOLUMNS (
 				        du,
@@ -67,3 +67,4 @@ table tq_san_pham
 				    )
 
 	annotation PBI_Id = afa1954ddad4594eb66abd7014929fa6
+

@@ -1,4 +1,6 @@
-﻿loai | a | b | c | d | e | f | g
+﻿[LỊCH SỬ] Số trong file này đo ở mốc dữ liệu cũ (trước lượt Gold 06/12/2026); không dùng làm đáp án. Đáp án hiện hành sinh lúc chạy: python powerbi/tools/kiem_dap_an.py
+
+loai | a | b | c | d | e | f | g
 chon | đôi | 12 | 563 | 410 | 1029.00 | 1150.00 | 1400.00
 don_vi | hộp | 7 |  |  |  |  | 
 don_vi | cái | 6 |  |  |  |  | 

@@ -32,24 +32,6 @@
             }
           ]
         },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Tỷ số trung vị nhóm nước / cặp"
-                }
-              },
-              "queryRef": "_Measures.Tỷ số trung vị nhóm nước / cặp",
-              "nativeQueryRef": "Tỷ số trung vị nhóm nước / cặp"
-            }
-          ]
-        },
         "Tooltips": {
           "projections": [
             {
@@ -65,6 +47,24 @@
               },
               "queryRef": "_Measures.Số cặp theo nhóm nước",
               "nativeQueryRef": "Số cặp theo nhóm nước"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Tỷ số trung vị nhóm nước / cặp"
+                }
+              },
+              "queryRef": "_Measures.Tỷ số trung vị nhóm nước / cặp",
+              "nativeQueryRef": "Tỷ số trung vị nhóm nước / cặp"
             }
           ]
         }
@@ -84,8 +84,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

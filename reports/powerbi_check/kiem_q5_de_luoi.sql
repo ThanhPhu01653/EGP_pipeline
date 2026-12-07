@@ -45,3 +45,55 @@ FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING(product_key) JOIN gol
 WHERE l.ma_loai_hang='DE-LUOI' AND f.base_unit='cái' AND f.price_flag='none' AND f.gia_don_vi_goc>0 AND t.ngay >= moc.m - interval '12 months'
   AND p.ten_hien_thi !~* '(gỗ|inox|thép|kim loại|nhựa)' GROUP BY 1,2,3,4 ORDER BY 5 DESC;
 ROLLBACK;
+
+-- ====================================================================
+-- Các khối `@khoi` dưới đây do powerbi/tools/kiem_dap_an.py chạy (đáp án tính lúc kiểm, không có số chép tay).
+-- Cột k_* là khóa ghép với khối DAX cùng mã. Mỗi câu kết thúc bằng dấu chấm phẩy ở cuối dòng cuối; /*MOC*/ là ngày mốc (định nghĩa trong kiem_dap_an.py).
+
+-- @khoi 6: Q5, Cholesterol / ml theo nhóm nước sản xuất
+
+WITH /*MOC*/ d AS (
+  SELECT x.nhom_nuoc_sx AS g, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia
+  FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) JOIN gold.dim_loai_hang l ON l.loai_hang_key = p.loai_hang_key
+  JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key JOIN gold.dim_xuat_xu x ON x.origin_key = f.origin_key CROSS JOIN moc
+  WHERE l.ma_loai_hang = 'SH.CHOL.THUOC_THU' AND f.base_unit = 'ml' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+w AS (SELECT CASE WHEN COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') >= 3 THEN 12 WHEN COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months') >= 3 THEN 24 ELSE 36 END AS cs FROM d),
+dw AS (SELECT d.* FROM d CROSS JOIN w WHERE d.ngay >= d.ngay_moc - (w.cs || ' months')::interval),
+chung AS (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) AS tv FROM dw)
+SELECT g AS k_nhom, (SELECT cs FROM w) AS cua_so, COUNT(*) AS n_nhom,
+       CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.25) WITHIN GROUP (ORDER BY gia) END AS p25, CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) END AS trung_vi,
+       CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.75) WITHIN GROUP (ORDER BY gia) END AS p75,
+       CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) / (SELECT tv FROM chung) - 1 END AS chenh_so_voi_chung
+FROM dw GROUP BY g ORDER BY 1;
+
+-- @khoi 6b: Q5, Đè lưỡi (DE-LUOI) / cái theo hãng
+
+WITH /*MOC*/ d AS (
+  SELECT h.ten_hien_thi AS g, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia
+  FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) JOIN gold.dim_loai_hang l ON l.loai_hang_key = p.loai_hang_key
+  JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key JOIN gold.dim_hang h ON h.manufacturer_id = f.manufacturer_id CROSS JOIN moc
+  WHERE l.ma_loai_hang = 'DE-LUOI' AND f.base_unit = 'cái' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+w AS (SELECT CASE WHEN COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') >= 3 THEN 12 WHEN COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months') >= 3 THEN 24 ELSE 36 END AS cs FROM d),
+dw AS (SELECT d.* FROM d CROSS JOIN w WHERE d.ngay >= d.ngay_moc - (w.cs || ' months')::interval),
+chung AS (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) AS tv FROM dw)
+SELECT g AS k_nhom, (SELECT cs FROM w) AS cua_so, COUNT(*) AS n_nhom,
+       CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.25) WITHIN GROUP (ORDER BY gia) END AS p25, CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) END AS trung_vi,
+       CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.75) WITHIN GROUP (ORDER BY gia) END AS p75,
+       CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) / (SELECT tv FROM chung) - 1 END AS chenh_so_voi_chung
+FROM dw GROUP BY g ORDER BY 1;
+
+-- @khoi 6c: Q5, Đè lưỡi (DE-LUOI) / cái theo nhóm nước sản xuất
+
+WITH /*MOC*/ d AS (
+  SELECT x.nhom_nuoc_sx AS g, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia
+  FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) JOIN gold.dim_loai_hang l ON l.loai_hang_key = p.loai_hang_key
+  JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key JOIN gold.dim_xuat_xu x ON x.origin_key = f.origin_key CROSS JOIN moc
+  WHERE l.ma_loai_hang = 'DE-LUOI' AND f.base_unit = 'cái' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+w AS (SELECT CASE WHEN COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') >= 3 THEN 12 WHEN COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months') >= 3 THEN 24 ELSE 36 END AS cs FROM d),
+dw AS (SELECT d.* FROM d CROSS JOIN w WHERE d.ngay >= d.ngay_moc - (w.cs || ' months')::interval),
+chung AS (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) AS tv FROM dw)
+SELECT g AS k_nhom, (SELECT cs FROM w) AS cua_so, COUNT(*) AS n_nhom,
+       CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.25) WITHIN GROUP (ORDER BY gia) END AS p25, CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) END AS trung_vi,
+       CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.75) WITHIN GROUP (ORDER BY gia) END AS p75,
+       CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) / (SELECT tv FROM chung) - 1 END AS chenh_so_voi_chung
+FROM dw GROUP BY g ORDER BY 1;

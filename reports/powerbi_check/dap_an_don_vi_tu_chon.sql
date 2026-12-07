@@ -19,3 +19,23 @@ SELECT 'chon', w.base_unit, w.cs::text, COUNT(*)::text, COUNT(DISTINCT d.buyer_k
 FROM w JOIN d ON d.base_unit=w.base_unit AND (w.cs=36 OR (w.cs=24 AND d.ngay>=d.ngay_moc-INTERVAL '24 months') OR (w.cs=12 AND d.ngay>=d.ngay_moc-INTERVAL '12 months'))
 GROUP BY w.base_unit, w.cs
 ORDER BY 1, 3 DESC;
+
+-- ====================================================================
+-- Các khối `@khoi` dưới đây do powerbi/tools/kiem_dap_an.py chạy (đáp án tính lúc kiểm, không có số chép tay).
+-- Cột k_* là khóa ghép với khối DAX cùng mã. Mỗi câu kết thúc bằng dấu chấm phẩy ở cuối dòng cuối; /*MOC*/ là ngày mốc (định nghĩa trong kiem_dap_an.py).
+
+-- @khoi 11g: GT.KHAM có nhiều đơn vị gốc: đơn vị tự chọn = nhiều dòng sạch nhất trong 36 tháng, giá tính trong đơn vị đó
+
+WITH /*MOC*/ d AS (
+  SELECT f.base_unit, f.buyer_key, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia
+  FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) JOIN gold.dim_loai_hang l ON l.loai_hang_key = p.loai_hang_key
+  JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key CROSS JOIN moc
+  WHERE l.ma_loai_hang = 'GT.KHAM' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+dem AS (SELECT base_unit, COUNT(*) AS n36 FROM d GROUP BY 1),
+chon AS (SELECT base_unit FROM dem ORDER BY n36 DESC, base_unit ASC LIMIT 1),
+dc AS (SELECT * FROM d WHERE base_unit = (SELECT base_unit FROM chon)),
+w AS (SELECT CASE WHEN COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') >= 3 THEN 12 WHEN COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months') >= 3 THEN 24 ELSE 36 END AS cs FROM dc),
+x AS (SELECT dc.* FROM dc CROSS JOIN w WHERE dc.ngay >= dc.ngay_moc - (w.cs || ' months')::interval)
+SELECT (SELECT base_unit FROM chon) AS don_vi, (SELECT COUNT(*) FROM dem) AS n_don_vi, (SELECT cs FROM w) AS cua_so, COUNT(*) AS n_dong,
+       COUNT(DISTINCT buyer_key) FILTER (WHERE buyer_key <> -1) AS n_dvm, percentile_cont(0.25) WITHIN GROUP (ORDER BY gia) AS p25, percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) AS trung_vi, percentile_cont(0.75) WITHIN GROUP (ORDER BY gia) AS p75
+FROM x;

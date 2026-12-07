@@ -1,3 +1,5 @@
+[LỊCH SỬ] Số trong file này đo ở mốc dữ liệu cũ (trước lượt Gold 06/12/2026); không dùng làm đáp án. Đáp án hiện hành sinh lúc chạy: python powerbi/tools/kiem_dap_an.py
+
 ma_nha_thau | ten_nha_thau | so_lan_trung
 vn0305973476 | CÔNG TY TNHH THƯƠNG MẠI - DỊCH VỤ VẬN CHUYỂN GIAO NHẬN XUẤT NHẬP KHẨU THỜI ĐẠI MỚI | 13
 vn2800588271 | CÔNG TY CỔ PHẦN THIẾT BỊ VẬT TƯ Y TẾ THANH HÓA | 12

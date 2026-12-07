@@ -32,24 +32,6 @@
             }
           ]
         },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Số lần trúng của nhà thầu"
-                }
-              },
-              "queryRef": "_Measures.Số lần trúng của nhà thầu",
-              "nativeQueryRef": "Số lần trúng của nhà thầu"
-            }
-          ]
-        },
         "Tooltips": {
           "projections": [
             {
@@ -95,6 +77,24 @@
               "nativeQueryRef": "P75 nhóm"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Số lần trúng của nhà thầu"
+                }
+              },
+              "queryRef": "_Measures.Số lần trúng của nhà thầu",
+              "nativeQueryRef": "Số lần trúng của nhà thầu"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -112,8 +112,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

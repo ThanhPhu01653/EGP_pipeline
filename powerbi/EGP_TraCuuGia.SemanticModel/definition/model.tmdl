@@ -23,12 +23,12 @@ ref table dim_tinh
 ref table dim_xuat_xu
 ref table etl_run_log
 ref table tra_cuu_loai_hang
+ref table _Measures
 ref table dim_nhom_hang
 ref table tq_nhom_cap_1
 ref table tq_cap
 ref table tq_san_pham
 ref table tq_cap_nuoc
-ref table _Measures
 
 ref cultureInfo vi-VN
 

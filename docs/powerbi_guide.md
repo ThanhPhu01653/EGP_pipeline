@@ -1,8 +1,10 @@
-# Hướng dẫn Power BI cho EGP (cập nhật 05/12/2026)
+# Hướng dẫn Power BI cho EGP (cập nhật 07/12/2026)
 
 Báo cáo tra cứu giá trúng thầu thiết bị y tế cho cán bộ mua sắm bệnh viện: `powerbi/EGP_TraCuuGia.pbip` (định dạng PBIP: mô hình ngữ nghĩa TMDL + báo cáo PBIR), nạp từ Gold PostgreSQL (`localhost:5432`, `egp_gold`). Trả lời Q1 (giá theo loại hàng), Q2 (theo sản phẩm, xuất danh sách), Q5 (theo hãng, nhóm nước), Q6 (xu hướng, mua số lượng lớn), Q7 (nhà thầu). Q3, Q4 (trang rà danh mục) đã bỏ; Q8 chưa làm. Tài liệu này mô tả đúng bản dựng hiện tại; chữ **[đo]** nghĩa là có số đo thật, **[chưa kiểm]** nghĩa là chưa xem trên màn hình hay chưa đo.
 
-## 0. Trạng thái (05/12/2026)
+## 0. Trạng thái (07/12/2026)
+
+**Cập nhật 07/12 (không ghi cứng số liệu; đo ô tìm):** mô hình 130 measure (thêm 12 measure ở thư mục `0 Tham số`), 134 cột, 17 partition, DMV **0 lỗi**. Lệnh kiểm tự sinh đáp án (mục 11) trên Gold mốc 05/12/2026: **26/27 khối KHỚP, khối 11c LỆCH** (ô tìm chuỗi `roche`, mục 17; chưa sửa, chờ chủ dự án quyết); 2 khối (7b, 10) chưa có đáp án SQL độc lập. Việc gom hằng số không đổi kết quả: giá trị DAX của 29 khối (3.072 ô) trước và sau giống hệt (đo khi khối 11c còn dùng chuỗi `roche diagnostics`). `kiem_bo_cuc.py` 0 LỖI. Câu "khoảng 17%" ở trang 3 đã bỏ; **[chưa xem trên màn hình]**.
 
 **Cập nhật 05/12 (thêm trang Tổng quan, đổi màu):** mô hình 118 measure, 134 cột, DMV **0 lỗi**; chạy lại toàn bộ file kiểm: 119 phép so **KHỚP**, không phép nào lệch, gồm 8 khối của trang Tổng quan (12a–12h, mục 15). Thời gian truy vấn tương đương từng visual của trang Tổng quan dưới 0,2 s, kể cả khi lọc Năm và Nhóm hàng cấp 1 (đo bằng truy vấn tự dựng, không phải truy vấn lấy từ log Desktop). Chủ dự án đã mở xem trang và chấp nhận bảng màu mới và thẻ giá trị. Phần còn lại của mục 0 mô tả lần kiểm 02/12.
 
@@ -217,11 +219,13 @@ Kiểu dáng đặt trong `powerbi/EGP_TraCuuGia.Report/StaticResources/Register
 
 Nguyên tắc **không trộn đơn vị trong một trung vị** giữ nguyên; chỉ đổi cách chọn đơn vị. Measure dùng chung **`Đơn vị tính giá`**: trong ngữ cảnh lọc hiện tại, nếu chỉ có một đơn vị gốc có dòng sạch (36 tháng đến ngày mốc) thì lấy đơn vị đó; nếu nhiều thì lấy đơn vị có **nhiều dòng sạch nhất**, hòa thì theo thứ tự chữ. Mọi measure giá (P25, trung vị, P75, số lần trúng, số đơn vị mua, số nhà thầu, cửa sổ, nhãn, xu hướng, Q6) tính trong đơn vị đó bằng một dòng `fact[base_unit] = du` (du lấy từ measure này), không lặp điều kiện. Biến thể: `Đơn vị tính giá của loại hàng` (bỏ lọc hãng, nhóm nước, nhà thầu: mọi nhóm trong biểu đồ Q5 so cùng đơn vị) và đơn vị khi bỏ lọc nhà thầu (Top 10 nhà thầu). Đơn vị không phụ thuộc bộ lọc năm, quý, tháng nên mọi điểm trên trục thời gian cùng đơn vị. Thẻ "Số lần trúng" có dòng nhỏ: một đơn vị thì "kết quả hợp lệ"; nhiều đơn vị thì "theo ml, phổ biến nhất · còn N đơn vị khác"; ba thẻ giá ghi "đ/ml". Các đơn vị khác xem ở bảng "Danh mục đang rà" và "Sản phẩm" (mỗi đơn vị một dòng).
 
-Kiểm: loại hàng GT.KHAM (găng tay khám) có ba đơn vị, khối 11g ra **đôi** (1.492 dòng sạch trong 36 tháng; hộp 7; cái 6), cửa sổ 12 tháng, 563 lần trúng, 410 đơn vị mua, P25 1.029, trung vị 1.150, P75 1.400 đ/đôi, KHỚP SQL độc lập (`reports/powerbi_check/dap_an_don_vi_tu_chon.sql`). Các khối cũ chỉ lọc một đơn vị nên không đổi.
+Kiểm: khối 11g (găng tay khám `GT.KHAM`, loại hàng có nhiều đơn vị gốc) so đơn vị được chọn và các số của nó với SQL độc lập (`reports/powerbi_check/dap_an_don_vi_tu_chon.sql`); số kỳ vọng sinh lúc kiểm (mục 11).
 
 Hạn chế: chọn "nhiều dòng sạch nhất" có thể chọn bao bì (hộp) thay cho đơn vị đo (ml) khi bao bì phổ biến hơn; khi đó cờ "Đóng gói không rõ quy cách" ở bảng báo bao bì. Bảng "Danh mục đang rà" không phụ thuộc quy tắc này (mỗi dòng một cặp loại hàng × đơn vị).
 
-## 7. Danh sách measure (bảng `_Measures`, 118 measure, sinh từ TMDL)
+## 7. Danh sách measure (bảng `_Measures`, 130 measure)
+
+Bảng dưới sinh từ TMDL ngày 05/12 (118 measure); 12 measure tham số thêm ngày 07/12 nằm ở mục 16. Một số mô tả trong bảng còn viết số của luật bằng lời.
 
 **1 Giá tham khảo** (18 measure)
 
@@ -443,14 +447,32 @@ Câu "Gõ loại hàng để tra" trong danh sách câu của yêu cầu không 
 4. **Drill-through**: trang 1 → trang ẩn đúng loại hàng + đơn vị (chủ dự án xác nhận bằng ảnh); thanh ngữ cảnh ghi "<loại hàng> · <đơn vị>"; **Quay lại về trang 1 giữ các ô tìm nhưng mất dòng đang chọn trong bảng** (lựa chọn dòng không được lưu qua việc đổi trang; mặc định của Power BI, không sửa được bằng cấu hình), nên biểu đồ về trạng thái "Chọn một dòng trong Danh mục đang rà"; mở trang 2 bằng nút header **không** còn bộ lọc loại hàng. Trường drill-through của trang ẩn là `Loại hàng hiển thị` + `base_unit`, không phải `ma_loai_hang` (đo: `ma_loai_hang` luôn là "(All)" vì bảng nguồn không chứa cột này).
 5. **Fit to width + trang cao**: cuộn dọc được trên Desktop (thanh cuộn dọc có trong ảnh chụp). Power BI Service chưa thử.
 6. Culture `vi-VN`: dùng được sau khi xóa `.pbi/cache.abf` một lần (file `definition/cultures/vi-VN.tmdl` do Desktop tạo); định dạng trong DAX `FORMAT` ra `1.031.433`, `16,2%`; hiển thị số của visual theo ngôn ngữ giao diện Desktop (ảnh cho thấy dấu phẩy ngăn nghìn).
+7. Culture `vi-VN` làm phép "chứa" của ô tìm bỏ sót khi chuỗi gõ cắt ngang chữ ghép: xem mục 17.
 
 ## 11. Cách kiểm số
 
-1. Mở PBIP trong Desktop, Refresh, giữ Desktop mở. Cổng Analysis Services: `%LOCALAPPDATA%\Microsoft\Power BI Desktop\AnalysisServicesWorkspaces\*\Data\msmdsrv.port.txt` (UTF-16, đổi mỗi lần mở). Thư viện: `C:\Program Files\Microsoft Power BI Desktop\bin\Microsoft.PowerBI.AdomdClient.dll`.
-2. `SELECT [Name],[ErrorMessage] FROM $SYSTEM.TMSCHEMA_MEASURES` và `TMSCHEMA_COLUMNS`: phải 0 lỗi. (Kiểm tĩnh không bắt được lỗi DAX: giai đoạn đầu kiểm tĩnh sạch nhưng DMV báo 46/61 measure lỗi.)
-3. Chạy từng khối trong `powerbi/EGP_TraCuuGia.SemanticModel/DAXQueries/kiem_tra_dap_an.dax` (DAX query view hoặc ADOMD); cột KẾT QUẢ ghi KHỚP hoặc LỆCH. Mỗi khối đối chiếu với SQL độc lập: khối 1 `dap_an.md`; 5 `dap_an_tim_kiem.sql`; 6, 6b, 6c `dap_an.md`, `kiem_q5_de_luoi.sql`; 8 `dap_an_q6.sql`; 11a–11c `dap_an_tra_theo_san_pham.sql`; 11g `dap_an_don_vi_tu_chon.sql` (đều trong `reports/powerbi_check/`). Chỉ đúng khi Gold chưa nạp lượt mới sau 29/11 22:41; nếu đã đổi thì chạy lại các `.sql` và sửa số kỳ vọng.
-4. Thời gian visual: `SELECT * FROM $SYSTEM.DISCOVER_COMMANDS` giữ **chỉ 16 truy vấn gần nhất** (giờ UTC); chạy lại từng truy vấn thật của Desktop có bấm giờ. Muốn bắt nhiều hơn thì ghi liên tục trong lúc người dùng thao tác.
-5. Bố cục: `python powerbi/tools/kiem_bo_cuc.py powerbi` (0 LỖI mới được giao). Cấu trúc file báo cáo: kiểm theo lược đồ chính thức của Microsoft trước khi giao.
+Một lệnh, chạy từ gốc dự án, sau khi mở PBIP trong Desktop, Refresh và giữ Desktop mở:
+
+```
+python powerbi/tools/kiem_dap_an.py
+```
+
+Lệnh này (1) chạy các câu SQL đáp án trên PostgreSQL `gold` ngay lúc kiểm, (2) chạy khối DAX cùng mã trên Desktop đang mở (ADOMD), (3) so từng giá trị và ghi `reports/powerbi_check/ket_qua_kiem_<thời điểm>.md` (kết quả từng khối, giá trị hai bên, ngày mốc, lượt chạy Silver/Gold). Thoát mã 1 nếu có LỆCH hoặc lỗi. **Không có số kỳ vọng chép tay**: Gold đổi thì đáp án đổi theo, không phải sửa file.
+
+- Khối SQL đánh dấu `-- @khoi <mã>` trong `reports/powerbi_check/*.sql` và `reports/tong_quan/*.sql`; khối DAX `// @khoi <mã>` trong `DAXQueries/kiem_tra_dap_an.dax`. Chuỗi phạm vi (mã loại hàng, đơn vị, từ khóa) trong khối chỉ để chọn ca thử.
+- Ngày mốc: SQL dùng một định nghĩa (`MOC_SQL` trong `kiem_dap_an.py`) cùng nguồn với measure `Ngày mốc dữ liệu` (`etl.etl_run_log`, trống thì ngày lớn nhất trong fact). Đổi sang nguồn này không đổi kết quả: chạy 23 khối SQL với mốc cũ và mốc mới ngày 07/12 cho cùng kết quả (961 ô).
+- Dung sai: số nguyên bằng tuyệt đối; số thực sai số tương đối 1e-9.
+- Khối hành vi (9, 11d, 11e, 11f) so câu chữ giao diện với `powerbi/tools/khoi_hanh_vi.json`.
+- **Chưa có đáp án SQL độc lập:** khối 7b và 10, chỉ chạy xem có lỗi.
+- `--gia-lap-moc YYYY-MM-DD` thay ngày mốc ở cả hai bên để thử báo cáo có theo mốc không. Khối 12g, 12h bị bỏ qua vì đọc bảng tính sẵn lúc Refresh. Đã thử ngày 06/12 và 07/12 với 30/09, 31/03, 28/02, 31/08: các khối còn lại KHỚP.
+- `dap_an.md` và các `*_ketqua.txt` chỉ còn là lịch sử; lệnh kiểm không đọc chúng.
+
+Kiểm đi kèm khi sửa mô hình hoặc hình:
+
+1. `SELECT [Name],[ErrorMessage] FROM $SYSTEM.TMSCHEMA_MEASURES` và `TMSCHEMA_COLUMNS`: phải 0 lỗi. (Kiểm tĩnh không bắt được lỗi DAX: giai đoạn đầu kiểm tĩnh sạch nhưng DMV báo 46/61 measure lỗi.)
+2. Bố cục: `python powerbi/tools/kiem_bo_cuc.py powerbi` (0 LỖI mới được giao). Cấu trúc file báo cáo: kiểm theo lược đồ chính thức của Microsoft trước khi giao.
+3. Thời gian visual: `SELECT * FROM $SYSTEM.DISCOVER_COMMANDS` giữ **chỉ 16 truy vấn gần nhất** (giờ UTC); chạy lại từng truy vấn thật của Desktop có bấm giờ.
+4. Ô tìm: `python powerbi/tools/do_o_tim.py` (mục 17).
 
 ## 12. Xuất danh sách
 
@@ -481,7 +503,17 @@ Bảng "Từng lần trúng": bấm ··· trên bảng, Xuất dữ liệu. Gi�
 - Input slicer phân biệt dấu: cần cột bỏ dấu (task Gold).
 - Quay lại từ trang ẩn mất dòng đang chọn ở trang 1: hành vi mặc định, ghi trong hướng dẫn người dùng.
 - Xuất Excel, Power BI Service, đo thời gian ô Model trên Desktop: chưa thử.
+- Ô tìm bỏ sót khi chuỗi gõ cắt ngang chữ ghép (mục 17): chờ chủ dự án chọn cách sửa; khối kiểm 11c đang LỆCH.
 - README (tiếng Anh) còn ghi Power BI là "Planned"; `docs/learning.md` chưa có mục Power BI (ngoài phạm vi sửa của việc này).
+
+### Việc cho Power BI sau task tên hiển thị v2 (07/12/2026; Claude Code làm, CHƯA làm: chờ Gold nạp bằng bản mới)
+
+Gold mới (sau lượt `--only gold` do chủ dự án chạy tay) thêm 5 cột; mô hình Power BI hiện chưa nạp chúng và `powerbi/` không bị sửa bởi task Gold. Khi chủ dự án giao việc chuyển cột:
+- Nạp thêm: `dim_hang[la_nhieu_hang, hang_tim_kiem]`, `dim_san_pham[model_hien_thi, model_tim_kiem, ten_tim_kiem_gold]` (mục 2). `ten_hien_thi` của hai bảng vẫn là cột hiển thị (nay đã làm sạch).
+- Bảng sản phẩm: cột Model dùng `model_hien_thi`; `model_goc` đặt trong tooltip (giữ nguyên văn để truy vết).
+- Ba ô tìm trỏ vào cột tìm kiếm của Gold: Tên → `ten_tim_kiem_gold`, Hãng → `hang_tim_kiem`, Model → `model_tim_kiem`. Giữ nguyên tắc cột bản sao ẩn của mục 13 (nhóm theo tên/model trong bảng không bị tính là đang tìm), nên cột bản sao mới sao chép từ cột tìm kiếm Gold, không dùng trực tiếp cột Gold làm trục nhóm. Các cột này chữ thường, đã gồm bản bỏ dấu, nên gõ có dấu hay không dấu đều ra; chữ ghép (mục 17) vẫn là hạn chế của phép `SEARCH`, không do cột.
+- Biểu đồ giá theo hãng (Q5) và ô tìm Hãng: lọc `dim_hang[la_nhieu_hang] = FALSE` để ô nhiều hãng ("Nhiều hãng: A, B") không thành một hãng giả trong biểu đồ.
+- Sau khi chuyển cột, chạy lại `powerbi/tools/do_o_tim.py` (hụt ô tìm) và `kiem_dap_an.py`; số liệu giá không đổi, chỉ chữ hãng, model, tên đổi (danh sách khối ở `reports/display_names_v2/REPORT.md`).
 
 ## 15. Trang "Tổng quan" (05/12/2026)
 
@@ -532,7 +564,7 @@ Trang trả lời: thị trường mua sắm thiết bị y tế lớn thế nà
 
 **Tương tác:** mọi biểu đồ của trang không lọc visual khác (`NoFilter`); chỉ hai slicer lọc.
 
-**Kiểm** (`DAXQueries/kiem_tra_dap_an.dax`): 12a thẻ và giá trị; 12b 46 tháng; 12c cơ cấu 20 nhóm cấp 2 (tính bằng `SUMMARIZECOLUMNS` như biểu đồ: `ALLSELECTED` đặt trong một `CALCULATE` đơn lẻ trả 100%); 12d, 12e giá trị theo nhóm cấp 1 và năm; 12f HHI, top 5; 12g P75/P25; 12h nhóm nước. Đáp án: `reports/tong_quan/dap_an_tong_quan_ketqua.txt`, `dap_an_gia_tri_dong_sach_ketqua.txt`.
+**Kiểm** (`DAXQueries/kiem_tra_dap_an.dax`): 12a thẻ và giá trị; 12b 46 tháng; 12c cơ cấu 20 nhóm cấp 2 (tính bằng `SUMMARIZECOLUMNS` như biểu đồ: `ALLSELECTED` đặt trong một `CALCULATE` đơn lẻ trả 100%); 12d, 12e giá trị theo nhóm cấp 1 và năm; 12f HHI, top 5; 12g P75/P25; 12h nhóm nước. Đáp án sinh từ SQL lúc kiểm (mục 11).
 
 ### Giới hạn diễn giải
 
@@ -542,3 +574,57 @@ Trang trả lời: thị trường mua sắm thiết bị y tế lớn thế nà
 - Nhà thầu thường là nhà phân phối, không phải hãng sản xuất; không gộp nhà thầu cùng tập đoàn. HHI theo **số lần trúng**, không theo giá trị. Mốc 1.000 và 1.800 của Bộ Tư pháp Hoa Kỳ dùng cho thẩm định tập trung kinh tế, ở đây chỉ để tham chiếu.
 - T4 theo sản phẩm chỉ gồm sản phẩm có từ 10 dòng sạch. T5 là quan sát, không phải nhân quả; nhóm nước không phải phân nhóm theo Thông tư 57/2025.
 - Trục tháng hiện nhãn tiếng Anh theo ngôn ngữ giao diện Desktop.
+
+## 16. Không ghi cứng số liệu; bảng hằng số nghiệp vụ (06–07/12/2026)
+
+**Nguyên tắc:** trong Power BI và file kiểm không có **số liệu** (số dòng, tỷ lệ, trung vị, ngày mốc, tên hay tháng lấy từ dữ liệu). **Hằng số nghiệp vụ** (luật do dự án chọn) được phép, mỗi hằng số định nghĩa một chỗ trong DAX. Hằng số định nghĩa (0,25; 0,5; 0,75 của tứ phân vị) và hằng số kỹ thuật (khóa -1, nhân 100, chia 1e9, giải mã `date_key`, độ rộng, cỡ chữ) giữ tại chỗ.
+
+Quét toàn bộ PBIP: trước khi sửa 746 chỗ (25 số liệu, gồm 23 khối số kỳ vọng trong file `.dax`, câu "khoảng 17%" và "3.000"); sau khi sửa 668 chỗ, **số liệu 0**. Chi tiết: `reports/powerbi_check/so_ghi_cung_truoc.csv`, `so_ghi_cung.csv`.
+
+| Hằng số | Giá trị | Định nghĩa trong DAX (thư mục `0 Tham số`) | Chỗ viết lại bằng tay, **phải sửa tay khi đổi luật** |
+|---|---|---|---|
+| Cửa sổ ngắn | 12 tháng | `Cửa sổ ngắn (tháng)` (cửa sổ "12 tháng liền trước" = 2 lần số này) | hộp giải thích trang 3; chú thích cuối trang 1; tên measure `Số dòng sạch 12 tháng`, `% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước`, `Dòng chữ thay đổi 12 tháng` |
+| Cửa sổ vừa | 24 tháng | `Cửa sổ vừa (tháng)` | hộp giải thích trang 3; tên measure `Số dòng sạch 24 tháng` |
+| Cửa sổ dài | 36 tháng | `Cửa sổ dài (tháng)` (cũng dùng cho 3 bảng `tq_*`) | hộp giải thích trang 3; phụ đề T3, T4, T5 và slicer Năm ở trang Tổng quan; tên measure `Số dòng sạch 36 tháng`, `Nhà thầu 36 tháng`, `Top 5 nhà thầu 36 tháng` |
+| Số dòng sạch tối thiểu | 3 | `Số dòng sạch tối thiểu` | hộp giải thích trang 3; chú thích biểu đồ quý và biểu đồ hãng ở trang 1 |
+| Độ tin cậy tốt | 10 dòng | `Ngưỡng độ tin cậy tốt (dòng sạch)` | |
+| Dòng sạch để tính phân tán | 10 | `Ngưỡng dòng sạch để tính phân tán` | phụ đề T4 |
+| Tính HHI | 30 lần trúng và 30 dòng sạch | `Số lần trúng tối thiểu để tính HHI` | |
+| Nhà thầu đứng đầu | 5 | `Số nhà thầu đứng đầu` | tên measure `Top 5 nhà thầu 36 tháng` |
+| Chậm cập nhật / lỡ lượt | 8 / 14 ngày | `Ngưỡng chậm cập nhật (ngày)`, `Ngưỡng lỡ lượt cập nhật (ngày)` | mô tả hai measure màu độ mới |
+| Đổi giá xu hướng | 10% | `Ngưỡng đổi giá xu hướng` | |
+| Model nhiều mã | 50% số dòng | `Ngưỡng tỷ lệ model nhiều mã` | |
+| Top N của bảng và biểu đồ | 10 nhà thầu, 10 hãng, 150 sản phẩm | không có: bộ lọc Top N của visual không nhận measure | bộ lọc Top N, tiêu đề "Top 10 nhà thầu", phụ đề biểu đồ hãng và bảng sản phẩm |
+| Mốc HHI và trục T3 | 1.000; 1.800; trục đến 2.000 | không có: đường tham chiếu đặt trong visual | đường tham chiếu, nhãn và phụ đề T3 |
+| Mốc tỷ số T5 | 1,0 | không có | đường tham chiếu và phụ đề T5 |
+
+Hộp giải thích trang 3 giữ chữ gõ sẵn (quyết định 07/12). Câu chữ dựng trong measure ("Không có lần trúng hợp lệ trong N tháng", "Dưới N kết quả", dòng thay đổi trung vị) lấy N từ tham số.
+
+**Hạn chế:** đổi một tham số mà không sửa cột bên phải thì chữ trên hình nói khác luật đang chạy. SQL đáp án viết luật độc lập (12/24/36, 3, 10, 30...), nên đổi tham số thì lệnh kiểm báo LỆCH cho đến khi SQL được sửa theo; đó là chủ ý. Ngoài ra Gold (`sql/gold/`) có ngưỡng riêng của nó, không đọc từ Power BI.
+
+## 17. Ô tìm và chữ ghép tiếng Việt (đo 07/12/2026, **chưa sửa**)
+
+Mô hình dùng culture `vi-VN`, coi `ch, gh, gi, kh, ng, nh, ph, qu, th, tr` là một đơn vị chữ. Phép "chứa" (`SEARCH`, `CONTAINSSTRING`, `FIND`) **không khớp khi chuỗi gõ bắt đầu hoặc kết thúc ở giữa một chữ ghép**: gõ `roc` không ra `Roche`, `ho` không ra `Cholesterol`, `roche` không ra `Petrochemical`. Gõ trọn từ (hai đầu là khoảng trắng hoặc hết chuỗi) thì không bị.
+
+Cách đo: `python powerbi/tools/do_o_tim.py` chạy 20 từ khóa ngắn của bộ đề kiểm thử và 20 hãng nhiều dòng nhất trên cả ba ô, so tập `product_key` giữa SQL `ILIKE` và `SEARCH`; kết quả từng truy vấn: `reports/powerbi_check/o_tim_hut.csv`. Phía Power BI là truy vấn dựng bằng `SEARCH`, **chưa phải truy vấn lấy từ log của text slicer**.
+
+| Ô | Sản phẩm hụt (cộng 40 truy vấn) | Truy vấn bị hụt |
+|---|---|---|
+| Tên | 34 / 12.533 | `ast` 34 (ví dụ "Gastrin") |
+| Hãng | 178 / 27.781 | `ast` 178 (ví dụ "Astra Biotech") |
+| Model | 20 / 1.871 | `ast` 16, `hdl` 4 |
+
+Toàn bộ chỗ hụt do chữ ghép; 20 tên hãng gõ đầy đủ không hụt. **Ngoài bộ 40:** gõ dở tên của 20 hãng đó thì `Roc` (Roche Diagnostics), `Nin` (Ningbo), `Chỉ p`, `Nam K`, `Tanap` không hiện hãng.
+
+Chiều ngược lại, Power BI ra **nhiều hơn** `ILIKE` ở một số từ khóa tiếng Việt có dấu: Gold còn tên lưu Unicode không phải dạng NFC (`docs/data_rules.md`, mục Giới hạn nguồn dữ liệu). Chuẩn hóa NFC rồi `ILIKE` ra đúng bằng Power BI.
+
+Hướng sửa (chưa áp):
+
+| Hướng | Được | Mất / chưa biết |
+|---|---|---|
+| A. Đổi culture hoặc collation của mô hình sang loại không có chữ ghép (ví dụ `en-US`) | khớp mọi vị trí (mới thử bằng bộ so sánh của .NET, **chưa thử trên engine**) | thứ tự sắp xếp tên khác tiếng Việt (ví dụ "Thành phố …" lên trước "Tỉnh …"); kết quả `FORMAT` và định dạng số có thể đổi; chưa rõ Desktop có đổi collation của mô hình đã dựng không. Phải thử trên bản sao |
+| B. Cột tìm ẩn = tên gốc + một bản chèn U+034F giữa các chữ ghép | giữ `vi-VN`, thứ tự và định dạng; thử trên engine: `roc` 40 → 212 hãng, đủ như SQL | không đủ: chuỗi vừa cắt một chữ ghép vừa chứa nguyên một chữ ghép khác vẫn hụt (`roche` 151/162, `hanh` 1/48); ba cột tìm dài gấp đôi, Refresh lâu hơn |
+| C. Giữ nguyên, ghi "gõ trọn từ" trong placeholder | không rủi ro | lỗi còn đó; gõ dở tên hãng lớn có thể không ra |
+
+`FIND` trên chuỗi đã hạ chữ thường **không** sửa được (cũng theo culture). Chỉ chèn ký tự vô hình mà không giữ bản gốc cũng không được (`roc` ra thì `roche` mất).
+

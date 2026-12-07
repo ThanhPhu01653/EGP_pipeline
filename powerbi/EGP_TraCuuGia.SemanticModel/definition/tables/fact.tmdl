@@ -66,14 +66,6 @@ table fact
 		summarizeBy: none
 		sourceColumn: contractor_key
 
-	column group_key
-		dataType: int64
-		isHidden
-		formatString: 0
-		lineageTag: 134001a9-b452-5802-af7d-934e648b3c5d
-		summarizeBy: none
-		sourceColumn: group_key
-
 	column nhieu_tinh
 		dataType: boolean
 		isHidden
@@ -151,6 +143,14 @@ table fact
 			)
 		lineageTag: 5afe0f75-6c64-5cf8-8bb0-9c42b1627f82
 		summarizeBy: none
+
+	column group_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 134001a9-b452-5802-af7d-934e648b3c5d
+		summarizeBy: none
+		sourceColumn: group_key
 
 	partition fact = m
 		mode: import

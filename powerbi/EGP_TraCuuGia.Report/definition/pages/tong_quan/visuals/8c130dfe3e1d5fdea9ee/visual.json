@@ -32,24 +32,6 @@
             }
           ]
         },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "% lần trúng của nhóm hàng"
-                }
-              },
-              "queryRef": "_Measures.% lần trúng của nhóm hàng",
-              "nativeQueryRef": "% lần trúng của nhóm hàng"
-            }
-          ]
-        },
         "Tooltips": {
           "projections": [
             {
@@ -109,6 +91,24 @@
               "nativeQueryRef": "Tỷ lệ lần trúng đã kiểm giá"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "% lần trúng của nhóm hàng"
+                }
+              },
+              "queryRef": "_Measures.% lần trúng của nhóm hàng",
+              "nativeQueryRef": "% lần trúng của nhóm hàng"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -126,8 +126,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

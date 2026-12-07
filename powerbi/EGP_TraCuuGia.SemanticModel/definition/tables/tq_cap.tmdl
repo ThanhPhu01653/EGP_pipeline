@@ -5,59 +5,59 @@ table tq_cap
 
 	column loai_hang_key
 		dataType: int64
-		isNameInferred
 		formatString: 0
 		lineageTag: a19203ad-30ae-5915-bb73-6376c91de4b1
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [loai_hang_key]
 
 	column don_vi
 		dataType: string
-		isNameInferred
 		lineageTag: edff2502-c368-57ca-9ef2-27db04382898
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [don_vi]
 
 	column so_dong
 		dataType: int64
-		isNameInferred
 		formatString: 0
 		lineageTag: b2cfa088-023e-50e3-9d7d-a242edb133d1
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [so_dong]
 
 	column q25
 		dataType: double
-		isNameInferred
 		lineageTag: 18153e3f-da17-50ef-908e-b93ffaf004e3
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [q25]
 
 	column q50
 		dataType: double
-		isNameInferred
 		lineageTag: 6f8f2c94-0eef-516b-b7d3-caeb3be531ad
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [q50]
 
 	column q75
 		dataType: double
-		isNameInferred
 		lineageTag: 9a0cd87a-a4e6-591b-a901-d5b708e352d7
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [q75]
 
 	column nhom_cap_1
 		dataType: string
-		isNameInferred
 		lineageTag: 58414418-601b-59df-b4f3-5c9215b12fd0
 		summarizeBy: none
+		isNameInferred
 		sourceColumn: [nhom_cap_1]
 
 	partition tq_cap = calculated
 		mode: import
 		source =
-				VAR d0 = EDATE ( [Ngày mốc dữ liệu], -36 )
+				VAR d0 = EDATE ( [Ngày mốc dữ liệu], -[Cửa sổ dài (tháng)] )
 				VAR cap =
 				    FILTER (
 				        CALCULATETABLE ( SUMMARIZE ( fact, dim_san_pham[loai_hang_key], fact[base_unit] ), fact[dong_sach] = TRUE (), dim_thoi_gian[ngay] >= d0 ),
@@ -89,3 +89,4 @@ table tq_cap
 				    )
 
 	annotation PBI_Id = 234311c4ec2650cba3f4f0f1fc81d499
+

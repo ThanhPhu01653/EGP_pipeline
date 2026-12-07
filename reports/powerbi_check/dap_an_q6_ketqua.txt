@@ -1,3 +1,5 @@
+[LỊCH SỬ] Số trong file này đo ở mốc dữ liệu cũ (trước lượt Gold 06/12/2026); không dùng làm đáp án. Đáp án hiện hành sinh lúc chạy: python powerbi/tools/kiem_dap_an.py
+
 BEGIN
 ma | dv | cua_so | n_gan | n_truoc | tv_gan | tv_truoc | pct_thay_doi_12m | sl_p25 | sl_p75 | n_nho | n_lon | tv_nho | tv_lon | pct_lon_so_voi_nho
 DIEN-CHAM | cái | 12 | 55 | 97 | 1800000.00 | 1800000.00 | 0.000000 | 9 | 21.5 | 14 | 14 | 1920000.00 | 1505000.00 | -0.216146

@@ -1,3 +1,5 @@
+[LỊCH SỬ] Số trong file này đo ở mốc dữ liệu cũ (trước lượt Gold 06/12/2026); không dùng làm đáp án. Đáp án hiện hành sinh lúc chạy: python powerbi/tools/kiem_dap_an.py
+
 ## T0.1 10 dòng giá trị ước tính lớn nhất (sau khi bỏ cờ giá) để chủ dự án xem   (10 dòng, 3.1s)
 hang | fact_id | ma_tbmt | price_flag | identity_tier | so_luong | don_gia | gia_tri_ty_dong | ty_trong_tong_pct | nhom_cap_2 | nam_thang
 1 | 473832 | IB2300386139 | not_evaluated | unidentified | 1500000 | 1138500000 | 1707750.0 | 75.64 | N03 | 2024-09

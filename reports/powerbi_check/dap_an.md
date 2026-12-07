@@ -1,3 +1,5 @@
+> [LỊCH SỬ] Số trong file này đo ở mốc dữ liệu cũ (trước lượt Gold 06/12/2026); không dùng làm đáp án. Đáp án hiện hành sinh lúc chạy: python powerbi/tools/kiem_dap_an.py
+
 # Đáp án đối chiếu Power BI — 5 loại hàng của bộ đề 20 (29/11/2026)
 
 Mục đích: thứ Hai so số trên Power BI (trang 1, trang 2) với các số dưới đây. Không điền cột `HT_` của `reports/kich_ban_kiem_thu/bo_de_20.xlsx`; không dùng công cụ rà báo giá.

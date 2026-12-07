@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "14pt",
-                      "color": "#1F2A37"
+                      "color": "#1f2a37"
                     }
                   }
                 ]
@@ -35,7 +35,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "14pt",
-                      "color": "#1F2A37"
+                      "color": "#1f2a37"
                     }
                   }
                 ]
@@ -47,7 +47,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "14pt",
-                      "color": "#1F2A37"
+                      "color": "#1f2a37"
                     }
                   }
                 ]
@@ -59,7 +59,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "14pt",
-                      "color": "#1F2A37"
+                      "color": "#1f2a37"
                     }
                   }
                 ]
@@ -71,7 +71,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "14pt",
-                      "color": "#1F2A37"
+                      "color": "#1f2a37"
                     }
                   }
                 ]
@@ -79,11 +79,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "•  Hạn chế: loại hàng mới phủ khoảng 17% số dòng đã xác định sản phẩm; mặt hàng còn lại tra ở trang Tra theo sản phẩm.",
+                    "value": "•  Hạn chế: loại hàng chưa phủ hết các dòng đã xác định sản phẩm; mặt hàng còn lại tra ở trang Tra theo sản phẩm.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "14pt",
-                      "color": "#1F2A37"
+                      "color": "#1f2a37"
                     }
                   }
                 ]

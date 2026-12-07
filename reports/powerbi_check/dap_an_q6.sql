@@ -45,3 +45,33 @@ SELECT xu.ma, xu.dv, w.cs AS cua_so,
 FROM xu JOIN w USING (ma, dv) LEFT JOIN sl_ ON sl_.ma = xu.ma AND sl_.dv = xu.dv
 ORDER BY xu.ma, xu.dv;
 ROLLBACK;
+
+-- ====================================================================
+-- Các khối `@khoi` dưới đây do powerbi/tools/kiem_dap_an.py chạy (đáp án tính lúc kiểm, không có số chép tay).
+-- Cột k_* là khóa ghép với khối DAX cùng mã. Mỗi câu kết thúc bằng dấu chấm phẩy ở cuối dòng cuối; /*MOC*/ là ngày mốc (định nghĩa trong kiem_dap_an.py).
+
+-- @khoi 8: Q6: % thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước, và % chênh giá số lượng lớn so với nhỏ
+
+WITH /*MOC*/ cap(ma, dv) AS (VALUES ('SH.CHOL.THUOC_THU', 'ml'), ('SH.GLU.THUOC_THU', 'ml'), ('GT.KHAM', 'đôi'), ('GIUONG-BN', 'cái'), ('DIEN-CHAM', 'cái')),
+d AS (
+  SELECT c.ma, c.dv, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia, f.so_luong_goc::double precision AS sl
+  FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p ON p.product_key = f.product_key JOIN gold.dim_loai_hang l ON l.loai_hang_key = p.loai_hang_key
+  JOIN cap c ON c.ma = l.ma_loai_hang AND c.dv = f.base_unit JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key CROSS JOIN moc
+  WHERE f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+xu AS (
+  SELECT ma, dv, COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') AS n_gan,
+         COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months' AND ngay < ngay_moc - INTERVAL '12 months') AS n_truoc,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') AS tv_gan,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months' AND ngay < ngay_moc - INTERVAL '12 months') AS tv_truoc
+  FROM d GROUP BY ma, dv),
+w AS (SELECT ma, dv, CASE WHEN COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') >= 3 THEN 12 WHEN COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months') >= 3 THEN 24 ELSE 36 END AS cs FROM d GROUP BY ma, dv),
+dw AS (SELECT d.* FROM d JOIN w USING (ma, dv) WHERE d.ngay >= d.ngay_moc - (w.cs || ' months')::interval AND d.sl > 0),
+q AS (SELECT ma, dv, percentile_cont(0.25) WITHIN GROUP (ORDER BY sl) AS q25, percentile_cont(0.75) WITHIN GROUP (ORDER BY sl) AS q75 FROM dw GROUP BY ma, dv),
+s AS (
+  SELECT dw.ma, dw.dv, q.q25, q.q75, COUNT(*) FILTER (WHERE dw.sl <= q.q25) AS n_nho, COUNT(*) FILTER (WHERE dw.sl >= q.q75) AS n_lon,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY dw.gia) FILTER (WHERE dw.sl <= q.q25) AS tv_nho, percentile_cont(0.5) WITHIN GROUP (ORDER BY dw.gia) FILTER (WHERE dw.sl >= q.q75) AS tv_lon
+  FROM dw JOIN q USING (ma, dv) GROUP BY dw.ma, dw.dv, q.q25, q.q75)
+SELECT xu.ma AS k_ma, xu.dv AS k_dv,
+       CASE WHEN xu.n_gan >= 3 AND xu.n_truoc >= 3 THEN xu.tv_gan / xu.tv_truoc - 1 END AS pct_thay_doi_12m,
+       CASE WHEN s.q75 > s.q25 AND s.n_nho >= 3 AND s.n_lon >= 3 THEN s.tv_lon / s.tv_nho - 1 END AS pct_lon_so_voi_nho
+FROM xu LEFT JOIN s ON s.ma = xu.ma AND s.dv = xu.dv ORDER BY 1, 2;
