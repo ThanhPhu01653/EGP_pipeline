@@ -54,7 +54,7 @@
             "filterMode": {
               "expr": {
                 "Literal": {
-                  "Value": "'Filter_Contains_Any'"
+                  "Value": "'Filter_Contains_All'"
                 }
               }
             }
@@ -80,7 +80,7 @@
             "placeholder": {
               "expr": {
                 "Literal": {
-                  "Value": "'Gõ tên có dấu rồi nhấn Enter, ví dụ túi đựng nước tiểu'"
+                  "Value": "'Gõ tên, có hoặc không dấu, rồi nhấn Enter, ví dụ túi đựng nước tiểu'"
                 }
               }
             }

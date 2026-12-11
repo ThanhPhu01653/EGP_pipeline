@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Nhà thầu (tổng quan)"
+                  "Property": "Thẻ nhà thầu (tổng quan)"
                 }
               },
-              "queryRef": "_Measures.Nhà thầu (tổng quan)",
-              "nativeQueryRef": "Nhà thầu (tổng quan)"
+              "queryRef": "_Measures.Thẻ nhà thầu (tổng quan)",
+              "nativeQueryRef": "Thẻ nhà thầu (tổng quan)"
             }
           ]
         }

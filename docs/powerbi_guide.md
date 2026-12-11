@@ -1,8 +1,10 @@
-# Hướng dẫn Power BI cho EGP (cập nhật 07/12/2026)
+# Hướng dẫn Power BI cho EGP (cập nhật 11/12/2026)
 
 Báo cáo tra cứu giá trúng thầu thiết bị y tế cho cán bộ mua sắm bệnh viện: `powerbi/EGP_TraCuuGia.pbip` (định dạng PBIP: mô hình ngữ nghĩa TMDL + báo cáo PBIR), nạp từ Gold PostgreSQL (`localhost:5432`, `egp_gold`). Trả lời Q1 (giá theo loại hàng), Q2 (theo sản phẩm, xuất danh sách), Q5 (theo hãng, nhóm nước), Q6 (xu hướng, mua số lượng lớn), Q7 (nhà thầu). Q3, Q4 (trang rà danh mục) đã bỏ; Q8 chưa làm. Tài liệu này mô tả đúng bản dựng hiện tại; chữ **[đo]** nghĩa là có số đo thật, **[chưa kiểm]** nghĩa là chưa xem trên màn hình hay chưa đo.
 
-## 0. Trạng thái (07/12/2026)
+## 0. Trạng thái (11/12/2026)
+
+**Cập nhật 11/12 (cột tên mới, sửa ô tìm, sửa trang Tổng quan):** Gold lượt `20261211_144547` (1.037.255 dòng, 44 điều kiện đạt). Mô hình 145 measure, 139 cột, culture `en-US`, DMV **0 lỗi**; `kiem_dap_an.py` **28/28 khối KHỚP** (2 khối chưa có đáp án SQL độc lập); đo ô tìm **hụt 0** (mục 17); `kiem_bo_cuc.py` 0 LỖI; 151 file đúng lược đồ. **[chưa xem trên màn hình]**: thẻ khi trống, tooltip model, tiêu đề động, biểu đồ theo tháng, định dạng số kiểu Việt.
 
 **Cập nhật 07/12 (không ghi cứng số liệu; đo ô tìm):** mô hình 130 measure (thêm 12 measure ở thư mục `0 Tham số`), 134 cột, 17 partition, DMV **0 lỗi**. Lệnh kiểm tự sinh đáp án (mục 11) trên Gold mốc 05/12/2026: **26/27 khối KHỚP, khối 11c LỆCH** (ô tìm chuỗi `roche`, mục 17; chưa sửa, chờ chủ dự án quyết); 2 khối (7b, 10) chưa có đáp án SQL độc lập. Việc gom hằng số không đổi kết quả: giá trị DAX của 29 khối (3.072 ô) trước và sau giống hệt (đo khi khối 11c còn dùng chuỗi `roche diagnostics`). `kiem_bo_cuc.py` 0 LỖI. Câu "khoảng 17%" ở trang 3 đã bỏ; **[chưa xem trên màn hình]**.
 
@@ -28,6 +30,8 @@ Báo cáo tra cứu giá trúng thầu thiết bị y tế cho cán bộ mua s�
 | Tổng quan | Có (sau "Tra theo sản phẩm") | Quy mô thị trường, cơ cấu nhóm hàng, tập trung nguồn cung, độ phân tán giá (mục 15) |
 | 3. Chất lượng dữ liệu | Có | Mốc dữ liệu, lịch sử chạy, cờ giá |
 
+Ngoài năm trang trên có một trang tooltip ẩn "Tooltip sản phẩm" (480 × 160): hiện `model_goc` nguyên văn khi rê chuột lên một dòng của bảng "Sản phẩm".
+
 Tách trang đích drill-through khỏi trang 2 (quyết định 02/12): trang đích drill-through giữ bộ lọc drill-through ("Keep all filters") và nút "Xóa lựa chọn" (Clear all slicers) không xóa được bộ lọc đó; một trang vừa là đích drill-through vừa là trang tìm độc lập làm người dùng bị kẹt bộ lọc loại hàng + đơn vị. Không dùng bookmark, không đồng bộ slicer giữa các trang.
 
 ## 1. Kết nối và chế độ nạp
@@ -45,10 +49,10 @@ Trong Power Query, chọn bảng/view rồi dùng Choose Columns; bỏ cột cò
 |---|---|---|
 | fact | v_fact_trung_thau_pbi | fact_id (số nguyên), date_key, buyer_key, product_key, manufacturer_id, origin_key, province_key (số nguyên), nhieu_tinh (đúng/sai), so_luong_goc, gia_don_vi_goc (Decimal number), base_unit (văn bản), identity_tier, price_flag (văn bản), **contractor_key** (số nguyên), **ma_tbmt** (văn bản), **so_luong**, **don_gia** (Decimal number; số lượng và đơn giá theo đơn vị ghi trong thông báo, cho bảng từng lần trúng) |
 | dim_thoi_gian | dim_thoi_gian | date_key (số nguyên), ngay (Date), thang, quy, nam (số nguyên), nam_thang (văn bản) |
-| dim_san_pham | dim_san_pham | product_key, loai_hang_key (số nguyên), ten_hien_thi, ten_hang, model_goc, unit_compare, base_unit, ma_loai_hang (văn bản), is_generic_model (đúng/sai), ti_le_model_nhieu_ma (Decimal number) |
+| dim_san_pham | dim_san_pham | product_key, loai_hang_key (số nguyên), ten_hien_thi, ten_hang, model_goc, model_hien_thi, unit_compare, base_unit, ma_loai_hang, ten_tim_kiem_gold (văn bản), is_generic_model (đúng/sai), ti_le_model_nhieu_ma (Decimal number); `model_tim_kiem` của Gold đổi tên thành `model_tim_kiem_gold` khi nạp |
 | dim_loai_hang | dim_loai_hang | loai_hang_key (số nguyên), ma_loai_hang, ten_loai_hang, nhom_hang (văn bản), it_du_lieu (đúng/sai) |
 | dim_nha_thau | dim_nha_thau | contractor_key (số nguyên), ma_nha_thau, ten_nha_thau (văn bản) |
-| dim_hang | dim_hang | manufacturer_id (số nguyên), ten_hien_thi (văn bản) |
+| dim_hang | dim_hang | manufacturer_id (số nguyên), ten_hien_thi, hang_tim_kiem (văn bản), la_nhieu_hang (đúng/sai) |
 | dim_don_vi_mua | dim_don_vi_mua | buyer_key (số nguyên), ten_don_vi (văn bản) |
 | dim_tinh | dim_tinh | province_key (số nguyên), ten_tinh, loai (văn bản) |
 | dim_xuat_xu | dim_xuat_xu | origin_key (số nguyên), ten_nuoc, nhom_nuoc_sx (văn bản) |
@@ -188,9 +192,9 @@ Tọa độ thật do `powerbi/tools/kiem_bo_cuc.py --md` in ra (bỏ các lớp
 | c_tong | card | 1104 | 96 | 256 | 150 | 150 |
 | c_sach | card | 1376 | 96 | 256 | 150 | 150 |
 | c_xd | card | 1648 | 96 | 256 | 150 | 150 |
-| tbl_run | tableEx | 16 | 262 | 936 | 340 | 332 |
-| q_co | clusteredBarChart | 968 | 262 | 936 | 340 | 304 |
-| explain | textbox | 16 | 618 | 1888 | 446 | 233 |
+| tbl_run | tableEx | 16 | 262 | 1888 | 340 | 332 |
+| q_co | clusteredBarChart | 16 | 618 | 1888 | 245 | 220 |
+| explain | textbox | 16 | 879 | 1888 | 185 | 181 |
 
 ## 5. Quy tắc kích thước (kiểm bằng script)
 
@@ -223,9 +227,9 @@ Kiểm: khối 11g (găng tay khám `GT.KHAM`, loại hàng có nhiều đơn v�
 
 Hạn chế: chọn "nhiều dòng sạch nhất" có thể chọn bao bì (hộp) thay cho đơn vị đo (ml) khi bao bì phổ biến hơn; khi đó cờ "Đóng gói không rõ quy cách" ở bảng báo bao bì. Bảng "Danh mục đang rà" không phụ thuộc quy tắc này (mỗi dòng một cặp loại hàng × đơn vị).
 
-## 7. Danh sách measure (bảng `_Measures`, 130 measure)
+## 7. Danh sách measure (bảng `_Measures`, 145 measure)
 
-Bảng dưới sinh từ TMDL ngày 05/12 (118 measure); 12 measure tham số thêm ngày 07/12 nằm ở mục 16. Một số mô tả trong bảng còn viết số của luật bằng lời.
+Bảng sinh từ TMDL ngày 11/12. Một số mô tả còn viết số của luật bằng lời.
 
 **1 Giá tham khảo** (18 measure)
 
@@ -250,14 +254,13 @@ Bảng dưới sinh từ TMDL ngày 05/12 (118 measure); 12 measure tham số th
 | Nhãn so giá | Dưới 3 kết quả trong 36 tháng thì ghi Chưa đủ dữ liệu để so giá; từ 3 kết quả trở lên thì Đủ dữ liệu để so giá (mức loại hàng). |
 | Cửa sổ đã dùng | Cửa sổ (12, 24 hoặc 36 tháng) đã dùng cho dòng hoặc sản phẩm đang xem; rỗng khi không có kết quả sạch, để bảng tự ẩn dòng không có số liệu. |
 
-**1 Giá tham khảo / Nhãn hiển thị** (7 measure)
+**1 Giá tham khảo / Nhãn hiển thị** (6 measure)
 
 | Measure | Ý nghĩa |
 |---|---|
 | Ghi chú đơn vị thẻ | Dòng nhỏ dưới thẻ Số lần trúng: ghi đơn vị đang tính; khi loại hàng hoặc sản phẩm có nhiều đơn vị gốc thì nói rõ đơn vị phổ biến nhất được chọn (ngắn để vừa một dòng thẻ) và còn bao nhiêu đơn vị khác (các đơn vị khác xem ở bảng... |
 | Lý do trống (tra theo loại hàng) | Lý do chung khiến thẻ số ở trang Tra giá theo loại hàng trống (một measure dùng cho mọi lớp chữ): chưa chọn một dòng trong Danh mục đang rà; các ô lọc không còn lần trúng nào; không có lần trúng hợp lệ trong 36 tháng. |
 | Thông báo biểu đồ (tra theo loại hàng) | Lớp chữ giữa vùng biểu đồ ở trang Tra giá theo loại hàng: dùng lý do chung của trang; nếu đã tính được giá mà dưới 3 kết quả thì ghi Dưới 3 kết quả; rỗng khi vẽ được. |
-| Thẻ có số liệu | Bằng 1 khi thẻ số có giá trị để hiện; dùng làm bộ lọc cấp thẻ để thẻ trống hẳn (không hiện (Blank)) và lớp chữ lý do nằm gọn trên nền trống. |
 | Ngữ cảnh loại hàng | Ngữ cảnh của trang ẩn Chi tiết loại hàng (đích drill-through từ trang 1): tên loại hàng và đơn vị gốc đang xem, hiện ở thanh trên cùng để người dùng thấy mình đang xem gì (khung Filters bị ẩn). |
 | Lý do trống (tra theo sản phẩm) | Lý do chung khiến bảng và biểu đồ ở trang Tra theo sản phẩm trống, dùng cho mọi lớp chữ trên trang: chưa tìm gì thì nhắc nhập; đã chọn nhưng các ô không có sản phẩm nào khớp đồng thời thì nói rõ để bỏ bớt một ô; còn lại rỗng. |
 | Thông báo biểu đồ (tra theo sản phẩm) | Lớp chữ giữa vùng biểu đồ ở trang Tra theo sản phẩm và trang Chi tiết loại hàng: dùng lý do chung của trang; nếu đã tính được giá mà dưới 3 kết quả thì ghi Dưới 3 kết quả; rỗng khi vẽ được. |
@@ -270,7 +273,6 @@ Bảng dưới sinh từ TMDL ngày 05/12 (118 measure); 12 measure tham số th
 | Ngày bắt đầu cửa sổ | Ngày đầu của cửa sổ đã dùng (ngày mốc lùi 12, 24 hoặc 36 tháng). |
 | Phạm vi hợp lệ | Đúng khi đang xem đúng một loại hàng thật, hoặc đã tìm theo tên sản phẩm, hãng hoặc model (các ô tìm dùng cột bản sao ten_tim_kiem, ten_tim_hang, model_tim_kiem), hoặc mỗi dòng của bảng là một sản phẩm thuộc các loại hàng đã chọn. |
 | Số đơn vị gốc trong phạm vi | Số đơn vị gốc khác nhau trong các dòng sạch 36 tháng của bối cảnh hiện tại (chỉ tính dòng sạch nên dòng không có đơn vị gốc không làm sai kết quả). |
-| Đơn vị tính giá | Đơn vị gốc dùng để tính giá trong ngữ cảnh hiện tại: nếu chỉ có một đơn vị gốc có dòng sạch (36 tháng đến ngày mốc) thì lấy đơn vị đó; nếu có nhiều thì lấy đơn vị có NHIỀU DÒNG SẠCH NHẤT, hòa thì theo thứ tự chữ. |
 | Đủ bối cảnh giá | Điều kiện chung để hiện số về giá: đúng phạm vi và có ít nhất một đơn vị gốc có dòng sạch (đơn vị tính giá được tự chọn, không bắt người dùng chọn). |
 | Đơn vị giá | Nhãn đơn vị của giá, dạng đ/ml, đ/cái; dùng dưới các thẻ giá để giá luôn ghi kèm đơn vị. |
 | Cờ đơn vị đóng gói | Cờ có sẵn trong v_tra_cuu_loai_hang: đơn vị gốc là bao bì không rõ quy cách (hộp, lọ...), giá không so được với giá theo ml hay test. |
@@ -278,12 +280,12 @@ Bảng dưới sinh từ TMDL ngày 05/12 (118 measure); 12 measure tham số th
 | Cờ đóng gói (hiển thị) | Cột Đóng gói không rõ quy cách của bảng: chỉ hiện Có khi đơn vị gốc là bao bì không rõ quy cách (cờ có sẵn trong v_tra_cuu_loai_hang); còn lại để trống. |
 | Cờ khoảng giá (hiển thị) | Cột Giá phân tán của bảng: chỉ hiện Có khi khoảng giá chưa đồng nhất (cờ có sẵn trong v_tra_cuu_loai_hang); còn lại để trống. |
 | Hiện dòng | Bằng 1 khi dòng có ít nhất một kết quả sạch; dùng làm bộ lọc của bảng chính để ẩn dòng không có số liệu. |
+| Đơn vị tính giá | Đơn vị gốc dùng để tính giá trong ngữ cảnh hiện tại: nếu chỉ có một đơn vị gốc có dòng sạch (36 tháng đến ngày mốc) thì lấy đơn vị đó; nếu có nhiều thì lấy đơn vị có NHIỀU DÒNG SẠCH NHẤT, hòa thì theo thứ tự chữ. |
 
 **2 So sánh hãng và xuất xứ** (10 measure)
 
 | Measure | Ý nghĩa |
 |---|---|
-| Đơn vị tính giá của loại hàng | Đơn vị tính giá của cả loại hàng (bỏ lọc hãng, nhóm nước và nhà thầu): mọi nhóm trong biểu đồ so sánh hãng và nhóm nước dùng chung đơn vị này để so sánh công bằng. |
 | Trung vị nhóm | Trung vị giá của một nhóm (một hãng hoặc một nhóm nước sản xuất) trong cửa sổ của cả loại hàng và đơn vị gốc. |
 | Trung vị chung của loại hàng | Trung vị của cả cặp loại hàng và đơn vị gốc (bỏ lọc hãng và nhóm nước), cùng cửa sổ với các nhóm. |
 | Số lần trúng của nhóm | Số kết quả sạch của một nhóm (một hãng hoặc một nhóm nước sản xuất) trong cửa sổ của cả loại hàng. |
@@ -293,13 +295,12 @@ Bảng dưới sinh từ TMDL ngày 05/12 (118 measure); 12 measure tham số th
 | Nhãn nhóm | Nhóm (hãng hoặc nhóm nước) có dưới 3 kết quả sạch trong cửa sổ của loại hàng thì ghi Ít dữ liệu và không có trung vị. |
 | % chênh trung vị nhóm so với chung | Trung vị của nhóm cao hơn (số dương) hoặc thấp hơn (số âm) bao nhiêu phần trăm so với trung vị chung của loại hàng; cùng một cửa sổ nên so sánh được. |
 | Cửa sổ của loại hàng | Cửa sổ (12, 24 hoặc 36 tháng) của cả cặp loại hàng và đơn vị gốc, tính khi bỏ lọc hãng, nhóm nước và nhà thầu; mọi nhóm trong biểu đồ so sánh dùng chung cửa sổ này để so sánh công bằng. |
+| Đơn vị tính giá của loại hàng | Đơn vị tính giá của cả loại hàng (bỏ lọc hãng, nhóm nước và nhà thầu): mọi nhóm trong biểu đồ so sánh hãng và nhóm nước dùng chung đơn vị này để so sánh công bằng. |
 
 **3 Xu hướng và số lượng** (14 measure)
 
 | Measure | Ý nghĩa |
 |---|---|
-| Dòng chữ thay đổi 12 tháng | Q6: dòng chữ thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước, đủ nghĩa khi đứng một mình; rỗng khi chưa đủ dữ liệu. |
-| Dòng chữ số lượng lớn so với nhỏ | Q6: dòng chữ chênh giá đơn số lượng lớn so với nhỏ, kèm lưu ý so trên cả loại hàng, chưa tách theo hãng; rỗng khi chưa đủ dữ liệu. |
 | Trung vị theo quý | Trung vị giá của dòng sạch trong từng quý (đặt trên trục năm-quý). |
 | P25 theo kỳ | Mức 25% (P25) của giá theo đơn vị gốc trong từng kỳ (quý hoặc tháng) trên trục; kỳ dưới 3 dòng sạch để trống. |
 | P75 theo kỳ | Mức 75% (P75) của giá theo đơn vị gốc trong từng kỳ (quý hoặc tháng) trên trục; kỳ dưới 3 dòng sạch để trống. |
@@ -312,17 +313,19 @@ Bảng dưới sinh từ TMDL ngày 05/12 (118 measure); 12 measure tham số th
 | Trung vị cả loại hàng | Trung vị của cả loại hàng và đơn vị đang chọn (bỏ lọc từng lần trúng); dùng trong tooltip của biểu đồ điểm, vì mỗi điểm chỉ là một lần trúng. |
 | P75 cả loại hàng | P75 của cả loại hàng và đơn vị đang chọn (bỏ lọc từng lần trúng); dùng trong tooltip của biểu đồ điểm, vì mỗi điểm chỉ là một lần trúng. |
 | Số lần trúng cả loại hàng | Số lần trúng của cả loại hàng và đơn vị đang chọn (bỏ lọc từng lần trúng); dùng trong tooltip của biểu đồ điểm, vì mỗi điểm chỉ là một lần trúng. |
+| Dòng chữ thay đổi 12 tháng | Q6: dòng chữ thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước, đủ nghĩa khi đứng một mình; rỗng khi chưa đủ dữ liệu. |
+| Dòng chữ số lượng lớn so với nhỏ | Q6: dòng chữ chênh giá đơn số lượng lớn so với nhỏ, kèm lưu ý so trên cả loại hàng, chưa tách theo hãng; rỗng khi chưa đủ dữ liệu. |
 
 **4 Chi tiết sản phẩm** (6 measure)
 
 | Measure | Ý nghĩa |
 |---|---|
-| Nhãn sản phẩm | Nhãn cho từng sản phẩm: dưới 3 kết quả thì Chưa đủ dữ liệu để so giá; từ 50% dòng có ô model chứa nhiều mã trở lên thì Chưa đủ điều kiện so giá. |
+| Nhãn sản phẩm | Nhãn cho từng sản phẩm: dưới 3 kết quả thì Chưa đủ dữ liệu để so giá; từ ngưỡng tỷ lệ dòng có ô model chứa nhiều mã trở lên thì Chưa đủ điều kiện so giá. |
 | Đơn vị gốc của dòng | Đơn vị gốc của dòng giao dịch (dấu gạch nếu chưa có đơn vị gốc). |
 | Số lần trúng của nhà thầu | Số kết quả sạch của một nhà thầu trong cửa sổ của loại hàng hoặc sản phẩm đang xem (cửa sổ tính khi chưa lọc nhà thầu, nên mọi nhà thầu cùng một cửa sổ). |
 | Điểm xếp hạng nhà thầu (ẩn) | Số lần trúng cộng một phần rất nhỏ theo khóa nhà thầu, chỉ để Top 10 chọn đúng 10 nhà thầu khi nhiều nhà thầu đồng hạng (bộ lọc Top N của Power BI giữ cả các nhà thầu đồng hạng). |
-| Điểm xếp hạng sản phẩm (ẩn) | Số dòng đã đăng của sản phẩm cộng một phần rất nhỏ theo khóa sản phẩm, chỉ để Top N của bảng Sản phẩm giữ đúng N sản phẩm (Top N của Power BI giữ cả các dòng đồng hạng) và chỉ xếp hạng khi đã có phạm vi tìm. |
 | Số giao dịch đã đăng (mọi dòng) | Số dòng kết quả đã đăng của bối cảnh hiện tại, kể cả dòng bị gắn cờ giá và mọi thời gian; để đối chiếu với bảng từng lần trúng (bảng này không lọc bỏ dòng nào). |
+| Điểm xếp hạng sản phẩm (ẩn) | Số dòng đã đăng của sản phẩm cộng một phần rất nhỏ theo khóa sản phẩm, chỉ để Top N của bảng Sản phẩm giữ đúng N sản phẩm (Top N của Power BI giữ cả các dòng đồng hạng) và chỉ xếp hạng khi đã có phạm vi tìm. |
 
 **4 Chi tiết sản phẩm / Cột của bảng** (6 measure)
 
@@ -349,7 +352,24 @@ Bảng dưới sinh từ TMDL ngày 05/12 (118 measure); 12 measure tham số th
 | Số ngày từ dữ liệu mới nhất | Số ngày từ ngày mốc dữ liệu đến hôm nay; pipeline chạy hằng tuần nên quá 8 ngày là chậm, quá 14 ngày là lỡ ít nhất một lượt. |
 | Dòng tiêu đề dữ liệu | Dòng chữ ở dải tiêu đề mọi trang: dữ liệu đến ngày nào và cập nhật lúc nào. |
 
-**6 Tổng quan** (20 measure)
+**0 Tham số** (12 measure)
+
+| Measure | Ý nghĩa |
+|---|---|
+| Cửa sổ ngắn (tháng) | Cửa sổ thời gian ngắn nhất tính lùi từ ngày mốc; thử trước, đủ dòng sạch thì dùng. |
+| Cửa sổ vừa (tháng) | Cửa sổ thời gian mở rộng lần một khi cửa sổ ngắn chưa đủ dòng sạch tối thiểu. |
+| Cửa sổ dài (tháng) | Cửa sổ thời gian dài nhất (mở rộng lần hai); cũng là cửa sổ để chọn đơn vị tính giá, tính tập trung nhà thầu (HHI), phân tán giá và nhóm nước. |
+| Số dòng sạch tối thiểu | Số dòng sạch tối thiểu để một nhóm, kỳ hoặc sản phẩm được tính trung vị và so giá; dưới ngưỡng này ghi Chưa đủ dữ liệu. |
+| Ngưỡng độ tin cậy tốt (dòng sạch) | Từ ngưỡng này trở lên số lần trúng được tô màu tốt (xanh); từ ngưỡng tối thiểu đến dưới ngưỡng này thì chú ý. |
+| Ngưỡng dòng sạch để tính phân tán | Số dòng sạch tối thiểu của một cặp (loại hàng, đơn vị gốc) hoặc một sản phẩm để vào tỷ số phân tán P75/P25 ở trang Tổng quan (T4). |
+| Số lần trúng tối thiểu để tính HHI | Nhóm hàng cần từ ngần này lần trúng và ngần này dòng sạch (trong cửa sổ dài) mới tính chỉ số tập trung HHI (T3). |
+| Số nhà thầu đứng đầu | Số nhà thầu đứng đầu dùng khi tính tỷ trọng tập trung của nhóm hàng (T3). |
+| Ngưỡng chậm cập nhật (ngày) | Số ngày từ ngày mốc đến hôm nay mà vượt thì dữ liệu bị coi là chậm (chú ý). |
+| Ngưỡng lỡ lượt cập nhật (ngày) | Vượt ngần này ngày là đã lỡ ít nhất một lượt chạy hằng tuần (cảnh báo). |
+| Ngưỡng đổi giá xu hướng | Trung vị gần nhất tăng hoặc giảm quá ngưỡng này (tỷ lệ, 0,1 = 10%) so với giai đoạn liền trước thì tô màu ô xu hướng. |
+| Ngưỡng tỷ lệ model nhiều mã | Tỷ lệ dòng có ô model chứa nhiều mã từ ngưỡng này trở lên thì sản phẩm Chưa đủ điều kiện so giá (0,5 = 50%). |
+
+**6 Tổng quan** (19 measure)
 
 | Measure | Ý nghĩa |
 |---|---|
@@ -361,7 +381,6 @@ Bảng dưới sinh từ TMDL ngày 05/12 (118 measure); 12 measure tham số th
 | Giá trị ước tính (tỷ đồng) | Giá trị ước tính đổi sang tỷ đồng (chia ngay trong measure vì thẻ số bỏ qua định dạng chia tỷ); dùng cho thẻ và tooltip. |
 | Tỷ lệ lần trúng đã kiểm giá | Số lần trúng là dòng sạch chia tổng số lần trúng, theo bộ lọc trang; cho biết giá trị ước tính phủ được bao nhiêu dữ liệu. |
 | Dòng chữ tỷ lệ kiểm giá | Dòng nhỏ dưới thẻ giá trị ước tính. |
-| Có giá trị ước tính | Bằng 1 khi có giá trị để hiện; làm bộ lọc cấp thẻ để thẻ trống hẳn thay vì ghi (Blank), ví dụ năm 2023 chưa có dòng nào qua kiểm giá. |
 | % lần trúng của nhóm hàng | Tỷ trọng số lần trúng của nhóm hàng đang xét trong các nhóm hàng đang chọn (T2). |
 | % giá trị ước tính của nhóm hàng | Tỷ trọng giá trị ước tính (số lượng x đơn giá, trên dòng đã kiểm giá) của nhóm hàng trong các nhóm đang chọn. |
 | HHI lần trúng | Chỉ số tập trung Herfindahl-Hirschman theo số lần trúng của nhà thầu trong nhóm, 36 tháng đến ngày mốc (không theo bộ lọc năm): tổng bình phương thị phần (%). |
@@ -373,6 +392,28 @@ Bảng dưới sinh từ TMDL ngày 05/12 (118 measure); 12 measure tham số th
 | Số sản phẩm đủ điều kiện phân tán | Số sản phẩm có từ 10 dòng sạch, dùng cho tỷ số theo sản phẩm. |
 | Tỷ số trung vị nhóm nước / cặp | Trung vị, qua các cặp (loại hàng, đơn vị gốc) đủ điều kiện, của tỷ số trung vị giá nhóm nước chia trung vị giá cả cặp (T5). |
 | Số cặp theo nhóm nước | Số cặp (loại hàng, đơn vị gốc) mà nhóm nước có từ 3 dòng sạch và cặp có từ 2 nhóm nước. |
+
+**7 Chữ trên thẻ** (17 measure)
+
+| Measure | Ý nghĩa |
+|---|---|
+| Thẻ số lần trúng | Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), 0 khi bộ lọc làm rỗng. |
+| Thẻ số đơn vị mua | Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), 0 khi bộ lọc làm rỗng. |
+| Thẻ P25 | Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), dấu gạch khi không có giá trị. |
+| Thẻ trung vị | Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), dấu gạch khi không có giá trị. |
+| Thẻ P75 | Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), dấu gạch khi không có giá trị. |
+| Thẻ cửa sổ | Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), dấu gạch khi không có giá trị. |
+| Thẻ lần trúng (tổng quan) | Chữ của thẻ đếm ở trang Tổng quan: 0 khi bộ lọc không còn dòng nào. |
+| Thẻ đơn vị mua (tổng quan) | Chữ của thẻ đếm ở trang Tổng quan: 0 khi bộ lọc không còn dòng nào. |
+| Thẻ nhà thầu (tổng quan) | Chữ của thẻ đếm ở trang Tổng quan: 0 khi bộ lọc không còn dòng nào. |
+| Thẻ sản phẩm định danh | Chữ của thẻ đếm ở trang Tổng quan: 0 khi bộ lọc không còn dòng nào. |
+| Thẻ giá trị ước tính | Chữ của thẻ giá trị ước tính: dấu gạch khi không có dòng nào qua kiểm giá. |
+| Câu nhắc ở hàng thẻ (tra theo loại hàng) | Lớp chữ đè lên hàng thẻ: chỉ hiện khi chưa chọn gì (thẻ đang trống); khi đã chọn thì thẻ tự ghi 0 hoặc dấu gạch. |
+| Câu nhắc ở hàng thẻ (tra theo sản phẩm) | Lớp chữ đè lên hàng thẻ: chỉ hiện khi chưa chọn gì (thẻ đang trống); khi đã chọn thì thẻ tự ghi 0 hoặc dấu gạch. |
+| Tiêu đề biểu đồ HHI | Tiêu đề động của biểu đồ không theo bộ lọc Năm; số tháng lấy từ tham số. |
+| Tiêu đề biểu đồ phân tán giá | Tiêu đề động của biểu đồ không theo bộ lọc Năm; số tháng lấy từ tham số. |
+| Tiêu đề biểu đồ nhóm nước | Tiêu đề động của biểu đồ không theo bộ lọc Năm; số tháng lấy từ tham số. |
+| Model gốc (nguyên văn) | Model đúng như nguồn ghi, hiện trong tooltip của bảng Sản phẩm để truy vết. |
 
 **Cảnh báo màu** (16 measure)
 
@@ -392,20 +433,8 @@ Bảng dưới sinh từ TMDL ngày 05/12 (118 measure); 12 measure tham số th
 | Nền cờ giá | Tô từng dòng giao dịch: giá lệch xa trung vị thì cảnh báo; nghi là tổng tiền thì chú ý; chưa đủ dữ liệu cùng sản phẩm hoặc chưa đánh giá được thì không có dữ liệu; giá bình thường thì không tô. |
 | Màu độ mới dữ liệu | Quá 8 ngày thì chú ý; quá 14 ngày thì cảnh báo. |
 | Nền độ mới dữ liệu | Quá 8 ngày thì chú ý; quá 14 ngày thì cảnh báo. |
-| Màu xu hướng | Giá tăng trên 10% thì chú ý; giảm trên 10% thì màu xanh dương; còn lại không tô; thiếu dữ liệu thì không có dữ liệu. |
-| Nền xu hướng | Giá tăng trên 10% thì chú ý; giảm trên 10% thì màu xanh dương; còn lại không tô; thiếu dữ liệu thì không có dữ liệu. |
-
-Ngưỡng màu (thư mục "Cảnh báo màu"). Màu chữ: tốt `#1E7F52`, chú ý `#8A5F00`, cảnh báo `#B42318`, không có dữ liệu `#5B6472` (đều đạt tương phản ≥ 4,5:1 trên nền trắng); màu nền ô tương ứng `#E5F4E4`, `#FDF3D7`, `#FBEBEB`, `#F0EFEC`; không dùng `#E0A100`, `#2E9E6B` làm màu chữ; màu luôn đi kèm chữ. Xu hướng giảm dùng xanh dương `#1F6FB2` (nền `#E6F0FA`) vì giá tăng hay giảm không phải lỗi.
-
-| Measure màu | Quy tắc |
-|---|---|
-| Màu độ tin cậy | Số lần trúng < 3: không có dữ liệu; 3–9: chú ý; ≥ 10: tốt (3 theo quy tắc nhãn, 10 theo ngưỡng `it_du_lieu` của loại hàng) |
-| Màu khoảng giá | Có cờ khoảng giá chưa đồng nhất: cảnh báo; có cờ đơn vị đóng gói: chú ý; còn lại tốt |
-| Màu cửa sổ | 12 tháng: tốt; mở rộng 24 hoặc 36 tháng: chú ý |
-| Màu cờ giá | Giá lệch xa trung vị: cảnh báo; nghi là tổng tiền: chú ý; chưa đủ dữ liệu hoặc chưa đánh giá: không có dữ liệu; bình thường: không tô |
-| Màu độ mới dữ liệu | Quá 8 ngày: chú ý; quá 14 ngày: cảnh báo (pipeline chạy hằng tuần) |
-| Màu xu hướng | Giá tăng > 10%: chú ý; giảm > 10%: xanh dương; còn lại không tô |
-| Màu ô đóng gói / ô giá phân tán | Có cờ: chú ý / cảnh báo; không cờ: không tô |
+| Màu xu hướng | Giá tăng quá ngưỡng đổi giá xu hướng thì chú ý; giảm quá ngưỡng đó thì màu xanh dương; còn lại không tô; thiếu dữ liệu thì không có dữ liệu. |
+| Nền xu hướng | Giá tăng quá ngưỡng đổi giá xu hướng thì chú ý; giảm quá ngưỡng đó thì màu xanh dương; còn lại không tô; thiếu dữ liệu thì không có dữ liệu. |
 
 ## 8. Tương tác giữa các visual
 
@@ -426,14 +455,16 @@ Không đặt bộ lọc dữ liệu ở cấp toàn báo cáo; khung Filters �
 
 ## 9. Tình huống visual rỗng → câu hiện ra
 
-Mỗi trang có **một** measure lý do dùng chung cho mọi lớp chữ rỗng: `Lý do trống (tra theo loại hàng)` (trang 1) và `Lý do trống (tra theo sản phẩm)` (trang 2 và trang ẩn). Lớp chữ trên biểu đồ dùng thêm `Thông báo biểu đồ (...)` xây trên measure lý do, thêm "Dưới 3 kết quả". Thẻ số có bộ lọc cấp thẻ (`Thẻ có số liệu`) nên thẻ trống hẳn khi không có số.
+Mỗi trang có **một** measure lý do dùng chung cho mọi lớp chữ rỗng: `Lý do trống (tra theo loại hàng)` (trang 1) và `Lý do trống (tra theo sản phẩm)` (trang 2 và trang ẩn). Lớp chữ trên biểu đồ dùng thêm `Thông báo biểu đồ (...)` xây trên measure lý do, thêm "Dưới 3 kết quả".
+
+**Thẻ không bao giờ hiện "(Blank)"** (11/12). Thẻ cổ điển không có thiết lập chữ khi trống, nên mỗi thẻ đọc một measure chữ ở thư mục `7 Chữ trên thẻ`: chưa chọn gì ở trang tra thì thẻ để trống và chỉ có câu nhắc (`Câu nhắc ở hàng thẻ (...)`); đã chọn mà bộ lọc làm rỗng thì thẻ đếm ghi 0, thẻ giá và cửa sổ ghi "—". Trang Tổng quan: thẻ đếm 0, thẻ giá trị "—" kèm dòng "trên 0,0% lần trúng đã kiểm giá". Dòng đơn vị dưới thẻ chỉ hiện khi có giá để ghi đơn vị. Bộ lọc cấp thẻ và hai measure `Thẻ có số liệu`, `Có giá trị ước tính` đã bỏ.
 
 | Tình huống | Trang | Câu hiện ra | Nơi hiện |
 |---|---|---|---|
-| Chưa chọn dòng nào trong "Danh mục đang rà" mà danh mục có nhiều dòng | 1 | Chọn một dòng trong Danh mục đang rà | Thẻ số, biểu đồ |
-| Các ô lọc không còn lần trúng nào | 1, 2, ẩn | Không có sản phẩm khớp đồng thời các ô đã nhập. Bỏ bớt một ô. | Thẻ, bảng, biểu đồ |
-| Chưa nhập tên, hãng, model | 2 | Nhập tên, hãng hoặc model để tra | Thẻ, bảng, biểu đồ |
-| Đã chọn nhưng không có lần trúng hợp lệ trong 36 tháng | 1, 2, ẩn | Không có lần trúng hợp lệ trong 36 tháng | Thẻ, biểu đồ |
+| Chưa chọn dòng nào trong "Danh mục đang rà" mà danh mục có nhiều dòng | 1 | Chọn một dòng trong Danh mục đang rà | Hàng thẻ (thẻ trống), biểu đồ |
+| Các ô lọc không còn lần trúng nào | 1, 2, ẩn | Không có sản phẩm khớp đồng thời các ô đã nhập. Bỏ bớt một ô. | Bảng, biểu đồ (thẻ ghi 0 và "—"); hàng thẻ nếu chưa chọn gì |
+| Chưa nhập tên, hãng, model | 2 | Nhập tên, hãng hoặc model để tra | Hàng thẻ (thẻ trống), bảng, biểu đồ |
+| Đã chọn nhưng không có lần trúng hợp lệ trong 36 tháng | 1, 2, ẩn | Không có lần trúng hợp lệ trong 36 tháng | Biểu đồ (thẻ ghi 0 và "—") |
 | Có số nhưng dưới 3 kết quả | 1, 2, ẩn | Dưới 3 kết quả | Lớp chữ biểu đồ (bảng ghi ở cột Nhãn) |
 | Nhiều đơn vị gốc | 1, 2, ẩn | Không hiện câu chặn; tự chọn đơn vị phổ biến nhất và ghi dưới thẻ "theo ml, phổ biến nhất · còn N đơn vị khác" | Dưới thẻ Số lần trúng |
 
@@ -441,13 +472,13 @@ Câu "Gõ loại hàng để tra" trong danh sách câu của yêu cầu không 
 
 ## 10. Hành vi đã thử (C4 và A5)
 
-1. **Input slicer**: không phân biệt hoa/thường (`roche`, `ROCHE`, `Roche` cùng kết quả: 18 tên sản phẩm, 150 hãng, 14 model **[đo]**); **có phân biệt dấu** (`tui dung nuoc tieu` ra 0 kết quả, `túi đựng nước tiểu` ra 16 tên **[đo]**). Người dùng phải gõ có dấu; ghi cách gõ trong placeholder của ô. Chưa thêm cột bỏ dấu (task Gold về tên hiển thị sẽ thêm).
+1. **Input slicer**: không phân biệt hoa/thường; phép "chứa" phân biệt dấu, nhưng cột tìm kiếm của Gold có cả bản bỏ dấu nên gõ có dấu hay không dấu đều ra (11/12, đo ở mục 17).
 2. **"Xóa lựa chọn" (Clear all slicers)** xóa được cả input slicer ở trang 1 và trang 2 khi bấm Ctrl + bấm trong Desktop (chủ dự án xác nhận). Nút **không xóa được bộ lọc drill-through** giữ trên trang đích (chủ dự án thấy trong ngăn Filters: `base_unit is ml`, `Loại hàng hiển thị is …` bị khóa) — lý do tách trang ẩn.
 3. **Thời gian lọc contains** trên ~212 nghìn tên và ~161 nghìn model: mọi visual của ba lần tìm đo được dưới 3 s (xem mục 0), kể cả hãng Roche (3.475 sản phẩm) nhờ giới hạn Top 150 ở bảng "Sản phẩm" (không giới hạn: 21 s). Số liệu đo từng ô Model trên Desktop chưa có.
 4. **Drill-through**: trang 1 → trang ẩn đúng loại hàng + đơn vị (chủ dự án xác nhận bằng ảnh); thanh ngữ cảnh ghi "<loại hàng> · <đơn vị>"; **Quay lại về trang 1 giữ các ô tìm nhưng mất dòng đang chọn trong bảng** (lựa chọn dòng không được lưu qua việc đổi trang; mặc định của Power BI, không sửa được bằng cấu hình), nên biểu đồ về trạng thái "Chọn một dòng trong Danh mục đang rà"; mở trang 2 bằng nút header **không** còn bộ lọc loại hàng. Trường drill-through của trang ẩn là `Loại hàng hiển thị` + `base_unit`, không phải `ma_loai_hang` (đo: `ma_loai_hang` luôn là "(All)" vì bảng nguồn không chứa cột này).
 5. **Fit to width + trang cao**: cuộn dọc được trên Desktop (thanh cuộn dọc có trong ảnh chụp). Power BI Service chưa thử.
-6. Culture `vi-VN`: dùng được sau khi xóa `.pbi/cache.abf` một lần (file `definition/cultures/vi-VN.tmdl` do Desktop tạo); định dạng trong DAX `FORMAT` ra `1.031.433`, `16,2%`; hiển thị số của visual theo ngôn ngữ giao diện Desktop (ảnh cho thấy dấu phẩy ngăn nghìn).
-7. Culture `vi-VN` làm phép "chứa" của ô tìm bỏ sót khi chuỗi gõ cắt ngang chữ ghép: xem mục 17.
+6. **Culture mô hình là `en-US`** (11/12, quyết định ở `docs/project_context.md`): culture `vi-VN` làm ô tìm bỏ sót chữ ghép (mục 17). Đổi culture phải xóa `.pbi/cache.abf` và Refresh. Hệ quả đã chấp nhận: thứ tự sắp xếp chữ theo `en-US` ("Thành phố…" đứng trước "Tỉnh…", thứ tự đơn vị chai/con/cuộn và nhiều tên loại hàng đổi chỗ). Mọi `FORMAT` trong DAX ghi rõ `"vi-VN"`.
+7. **Định dạng số**: xem mục 18.
 
 ## 11. Cách kiểm số
 
@@ -483,14 +514,14 @@ Bảng "Từng lần trúng": bấm ··· trên bảng, Xuất dữ liệu. Gi�
 - Mỗi bảng chỉ nhóm theo cột của **một** bảng; cột từ bảng chiều khác lấy bằng measure (`MAXX ( fact, RELATED ( ... ) )`). Nhóm theo cột nhiều bảng chiều làm Power BI ghép chéo trước khi lọc (treo trên 10 phút). Ngoại lệ có chủ ý: bảng "Danh mục đang rà" (loại hàng × đơn vị gốc), chậm khoảng 6,8 s khi chưa chọn gì.
 - Measure giữ dòng của bảng nhóm theo `fact_id` phải rỗng với dòng ngoài bộ lọc (không dùng `COALESCE` trả chữ).
 - Trong CALCULATE, không đặt measure vào bộ lọc boolean; dùng `VAR`. Giá trị cột của bảng tạm cũng gán vào `VAR` trước.
-- Tránh `SELECTEDVALUE` trên cột tên 212 nghìn giá trị và `COUNTROWS`/`SELECTEDVALUE` trên `dim_loai_hang` ở mức sản phẩm (rất chậm). Các ô tìm dùng cột bản sao ẩn (`ten_tim_kiem`, `ten_tim_hang`, `model_tim_kiem`) để nhóm theo tên/model trong bảng không bị tính là "đang tìm".
+- Tránh `SELECTEDVALUE` trên cột tên 212 nghìn giá trị và `COUNTROWS`/`SELECTEDVALUE` trên `dim_loai_hang` ở mức sản phẩm (rất chậm). Các ô tìm dùng cột bản sao ẩn (`ten_tim_kiem`, `ten_tim_hang`, `model_tim_kiem`) để nhóm theo tên/model trong bảng không bị tính là "đang tìm"; chúng sao chép từ cột tìm kiếm của Gold (`ten_tim_kiem_gold`, `hang_tim_kiem`, `model_tim_kiem_gold`). `ten_tim_hang` để trống với `la_nhieu_hang`: bộ lọc cấp visual đặt trên ô tìm chỉ lọc danh sách gợi ý của ô, không lọc kết quả, nên phải loại ngay trong cột.
 - Khi chưa tìm gì không chạy truy vấn nặng trên 212 nghìn sản phẩm: `Phạm vi hợp lệ` rỗng thì mọi measure giá rỗng.
 - Top N của Power BI giữ các dòng đồng hạng: thêm measure ẩn cộng `khóa / 1e7` (`Điểm xếp hạng ...`) để chọn đúng N.
 - Bảng "Sản phẩm" giới hạn Top 150 theo số dòng đã đăng (measure ẩn rẻ), để không tính P25, trung vị cho hàng nghìn sản phẩm của một hãng lớn.
 - Số lần trúng "khi chưa chọn gì" là rỗng: không trộn mọi sản phẩm vào một trung vị.
 - Tên hiển thị nhà thầu: cột `dim_nha_thau[ten_hien_thi]` bỏ hình thức pháp nhân ở đầu tên theo một danh sách dùng chung (2.576/2.742 tên đổi; tên gốc giữ nguyên).
 
-- Cột tính trong mô hình (không nạp từ Gold): `fact[dong_sach]` (ẩn; giá bình thường, có đơn vị gốc, giá > 0), `fact[Cờ giá (diễn giải)]`; `dim_thoi_gian[Năm quý]`, `[Năm quý sắp xếp]`, `[Năm tháng sắp xếp]`, `[Quý ngắn]` (Q2/25), `[Tháng (đầu tháng)]` (ngày, hiển thị MM/yy); `dim_loai_hang[Loại hàng hiển thị]` (thêm mã khi tên trùng); `dim_san_pham[ten_tim_kiem]`, `[model_tim_kiem]`; `dim_hang[ten_tim_hang]`; `dim_nha_thau[ten_hien_thi]`.
+- Cột tính trong mô hình (không nạp từ Gold): `fact[dong_sach]` (ẩn; giá bình thường, có đơn vị gốc, giá > 0), `fact[Cờ giá (diễn giải)]`; `dim_thoi_gian[Năm quý]`, `[Năm quý sắp xếp]`, `[Năm tháng sắp xếp]`, `[Quý ngắn]` (Q2/25), `[Tháng (đầu tháng)]` (ngày, hiển thị MM/yy); `dim_loai_hang[Loại hàng hiển thị]` (thêm mã khi tên trùng); `dim_san_pham[ten_tim_kiem]`, `[model_tim_kiem]`; `dim_hang[ten_tim_hang]` (ba cột ô tìm); `dim_nha_thau[ten_hien_thi]`.
 
 ## 14. Việc còn lại
 
@@ -499,27 +530,23 @@ Bảng "Từng lần trúng": bấm ··· trên bảng, Xuất dữ liệu. Gi�
 - Vạch lỗi P25–P75 ở biểu đồ Q5 (hiện P25, P75 nằm trong tooltip; thêm thủ công: chọn biểu đồ, Analytics, Error bars).
 - Q6 theo từng sản phẩm (hiện đơn số lượng lớn so với nhỏ so trên cả loại hàng, chưa tách hãng và hệ máy).
 - Luật DE-LUOI lẫn dụng cụ kim loại: task v7 (trục vật liệu; xem cuối `reports/powerbi_check/dap_an.md`), chưa sửa.
-- Tên hãng, model, tên sản phẩm bẩn (ví dụ "- Hãng sản xuất: …", ô nhiều hãng, tên bị cắt): sửa ở Gold (task riêng về tên hiển thị); sau khi Gold có cột mới, chuyển cột sang Power BI bằng một việc riêng.
-- Input slicer phân biệt dấu: cần cột bỏ dấu (task Gold).
+- Nhóm hàng cấp 2 vẫn hiện mã N01–N09: Gold (lượt 11/12) chưa đưa tên Phụ lục 01 vào `dim_nhom_hang.nhom_cap_2`; sửa ở Gold, không đặt tên trong Power BI.
 - Quay lại từ trang ẩn mất dòng đang chọn ở trang 1: hành vi mặc định, ghi trong hướng dẫn người dùng.
 - Xuất Excel, Power BI Service, đo thời gian ô Model trên Desktop: chưa thử.
-- Ô tìm bỏ sót khi chuỗi gõ cắt ngang chữ ghép (mục 17): chờ chủ dự án chọn cách sửa; khối kiểm 11c đang LỆCH.
-- README (tiếng Anh) còn ghi Power BI là "Planned"; `docs/learning.md` chưa có mục Power BI (ngoài phạm vi sửa của việc này).
 
-### Việc cho Power BI sau task tên hiển thị v2 (07/12/2026; Claude Code làm, CHƯA làm: chờ Gold nạp bằng bản mới)
+### Việc cho Power BI sau task tên hiển thị v2: XONG (11/12)
 
-Gold mới (sau lượt `--only gold` do chủ dự án chạy tay) thêm 5 cột; mô hình Power BI hiện chưa nạp chúng và `powerbi/` không bị sửa bởi task Gold. Khi chủ dự án giao việc chuyển cột:
-- Nạp thêm: `dim_hang[la_nhieu_hang, hang_tim_kiem]`, `dim_san_pham[model_hien_thi, model_tim_kiem, ten_tim_kiem_gold]` (mục 2). `ten_hien_thi` của hai bảng vẫn là cột hiển thị (nay đã làm sạch).
-- Bảng sản phẩm: cột Model dùng `model_hien_thi`; `model_goc` đặt trong tooltip (giữ nguyên văn để truy vết).
-- Ba ô tìm trỏ vào cột tìm kiếm của Gold: Tên → `ten_tim_kiem_gold`, Hãng → `hang_tim_kiem`, Model → `model_tim_kiem`. Giữ nguyên tắc cột bản sao ẩn của mục 13 (nhóm theo tên/model trong bảng không bị tính là đang tìm), nên cột bản sao mới sao chép từ cột tìm kiếm Gold, không dùng trực tiếp cột Gold làm trục nhóm. Các cột này chữ thường, đã gồm bản bỏ dấu, nên gõ có dấu hay không dấu đều ra; chữ ghép (mục 17) vẫn là hạn chế của phép `SEARCH`, không do cột.
-- Biểu đồ giá theo hãng (Q5) và ô tìm Hãng: lọc `dim_hang[la_nhieu_hang] = FALSE` để ô nhiều hãng ("Nhiều hãng: A, B") không thành một hãng giả trong biểu đồ.
-- Sau khi chuyển cột, chạy lại `powerbi/tools/do_o_tim.py` (hụt ô tìm) và `kiem_dap_an.py`; số liệu giá không đổi, chỉ chữ hãng, model, tên đổi (danh sách khối ở `reports/display_names_v2/REPORT.md`).
+- [x] Nạp 5 cột mới (`la_nhieu_hang`, `hang_tim_kiem`, `model_hien_thi`, `model_tim_kiem`, `ten_tim_kiem_gold`) (mục 2).
+- [x] Bảng "Sản phẩm" dùng `model_hien_thi`; `model_goc` ở trang tooltip.
+- [x] Ba ô tìm trỏ vào cột tìm kiếm của Gold qua cột bản sao ẩn (mục 13).
+- [x] Biểu đồ giá theo hãng và ô tìm Hãng bỏ `la_nhieu_hang`.
+- [x] Chạy lại `do_o_tim.py` (mục 17) và `kiem_dap_an.py` (khối 5, 6b, 9, 11a–11f cập nhật theo cột và tên mới).
 
 ## 15. Trang "Tổng quan" (05/12/2026)
 
 Trang trả lời: thị trường mua sắm thiết bị y tế lớn thế nào, nhóm hàng nào chiếm nhiều, nguồn cung tập trung ở đâu, giá phân tán ra sao. Định nghĩa T1–T5 lấy từ `reports/tong_quan/REPORT.md` và `dap_an_tong_quan.sql`, **trừ giá trị ước tính** (quyết định 05/12). T6 không đặt lên trang.
 
-**Bộ lọc:** Năm và Nhóm hàng cấp 1 (dropdown), không đồng bộ sang trang khác. Năm áp cho thẻ số, T1, T2; T3–T5 dùng cửa sổ 36 tháng đến ngày mốc nên **không đổi theo Năm**. Hàng lọc cao 88 (yêu cầu ghi 72, bị cắt chữ khi đo thật), nên thẻ bắt đầu ở y 200.
+**Bộ lọc:** Năm và Nhóm hàng cấp 1 (dropdown), không đồng bộ sang trang khác. Năm áp cho thẻ số, T1, T2; T3–T5 dùng cửa sổ dài đến ngày mốc nên **không đổi theo Năm**, và tiêu đề ghi rõ "(N tháng đến ngày mốc)" với N lấy từ tham số `Cửa sổ dài (tháng)`. Hàng lọc cao 88 (yêu cầu ghi 72, bị cắt chữ khi đo thật), nên thẻ bắt đầu ở y 200.
 
 ### Tọa độ
 
@@ -540,7 +567,7 @@ Trang trả lời: thị trường mua sắm thiết bị y tế lớn thế nà
 | k_nt | card | 776 | 200 | 364 | 150 | 150 |
 | k_sp | card | 1156 | 200 | 364 | 150 | 150 |
 | k_gt | card | 1536 | 200 | 368 | 150 | 150 |
-| t1 | lineClusteredColumnComboChart | 16 | 366 | 1888 | 320 | 320 |
+| t1 | clusteredColumnChart | 16 | 366 | 1888 | 320 | 320 |
 | t2 | clusteredBarChart | 16 | 702 | 936 | 640 | 640 |
 | t3 | clusteredBarChart | 968 | 702 | 936 | 640 | 640 |
 | t4 | clusteredBarChart | 16 | 1358 | 936 | 320 | 304 |
@@ -551,8 +578,8 @@ Trang trả lời: thị trường mua sắm thiết bị y tế lớn thế nà
 
 | Visual | Nội dung | Measure |
 |---|---|---|
-| Thẻ | Lần trúng, Đơn vị mua, Nhà thầu, Sản phẩm định danh, Giá trị ước tính + "trên x% lần trúng đã kiểm giá" | `Lần trúng`, `Đơn vị mua (tổng quan)`, `Nhà thầu (tổng quan)`, `Sản phẩm định danh`, `Giá trị ước tính (tỷ đồng)`, `Dòng chữ tỷ lệ kiểm giá` |
-| T1 "Lần trúng và đơn vị mua theo tháng" | cột + đường (trục phụ) | `Lần trúng`, `Đơn vị mua (tổng quan)` |
+| Thẻ | Lần trúng, Đơn vị mua, Nhà thầu, Sản phẩm định danh, Giá trị ước tính + "trên x% lần trúng đã kiểm giá" | `Thẻ lần trúng (tổng quan)`, `Thẻ đơn vị mua (tổng quan)`, `Thẻ nhà thầu (tổng quan)`, `Thẻ sản phẩm định danh`, `Thẻ giá trị ước tính`, `Dòng chữ tỷ lệ kiểm giá` |
+| T1 "Lần trúng theo tháng" | một trục: cột lần trúng; đơn vị mua trong tooltip (11/12, bỏ trục phụ vì hai thang khác nhau làm đường và cột cắt nhau vô nghĩa) | `Lần trúng`; tooltip `Đơn vị mua (tổng quan)` |
 | T2 "Cơ cấu lần trúng theo nhóm hàng" | thanh ngang nhóm cấp 2; tooltip tỷ trọng và giá trị ước tính | `% lần trúng của nhóm hàng`, `% giá trị ước tính của nhóm hàng` |
 | T3 "Tập trung nguồn cung (HHI)" | HHI theo lần trúng, mốc 1.000 và 1.800; tooltip số nhà thầu, top 5 | `HHI lần trúng`, `Nhà thầu 36 tháng`, `Top 5 nhà thầu 36 tháng` |
 | T4 "Độ phân tán giá P75/P25" | trung vị tỷ số theo cặp (loại hàng, đơn vị gốc) và theo sản phẩm | `P75/P25 theo loại hàng`, `P75/P25 theo sản phẩm`, số cặp, số sản phẩm |
@@ -569,7 +596,7 @@ Trang trả lời: thị trường mua sắm thiết bị y tế lớn thế nà
 ### Giới hạn diễn giải
 
 - Giá trị chỉ tính trên dòng đã kiểm giá nên **thấp hơn tổng thật**. Lỗi quy mô ở dòng chưa định danh chưa có cờ bắt (ví dụ: một thông báo năm 2024 có dòng 1,7 triệu tỷ đồng).
-- **Năm 2023 không có dòng sạch nào** (175.880 dòng đều chưa định danh sản phẩm): chọn 2023 thì thẻ giá trị trống và ghi "trên 0,0%". Không so giá trị 2023 với các năm sau.
+- **Năm 2023 không có dòng sạch nào** (175.880 dòng đều chưa định danh sản phẩm): chọn 2023 thì thẻ giá trị ghi "—" kèm "trên 0,0%", thẻ sản phẩm định danh ghi 0. Không so giá trị 2023 với các năm sau.
 - Tỷ lệ đã kiểm giá khác nhau giữa các nhóm (khoảng 19% ở "Chưa phân loại" đến 56% ở "Khác"), nên tỷ trọng giá trị giữa các nhóm không so thẳng được.
 - Nhà thầu thường là nhà phân phối, không phải hãng sản xuất; không gộp nhà thầu cùng tập đoàn. HHI theo **số lần trúng**, không theo giá trị. Mốc 1.000 và 1.800 của Bộ Tư pháp Hoa Kỳ dùng cho thẩm định tập trung kinh tế, ở đây chỉ để tham chiếu.
 - T4 theo sản phẩm chỉ gồm sản phẩm có từ 10 dòng sạch. T5 là quan sát, không phải nhân quả; nhóm nước không phải phân nhóm theo Thông tư 57/2025.
@@ -585,7 +612,7 @@ Quét toàn bộ PBIP: trước khi sửa 746 chỗ (25 số liệu, gồm 23 kh
 |---|---|---|---|
 | Cửa sổ ngắn | 12 tháng | `Cửa sổ ngắn (tháng)` (cửa sổ "12 tháng liền trước" = 2 lần số này) | hộp giải thích trang 3; chú thích cuối trang 1; tên measure `Số dòng sạch 12 tháng`, `% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước`, `Dòng chữ thay đổi 12 tháng` |
 | Cửa sổ vừa | 24 tháng | `Cửa sổ vừa (tháng)` | hộp giải thích trang 3; tên measure `Số dòng sạch 24 tháng` |
-| Cửa sổ dài | 36 tháng | `Cửa sổ dài (tháng)` (cũng dùng cho 3 bảng `tq_*`) | hộp giải thích trang 3; phụ đề T3, T4, T5 và slicer Năm ở trang Tổng quan; tên measure `Số dòng sạch 36 tháng`, `Nhà thầu 36 tháng`, `Top 5 nhà thầu 36 tháng` |
+| Cửa sổ dài | 36 tháng | `Cửa sổ dài (tháng)` (cũng dùng cho 3 bảng `tq_*`) | hộp giải thích trang 3; tên measure `Số dòng sạch 36 tháng`, `Nhà thầu 36 tháng`, `Top 5 nhà thầu 36 tháng` |
 | Số dòng sạch tối thiểu | 3 | `Số dòng sạch tối thiểu` | hộp giải thích trang 3; chú thích biểu đồ quý và biểu đồ hãng ở trang 1 |
 | Độ tin cậy tốt | 10 dòng | `Ngưỡng độ tin cậy tốt (dòng sạch)` | |
 | Dòng sạch để tính phân tán | 10 | `Ngưỡng dòng sạch để tính phân tán` | phụ đề T4 |
@@ -602,29 +629,43 @@ Hộp giải thích trang 3 giữ chữ gõ sẵn (quyết định 07/12). Câu 
 
 **Hạn chế:** đổi một tham số mà không sửa cột bên phải thì chữ trên hình nói khác luật đang chạy. SQL đáp án viết luật độc lập (12/24/36, 3, 10, 30...), nên đổi tham số thì lệnh kiểm báo LỆCH cho đến khi SQL được sửa theo; đó là chủ ý. Ngoài ra Gold (`sql/gold/`) có ngưỡng riêng của nó, không đọc từ Power BI.
 
-## 17. Ô tìm và chữ ghép tiếng Việt (đo 07/12/2026, **chưa sửa**)
+## 17. Ô tìm và chữ ghép tiếng Việt (sửa 11/12/2026)
 
-Mô hình dùng culture `vi-VN`, coi `ch, gh, gi, kh, ng, nh, ph, qu, th, tr` là một đơn vị chữ. Phép "chứa" (`SEARCH`, `CONTAINSSTRING`, `FIND`) **không khớp khi chuỗi gõ bắt đầu hoặc kết thúc ở giữa một chữ ghép**: gõ `roc` không ra `Roche`, `ho` không ra `Cholesterol`, `roche` không ra `Petrochemical`. Gõ trọn từ (hai đầu là khoảng trắng hoặc hết chuỗi) thì không bị.
+**Lỗi (đo 07/12):** culture `vi-VN` coi `ch, gh, gi, kh, ng, nh, ph, qu, th, tr` là một đơn vị chữ, nên phép "chứa" (`SEARCH`, `CONTAINSSTRING`) không khớp khi chuỗi gõ bắt đầu hoặc kết thúc ở giữa một chữ ghép: gõ `roc` không ra `Roche`.
 
-Cách đo: `python powerbi/tools/do_o_tim.py` chạy 20 từ khóa ngắn của bộ đề kiểm thử và 20 hãng nhiều dòng nhất trên cả ba ô, so tập `product_key` giữa SQL `ILIKE` và `SEARCH`; kết quả từng truy vấn: `reports/powerbi_check/o_tim_hut.csv`. Phía Power BI là truy vấn dựng bằng `SEARCH`, **chưa phải truy vấn lấy từ log của text slicer**.
+**Cách sửa (chủ dự án chọn):** culture mô hình `en-US`, ô tìm trỏ vào cột tìm kiếm của Gold đã chuẩn hóa NFC. Thử trên bản sao ngày 07/12: `reports/powerbi_culture/REPORT.md`.
 
-| Ô | Sản phẩm hụt (cộng 40 truy vấn) | Truy vấn bị hụt |
+**Đo sau khi sửa (11/12, Gold mốc 05/12/2026):** `python powerbi/tools/do_o_tim.py` chạy 61 truy vấn (20 từ khóa, 20 hãng nhiều dòng nhất, 7 kiểu gõ dở, 13 truy vấn không dấu, 1 ca hai thẻ) trên cả ba ô, so tập `product_key` giữa SQL `ILIKE` trên cột tìm kiếm của Gold và `SEARCH` trên cột của mô hình. Kết quả từng truy vấn: `reports/powerbi_check/o_tim_hut.csv`.
+
+| Ô | Sản phẩm SQL (cộng 61 truy vấn) | Power BI | Hụt | Thừa |
+|---|---|---|---|---|
+| Tên | 128.171 | 128.172 | **0** | 1 |
+| Hãng | 78.079 | 78.079 | **0** | 0 |
+| Model | 9.782 | 9.782 | **0** | 0 |
+
+Một sản phẩm "thừa" (`roc`, ô Tên): tên có gạch nối ẩn (U+00AD) giữa "micro" và "catheter"; `en-US` bỏ qua ký tự này nên khớp, `ILIKE` thì không. Giữ nguyên.
+
+Phía Power BI vẫn là truy vấn dựng bằng `SEARCH`, **chưa phải truy vấn lấy từ log của text slicer**.
+
+### Nhiều thẻ trong một ô (11/12)
+
+Gõ một chuỗi rồi nhấn Enter tạo một thẻ; gõ tiếp tạo thẻ thứ hai. Cách nối thẻ đặt ở thiết lập của từng text slicer (`filterMode`):
+
+| Ô | Thiết lập | Nghĩa | Lý do |
+|---|---|---|---|
+| Tên | Contains all (`Filter_Contains_All`) | VÀ: tên phải chứa mọi thẻ | Tên dùng để **thu hẹp**: "hiệu chuẩn" rồi "cea" ra chất hiệu chuẩn của CEA |
+| Hãng | Contains any (`Filter_Contains_Any`) | HOẶC: khớp một thẻ là đủ | Hãng dùng để **liệt kê**: hai thẻ là xem cả hai hãng |
+| Model | Contains any (`Filter_Contains_Any`) | HOẶC | Model dùng để **liệt kê** nhiều mã cần tra |
+
+Giữa các ô với nhau là VÀ. Đáp án SQL của ô Tên là `ILIKE` từng thẻ nối bằng `AND`; của ô Hãng và Model nối bằng `OR`. Phép kiểm: khối 5b trong `kiem_tra_dap_an.dax` và `dap_an_tim_kiem.sql` (hai thẻ "hiệu chuẩn" + "cea"), và một ca "nhiều thẻ" trong `do_o_tim.py`. Hai phép kiểm này dựng lại điều kiện bằng `SEARCH`, không đọc thiết lập của slicer; thiết lập được đọc trong `visual.json`. Chạy 11/12 sau khi đổi: 28/28 khối KHỚP; ca hai thẻ khớp SQL ở cả ba ô (Tên 48, Hãng 76, Model 102 sản phẩm).
+
+## 18. Định dạng số (11/12)
+
+Mục tiêu cho ảnh trong báo cáo: một kiểu tiếng Việt (dấu chấm ngăn nghìn, dấu phẩy thập phân). Có hai nguồn định dạng:
+
+| Chỗ hiện số | Theo đâu | Cách giữ kiểu Việt |
 |---|---|---|
-| Tên | 34 / 12.533 | `ast` 34 (ví dụ "Gastrin") |
-| Hãng | 178 / 27.781 | `ast` 178 (ví dụ "Astra Biotech") |
-| Model | 20 / 1.871 | `ast` 16, `hdl` 4 |
+| Chữ dựng bằng DAX (thẻ ở thư mục `7 Chữ trên thẻ`, dòng tiêu đề dữ liệu, dòng thay đổi trung vị, dòng tỷ lệ kiểm giá) | locale ghi trong `FORMAT` | ghi `"vi-VN"` |
+| Số của visual (bảng, trục, nhãn, tooltip, thẻ số của trang chất lượng) | thiết lập vùng của Windows trên máy mở Desktop | Windows Settings → Time & Language → Region → Regional format → **Vietnamese (Vietnam)**, rồi đóng và mở lại Desktop |
 
-Toàn bộ chỗ hụt do chữ ghép; 20 tên hãng gõ đầy đủ không hụt. **Ngoài bộ 40:** gõ dở tên của 20 hãng đó thì `Roc` (Roche Diagnostics), `Nin` (Ningbo), `Chỉ p`, `Nam K`, `Tanap` không hiện hãng.
-
-Chiều ngược lại, Power BI ra **nhiều hơn** `ILIKE` ở một số từ khóa tiếng Việt có dấu: Gold còn tên lưu Unicode không phải dạng NFC (`docs/data_rules.md`, mục Giới hạn nguồn dữ liệu). Chuẩn hóa NFC rồi `ILIKE` ra đúng bằng Power BI.
-
-Hướng sửa (chưa áp):
-
-| Hướng | Được | Mất / chưa biết |
-|---|---|---|
-| A. Đổi culture hoặc collation của mô hình sang loại không có chữ ghép (ví dụ `en-US`) | khớp mọi vị trí (mới thử bằng bộ so sánh của .NET, **chưa thử trên engine**) | thứ tự sắp xếp tên khác tiếng Việt (ví dụ "Thành phố …" lên trước "Tỉnh …"); kết quả `FORMAT` và định dạng số có thể đổi; chưa rõ Desktop có đổi collation của mô hình đã dựng không. Phải thử trên bản sao |
-| B. Cột tìm ẩn = tên gốc + một bản chèn U+034F giữa các chữ ghép | giữ `vi-VN`, thứ tự và định dạng; thử trên engine: `roc` 40 → 212 hãng, đủ như SQL | không đủ: chuỗi vừa cắt một chữ ghép vừa chứa nguyên một chữ ghép khác vẫn hụt (`roche` 151/162, `hanh` 1/48); ba cột tìm dài gấp đôi, Refresh lâu hơn |
-| C. Giữ nguyên, ghi "gõ trọn từ" trong placeholder | không rủi ro | lỗi còn đó; gõ dở tên hãng lớn có thể không ra |
-
-`FIND` trên chuỗi đã hạ chữ thường **không** sửa được (cũng theo culture). Chỉ chèn ký tự vô hình mà không giữ bản gốc cũng không được (`roc` ra thì `roche` mất).
-
+Microsoft Learn (trang "Supported languages and countries/regions for Power BI") ghi Desktop lấy định dạng số và ngày mặc định từ thiết lập Region của Windows. Culture của mô hình và "Locale for import" không quyết định số hiển thị. **Giới hạn:** trên Power BI Service, số của visual theo ngôn ngữ của người xem (trình duyệt hoặc thiết lập hồ sơ), còn chữ dựng bằng DAX luôn kiểu Việt, nên người xem dùng tiếng Anh sẽ thấy lẫn hai kiểu. Trang tìm trên Service chưa thử.

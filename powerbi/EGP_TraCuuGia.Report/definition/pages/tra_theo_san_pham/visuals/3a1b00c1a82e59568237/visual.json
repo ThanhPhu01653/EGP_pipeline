@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Số lần trúng"
+                  "Property": "Thẻ số lần trúng"
                 }
               },
-              "queryRef": "_Measures.Số lần trúng",
-              "nativeQueryRef": "Số lần trúng"
+              "queryRef": "_Measures.Thẻ số lần trúng",
+              "nativeQueryRef": "Thẻ số lần trúng"
             }
           ]
         }
@@ -100,58 +100,6 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "co_so_lieu_k_lan",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Thẻ có số liệu"
-          }
-        },
-        "type": "Advanced",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "m",
-              "Entity": "_Measures",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "Comparison": {
-                  "ComparisonKind": 0,
-                  "Left": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Source": "m"
-                        }
-                      },
-                      "Property": "Thẻ có số liệu"
-                    }
-                  },
-                  "Right": {
-                    "Literal": {
-                      "Value": "1L"
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      }
-    ]
   },
   "annotations": [
     {

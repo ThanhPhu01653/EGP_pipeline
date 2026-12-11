@@ -69,7 +69,7 @@ FROM dw GROUP BY g ORDER BY 1;
 -- @khoi 6b: Q5, Đè lưỡi (DE-LUOI) / cái theo hãng
 
 WITH /*MOC*/ d AS (
-  SELECT h.ten_hien_thi AS g, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia
+  SELECT h.ten_hien_thi AS g, h.la_nhieu_hang AS nhieu, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia
   FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) JOIN gold.dim_loai_hang l ON l.loai_hang_key = p.loai_hang_key
   JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key JOIN gold.dim_hang h ON h.manufacturer_id = f.manufacturer_id CROSS JOIN moc
   WHERE l.ma_loai_hang = 'DE-LUOI' AND f.base_unit = 'cái' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
@@ -80,7 +80,7 @@ SELECT g AS k_nhom, (SELECT cs FROM w) AS cua_so, COUNT(*) AS n_nhom,
        CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.25) WITHIN GROUP (ORDER BY gia) END AS p25, CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) END AS trung_vi,
        CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.75) WITHIN GROUP (ORDER BY gia) END AS p75,
        CASE WHEN COUNT(*) >= 3 THEN percentile_cont(0.5) WITHIN GROUP (ORDER BY gia) / (SELECT tv FROM chung) - 1 END AS chenh_so_voi_chung
-FROM dw GROUP BY g ORDER BY 1;
+FROM dw WHERE NOT nhieu GROUP BY g ORDER BY 1;
 
 -- @khoi 6c: Q5, Đè lưỡi (DE-LUOI) / cái theo nhóm nước sản xuất
 

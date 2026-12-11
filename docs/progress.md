@@ -22,6 +22,17 @@ Chỉ giữ các mục từ 23/10/2026. Các mục trước đó: [`docs/archive
 - **Graph**: refresh 06/12 tối sau v7 (thêm hai module vào pipeline): 661 node, 1.419 cạnh, 28 cộng đồng (`graphify extract ./src --code-only --out ./graphify-out`, tăng dần: 4 file đổi, 22 file giữ); phản ánh `loai_hang_gia`, `loai_hang_hua`, `drop_price_mismatches`, `Hay`, `acc_regex`.; refresh lại 07/12 sau tên hiển thị v2 (thêm `display_clean`): **727 node, 1.566 cạnh, 36 cộng đồng** (tăng dần: 2 file đổi, 25 file giữ; `GRAPH_REPORT.md` chưa tạo lại)
 - **Bản trạng thái 29/11 đầy đủ** nằm ở mục "Trạng thái cũ đã lưu" ngay bên dưới.
 
+## Nhật ký 2026-12-11: Power BI sang cột tên mới, sửa ô tìm, sửa trang Tổng quan
+
+- **Điều kiện**: Gold lượt `20261211_144547` (chỉ Gold) `passed_swapped`, 44 điều kiện, 0 lỗi (`reports/gold_load/reconcile_20261211_144550.json`); Silver `20261206_022532_261903`, 1.037.255 dòng; cột hiển thị và tìm kiếm đã NFC.
+- **Việc làm** (`powerbi/`): nạp 5 cột mới; ba cột ô tìm sao chép từ cột tìm kiếm Gold; bảng Sản phẩm dùng `model_hien_thi`, `model_goc` ở trang tooltip ẩn; biểu đồ và ô tìm Hãng bỏ `la_nhieu_hang`; culture `en-US`; 17 measure chữ (thẻ không còn "(Blank)", tiêu đề lấy số tháng từ tham số), bỏ 2 measure lọc thẻ; biểu đồ theo tháng còn một trục. `README.md`, `docs/learning.md` (mục 4.2), `docs/powerbi_guide.md`, `docs/project_context.md`.
+- **Kiểm (chạy thật trên Desktop)**: DMV 0 lỗi (145 measure, 139 cột); `python powerbi/tools/kiem_dap_an.py` 28/28 khối KHỚP (`reports/powerbi_check/ket_qua_kiem_20261211_1608.md`, lượt sau khi đổi ô Tên); `python powerbi/tools/do_o_tim.py` 61 truy vấn x 3 ô: hụt 0, thừa 1 do gạch nối ẩn (`reports/powerbi_check/o_tim_hut.csv`); `kiem_bo_cuc.py` 0 LỖI.
+- **Đổi ca kiểm**: khối 9 chọn loại hàng theo mã (tên hiển thị đã đổi ở Gold); khối 5, 11a-11c so với cột tìm kiếm Gold; 6b, 9 bỏ giá trị nhiều hãng; 11d-11f kiểm chữ trên thẻ thay cho measure lọc thẻ.
+- **Sau đó (cùng ngày)**: chủ dự án đổi ô Tên sang Contains all (Hãng, Model giữ Contains any); thêm khối kiểm 5b và ca nhiều thẻ trong `do_o_tim.py` (SQL: ô Tên nối `AND`); bỏ số tháng gõ tay ở ba chú thích trang Tổng quan; định dạng vùng Windows đã là vi-VN. Sau đó chạy lại `kiem_dap_an.py` và `do_o_tim.py` trên Desktop (số ở dòng Kiểm); 151 file đúng lược đồ, `kiem_bo_cuc.py` 0 LỖI.
+- **Soát hình**: chủ dự án chụp các trang và tự sửa trang chất lượng (bảng lịch sử và biểu đồ cờ giá xếp dọc, rộng 1888) để hết bị cắt chữ; đã gỡ lựa chọn lọc lưu nhầm (ô Tên, trang drill-through), làm tròn vị trí; `kiem_bo_cuc.py` 0 LỖI. Để lại: chữ "đơn vị", "tháng" còn hiện dưới thẻ trống.
+- **Chưa giải quyết**: nhóm hàng cấp 2 còn mã N01-N09 (Gold chưa đưa tên Phụ lục 01); bảng Key numbers của `README.md` còn là số lượt Gold 15/11, cần cập nhật riêng.
+- **Bước tiếp theo**: commit; sau lượt chốt 13/12 cập nhật một lần bảng Key numbers và câu trạng thái trong `README.md` cùng `docs/report_facts.md`. Bộ test chuẩn chưa chạy đủ trong phiên này (thiếu `pyarrow`, `duckdb` ở Python hệ thống).
+
 ## Nhật ký 2026-12-08: chuẩn hóa NFC (task `task_0812_chuan_hoa_nfc.md`)
 
 - **Việc làm**: `display_clean.to_nfc` (một hàm), `display_clean.fold_plain` (bản bỏ dấu từ chuỗi NFC, bỏ dấu rời đứng một mình), `gold_load.normalize_display_columns` (ép NFC bước cuối, cột liệt kê ở `NFC_COLUMNS`), 2 điều kiện đối chiếu mới; 8 test mới (`NfcTests`).

@@ -145,6 +145,32 @@ SELECTCOLUMNS (
     "p75", [x_p75]
 )
 
+// @khoi 5b ô Tên hai thẻ "hiệu chuẩn" và "cea" (Contains all: một chuỗi tìm phải chứa cả hai), mỗi đơn vị gốc một dòng
+EVALUATE
+SELECTCOLUMNS (
+    SUMMARIZECOLUMNS (
+        fact[base_unit],
+        FILTER ( VALUES ( dim_san_pham[ten_tim_kiem] ), SEARCH ( "hiệu chuẩn", dim_san_pham[ten_tim_kiem], 1, 0 ) >= 1 && SEARCH ( "cea", dim_san_pham[ten_tim_kiem], 1, 0 ) >= 1 ),
+        "x_cs", [Cửa sổ đã dùng],
+        "x_n", [Số lần trúng],
+        "x_sp", [Số sản phẩm],
+        "x_dvm", [Số đơn vị mua],
+        "x_nt", [Số nhà thầu],
+        "x_p25", [P25],
+        "x_tv", [Trung vị],
+        "x_p75", [P75]
+    ),
+    "k_dv", fact[base_unit],
+    "cua_so", [x_cs],
+    "n_dong", [x_n],
+    "n_sp", [x_sp],
+    "n_dvm", [x_dvm],
+    "n_nt", [x_nt],
+    "p25", [x_p25],
+    "trung_vi", [x_tv],
+    "p75", [x_p75]
+)
+
 // @khoi 6 Q5: Cholesterol / ml theo nhóm nước sản xuất
 EVALUATE
 VAR _cs = CALCULATE ( [Cửa sổ của loại hàng], TREATAS ( { ( "SH.CHOL.THUOC_THU", "ml" ) }, dim_loai_hang[ma_loai_hang], fact[base_unit] ) )
@@ -175,6 +201,7 @@ RETURN
     SELECTCOLUMNS (
         SUMMARIZECOLUMNS (
             dim_hang[ten_hien_thi],
+            TREATAS ( { FALSE () }, dim_hang[la_nhieu_hang] ),
             TREATAS ( { ( "DE-LUOI", "cái" ) }, dim_loai_hang[ma_loai_hang], fact[base_unit] ),
             "x_n", [Số lần trúng của nhóm],
             "x_p25", [P25 nhóm],
@@ -246,12 +273,12 @@ SELECTCOLUMNS (
     "pct_lon_so_voi_nho", [x_b]
 )
 
-// @khoi 9 Top 10 nhà thầu và Top 10 hãng phải trả đúng 10 dòng dù có đồng hạng (LDL-Cholesterol / ml)
+// @khoi 9 Top 10 nhà thầu và Top 10 hãng phải trả đúng 10 dòng dù có đồng hạng (SH.LDL.THUOC_THU / ml; chọn theo mã vì tên loại hàng có thể đổi)
 EVALUATE
-VAR _f1 = TREATAS ( { "Thuốc thử LDL-Cholesterol" }, dim_loai_hang[Loại hàng hiển thị] )
+VAR _f1 = TREATAS ( { "SH.LDL.THUOC_THU" }, dim_loai_hang[ma_loai_hang] )
 VAR _f2 = TREATAS ( { "ml" }, fact[base_unit] )
 VAR _nt = TOPN ( 10, SUMMARIZECOLUMNS ( dim_nha_thau[ten_hien_thi], _f1, _f2, "d", [Điểm xếp hạng nhà thầu] ), [d], DESC )
-VAR _hang = TOPN ( 10, SUMMARIZECOLUMNS ( dim_hang[ten_hien_thi], _f1, _f2, "d", [Điểm xếp hạng hãng] ), [d], DESC )
+VAR _hang = TOPN ( 10, SUMMARIZECOLUMNS ( dim_hang[ten_hien_thi], TREATAS ( { FALSE () }, dim_hang[la_nhieu_hang] ), _f1, _f2, "d", [Điểm xếp hạng hãng] ), [d], DESC )
 RETURN
     ROW ( "top_nha_thau", COUNTROWS ( _nt ), "top_hang", COUNTROWS ( _hang ) )
 
@@ -348,7 +375,10 @@ ROW (
     "pham_vi", [Phạm vi hợp lệ],
     "so_lan_trung", [Số lần trúng],
     "ly_do", [Lý do trống (tra theo sản phẩm)],
-    "thong_bao_bieu_do", [Thông báo biểu đồ (tra theo sản phẩm)]
+    "thong_bao_bieu_do", [Thông báo biểu đồ (tra theo sản phẩm)],
+    "the_so_lan", [Thẻ số lần trúng],
+    "the_p25", [Thẻ P25],
+    "cau_nhac", [Câu nhắc ở hàng thẻ (tra theo sản phẩm)]
 )
 
 // @khoi 11e hành vi: ba ô tìm không lọc lẫn nhau nên có thể chọn tổ hợp không tồn tại (tên túi đựng nước tiểu + model 09175130190)
@@ -361,7 +391,10 @@ RETURN
         "to_hop_ly_do", CALCULATE ( [Lý do trống (tra theo sản phẩm)], _ten, _model ),
         "to_hop_thong_bao", CALCULATE ( [Thông báo biểu đồ (tra theo sản phẩm)], _ten, _model ),
         "chi_model_ly_do", CALCULATE ( [Lý do trống (tra theo sản phẩm)], _model ),
-        "chi_model_thong_bao", CALCULATE ( [Thông báo biểu đồ (tra theo sản phẩm)], _model )
+        "chi_model_thong_bao", CALCULATE ( [Thông báo biểu đồ (tra theo sản phẩm)], _model ),
+        "to_hop_the_so_lan", CALCULATE ( [Thẻ số lần trúng], _ten, _model ),
+        "to_hop_the_p25", CALCULATE ( [Thẻ P25], _ten, _model ),
+        "to_hop_cau_nhac", CALCULATE ( [Câu nhắc ở hàng thẻ (tra theo sản phẩm)], _ten, _model )
     )
 
 // @khoi 11f hành vi: các lý do trống ở trang Tra giá theo loại hàng
@@ -371,11 +404,14 @@ RETURN
     ROW (
         "chua_chon_ly_do", [Lý do trống (tra theo loại hàng)],
         "ngu_canh_chua_chon", [Ngữ cảnh loại hàng],
-        "the_co_so_lieu_chua_chon", [Thẻ có số liệu],
+        "the_so_lan_chua_chon", [Thẻ số lần trúng],
+        "cau_nhac_chua_chon", [Câu nhắc ở hàng thẻ (tra theo loại hàng)],
         "go_cholesterol_ly_do", CALCULATE ( [Lý do trống (tra theo loại hàng)], _go ),
         "da_chon_ly_do", CALCULATE ( [Lý do trống (tra theo loại hàng)], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml" ),
-        "da_chon_the_co_so_lieu", CALCULATE ( [Thẻ có số liệu], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml" ),
-        "to_hop_khong_co_dong", CALCULATE ( [Lý do trống (tra theo loại hàng)], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "cái" )
+        "da_chon_co_so_tren_the", CALCULATE ( IF ( [Thẻ số lần trúng] <> "" && [Thẻ số lần trúng] <> "0", 1, 0 ), dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "ml" ),
+        "to_hop_khong_co_dong", CALCULATE ( [Lý do trống (tra theo loại hàng)], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "cái" ),
+        "khong_co_dong_the_so_lan", CALCULATE ( [Thẻ số lần trúng], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "cái" ),
+        "khong_co_dong_the_p25", CALCULATE ( [Thẻ P25], dim_loai_hang[ma_loai_hang] = "SH.CHOL.THUOC_THU", fact[base_unit] = "cái" )
     )
 
 // @khoi 11g loại hàng nhiều đơn vị gốc (GT.KHAM): đơn vị tự chọn là đơn vị nhiều dòng sạch nhất, giá tính trong đơn vị đó

@@ -44,7 +44,7 @@ WITH /*MOC*/ d AS (
   SELECT f.base_unit, f.product_key, f.buyer_key, f.contractor_key, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia
   FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) 
   JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key CROSS JOIN moc
-  WHERE p.model_goc ILIKE '%09175130190%' AND f.base_unit = 'hộp' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+  WHERE p.model_tim_kiem ILIKE '%09175130190%' AND f.base_unit = 'hộp' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
 c AS (SELECT base_unit, COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') AS n12, COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months') AS n24 FROM d GROUP BY 1),
 w AS (SELECT base_unit, CASE WHEN n12 >= 3 THEN 12 WHEN n24 >= 3 THEN 24 ELSE 36 END AS cs FROM c)
 SELECT w.base_unit AS k_dv, w.cs AS cua_so, COUNT(*) AS n_dong, COUNT(DISTINCT d.product_key) FILTER (WHERE d.product_key <> -1) AS n_sp,
@@ -59,7 +59,7 @@ WITH /*MOC*/ d AS (
   SELECT f.base_unit, f.product_key, f.buyer_key, f.contractor_key, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia
   FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) 
   JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key CROSS JOIN moc
-  WHERE p.model_goc ILIKE '%09175130190%' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+  WHERE p.model_tim_kiem ILIKE '%09175130190%' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
 c AS (SELECT base_unit, COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') AS n12, COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months') AS n24 FROM d GROUP BY 1),
 w AS (SELECT base_unit, CASE WHEN n12 >= 3 THEN 12 WHEN n24 >= 3 THEN 24 ELSE 36 END AS cs FROM c)
 SELECT w.base_unit AS k_dv, w.cs AS cua_so, COUNT(*) AS n_dong, COUNT(DISTINCT d.product_key) FILTER (WHERE d.product_key <> -1) AS n_sp,
@@ -68,13 +68,13 @@ SELECT w.base_unit AS k_dv, w.cs AS cua_so, COUNT(*) AS n_dong, COUNT(DISTINCT d
 FROM w JOIN d ON d.base_unit = w.base_unit AND d.ngay >= d.ngay_moc - (w.cs || ' months')::interval
 GROUP BY 1, 2 ORDER BY 1;
 
--- @khoi 11c: ô tìm theo hãng chứa 'roche', mỗi đơn vị gốc một dòng. ILIKE là đáp án đúng theo nghĩa 'chứa chuỗi'; DAX SEARCH culture vi-VN không bắt chuỗi bắt đầu giữa chữ ghép (ví dụ 'Petrochemical') nên khối này đang LỆCH, xem docs/powerbi_guide.md
+-- @khoi 11c: ô tìm theo hãng chứa 'roche', mỗi đơn vị gốc một dòng; bỏ giá trị ghép nhiều hãng như ô tìm
 
 WITH /*MOC*/ d AS (
   SELECT f.base_unit, f.product_key, f.buyer_key, f.contractor_key, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia
   FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) JOIN gold.dim_hang h ON h.manufacturer_id = f.manufacturer_id
   JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key CROSS JOIN moc
-  WHERE h.ten_hien_thi ILIKE '%roche%' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+  WHERE h.hang_tim_kiem ILIKE '%roche%' AND NOT h.la_nhieu_hang AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
 c AS (SELECT base_unit, COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') AS n12, COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months') AS n24 FROM d GROUP BY 1),
 w AS (SELECT base_unit, CASE WHEN n12 >= 3 THEN 12 WHEN n24 >= 3 THEN 24 ELSE 36 END AS cs FROM c)
 SELECT w.base_unit AS k_dv, w.cs AS cua_so, COUNT(*) AS n_dong, COUNT(DISTINCT d.product_key) FILTER (WHERE d.product_key <> -1) AS n_sp,

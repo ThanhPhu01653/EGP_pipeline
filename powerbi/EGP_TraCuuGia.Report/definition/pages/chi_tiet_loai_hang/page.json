@@ -5,42 +5,6 @@
   "displayOption": "FitToWidth",
   "height": 1792,
   "width": 1920,
-  "pageBinding": {
-    "name": "b546193886535613ad45",
-    "type": "Drillthrough",
-    "parameters": [
-      {
-        "name": "p_chi_tiet_loai_hang_0",
-        "boundFilter": "f_chi_tiet_loai_hang_0",
-        "fieldExpr": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_loai_hang"
-              }
-            },
-            "Property": "Loại hàng hiển thị"
-          }
-        }
-      },
-      {
-        "name": "p_chi_tiet_loai_hang_1",
-        "boundFilter": "f_chi_tiet_loai_hang_1",
-        "fieldExpr": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "fact"
-              }
-            },
-            "Property": "base_unit"
-          }
-        }
-      }
-    ]
-  },
-  "type": "Drillthrough",
-  "visibility": "HiddenInViewMode",
   "filterConfig": {
     "filters": [
       {
@@ -75,6 +39,42 @@
       }
     ]
   },
+  "pageBinding": {
+    "name": "b546193886535613ad45",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "p_chi_tiet_loai_hang_0",
+        "boundFilter": "f_chi_tiet_loai_hang_0",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_loai_hang"
+              }
+            },
+            "Property": "Loại hàng hiển thị"
+          }
+        }
+      },
+      {
+        "name": "p_chi_tiet_loai_hang_1",
+        "boundFilter": "f_chi_tiet_loai_hang_1",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact"
+              }
+            },
+            "Property": "base_unit"
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
+  "type": "Drillthrough",
   "visualInteractions": [
     {
       "source": "17faf796ff1e53d2b552",

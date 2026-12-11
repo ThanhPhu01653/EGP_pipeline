@@ -24,7 +24,7 @@ Silver  data/silver/equipments/  (Parquet theo chunk + CSV preview; ĐÃ ĐÓNG:
 Gold  PostgreSQL 18.6 trên Windows (database egp_gold):  gold_staging --đối chiếu đạt--> đổi tên thành gold
    |  [code đã viết, đã chạy mẫu 5 và 24 file Silver; CHƯA nạp đầy đủ, TẠM HOÃN chờ chẩn đoán comparison_key]
    v
-Phân tích / dashboard: Power BI Desktop đọc từ PostgreSQL, bấm Refresh bằng tay (D10)   [CHƯA làm]
+Phân tích / dashboard: Power BI Desktop đọc từ PostgreSQL, bấm Refresh bằng tay (D10)   [ĐÃ dựng, mục 4.2]
 ```
 
 Nơi chạy (đã duyệt 8/11, `docs/gold_design.md` mục "Vận hành định kỳ"): pipeline dự định chạy trên **Windows** (`.venv` trong repo, Task Scheduler gọi `scripts/run_pipeline.ps1` → `src/run_pipeline.py`, đã viết 29/11 và chạy thật trên Windows tối 29/11); **Docker chỉ để cô lập công cụ AI hỗ trợ lập trình (Hermes)**, không phải môi trường chạy dự án. Thực tế: từ 29/11 pipeline (crawl, Silver, Gold) đã chạy bằng `.venv` trên Windows hai lượt; sandbox Docker chỉ chạy thử và kiểm (ví dụ `gold_load.py --sample` tới PostgreSQL trên Windows qua `host.docker.internal`).
@@ -62,10 +62,13 @@ Ví dụ đời thường cho cả luồng: kho hàng siêu thị. Xe tải ch�
 | Tầng loại hàng: luật nháp, mô phỏng, mẫu soát, đối chiếu `vidu.xlsx` (23/11) | **Đã soạn và mô phỏng chỉ đọc; chờ chủ dự án duyệt**; bản nháp đã được thay bằng v2 (mục 5.14) | Mục 5.13 | `reports/loai_hang_v1/REPORT.md`, `config/loai_hang_rules_draft.csv`, `tests/test_loai_hang_rules.py` |
 | Loại hàng v2 vào Gold: họ hàng + trục thuộc tính, tên hiển thị, nhóm nước sản xuất, công cụ rà danh mục (23/11) | **Đã viết, chạy mẫu `--sample 24` (42/42), 317 test OK; Gold đã nạp lúc 18:37 bằng mã v2 (33/33); v3 sửa tiếp ở mục 5.16** | Mục 5.14 | `src/loai_hang.py`, `src/display_names.py`, `sql/gold/03_loai_hang.sql`, `config/loai_hang_*.csv`, `reports/loai_hang_v1/REPORT_v2.md`, `reports/tra_danh_muc/check_quotes.py` |
 | Loại hàng v3: danh từ đầu, mã Latin có dấu, combo, vai trò, tên hiển thị (23/11) | **Đã viết, 339 test, `--sample 24` 42/42; chưa nạp Gold đầy đủ; chưa duyệt** | Mục 5.16 | `src/loai_hang.py`, `src/display_names.py`, `config/loai_hang_{tu_mo_dau,dau_danh_tu,tu_viet}.csv`, `reports/loai_hang_v1/REPORT_v3.md` |
+| Loại hàng v7: luật lệch giá, ràng buộc "tên hứa thì luật đòi", khớp cụm dài nhất, mục `acc:` (06/12) | **Đã viết, 448 test, `--sample 24` 34/34; số đo trên toàn Silver 06/12 bằng DuckDB; chưa nạp Gold đầy đủ; nhãn AI chưa duyệt** | Mục 5.22 | `reports/loai_hang_v1/REPORT_v7.md`, `src/loai_hang_gia.py`, `src/loai_hang_hua.py`, `tests/test_loai_hang_v7.py` |
+| Tên hiển thị v2: hãng, model, tên sản phẩm; ba dạng gốc/hiển thị/tìm kiếm (07/12) | **Đã viết, 498 test, `--sample 24` 42/42; số đo trên toàn Silver 06/12 bằng DuckDB; chưa nạp Gold đầy đủ; nhãn AI chưa duyệt** | Mục 5.23 | `reports/display_names_v2/REPORT.md`, `src/display_clean.py`, `tests/test_display_clean.py` |
 | Khảo sát định hướng bệnh viện (danh mục, độ tin cậy giá theo nhóm, xuất xứ, crawler; 17/11) | **Đã đo chỉ đọc**; chưa quyết thiết kế | Mục 5.10 | `reports/hospital_orientation/REPORT.md` |
 | Tầng 3 giá: `price_flag`, `mv_gia_san_pham`, view `v_tra_cuu_gia` | **Đã viết và ĐÃ NẠP ĐẦY ĐỦ** (22/22; `price_flag` không còn NULL, `v_tra_cuu_gia` 206.205 dòng); `nhom_phan_tan` chưa làm | Mục 5.9 | `sql/gold/02_tang3.sql`, `reports/tang3/` |
 | `etl.etl_run_log`, `run_pipeline.py`, `scripts/run_pipeline.ps1` | **Đã viết và chạy thật trên Windows 29/11** (404 test; hai lượt `success`); chưa có lượt do lịch tự kích hoạt | Mục 5.19 | `src/run_pipeline.py`, `sql/gold/04_etl_run_log.sql`, `reports/run_pipeline/REPORT.md` |
-| Đăng ký Task Scheduler, dashboard Power BI, trang hỗ trợ lập giá gói thầu | **Chưa làm**; hạn nộp cuối 12/2026 | Mục 3.7 | `docs/gold_design.md`, `docs/gold_setup.md` mục 3c |
+| Dashboard Power BI (5 trang) | **Đã dựng và kiểm trên Gold 11/12** (đối chiếu SQL 28/28 khối); làm mới bằng tay | Mục 4.2 | `docs/powerbi_guide.md`, `reports/powerbi_check/` |
+| Đăng ký Task Scheduler, trang hỗ trợ lập giá gói thầu | **Chưa làm**; hạn nộp cuối 12/2026 | Mục 3.7 | `docs/gold_design.md`, `docs/gold_setup.md` mục 3c |
 | Contracts Silver, OLAP | Kế hoạch | Mục 4 | `docs/project_context.md` |
 
 ### Chưa có bằng chứng / biết là hạn chế
@@ -316,7 +319,7 @@ Mục này giải thích phần đã làm; thiết kế đầy đủ nằm ở [
 | `config/reference/tinh_cu_moi.csv` | Đã sinh bằng script, 105 cặp (mã, tên), 0 cặp trống | Mã 411 do chủ dự án duyệt 9/11; các dòng còn lại khớp theo tên, chưa có ghi nhận soát toàn bộ |
 | Tầng 3 giá (`price_flag`, `mv_gia_san_pham`, `v_tra_cuu_gia`) | **Đã viết, chạy mẫu và đã nạp đầy đủ** (xem 5.9) | `nhom_phan_tan` chưa làm |
 | `etl.etl_run_log`, `run_pipeline.py`, `scripts/run_pipeline.ps1` | **Đã viết và chạy thật trên Windows 29/11** (mục 5.19) | |
-| Task Scheduler (đăng ký), Power BI, trang lập giá gói thầu | **Chưa làm** | |
+| Task Scheduler (đăng ký), trang lập giá gói thầu | **Chưa làm** (báo cáo Power BI đã dựng, mục 4.2) | |
 
 ### 3.1 Star schema, grain và 8 bảng chiều
 
@@ -424,7 +427,7 @@ Bảng đầy đủ (phương án, đề xuất) ở [`docs/gold_design.md`](gol
 | D7 | `comparison_key` vẫn là khóa chính; thêm `base_key` = hãng \| `model_loose` \| `base_unit` làm chế độ xem phụ | So giá theo đơn vị gốc mà không đổi nhóm tính cờ giá | Đã viết (`base_key()`); 0 dòng identified có `base_unit` NULL, nên mọi sản phẩm có `base_key` |
 | D8 | Lập lịch bằng `run_pipeline.py` + Windows Task Scheduler | Dự án chạy trên Windows; có chạy bù khi lỡ lịch | **Đã viết và chạy thật 29/11** (`run_pipeline.py`; `Register-ScheduledTask` ở `gold_setup.md` 3c, đã đăng ký task); chưa có lượt do lịch tự kích hoạt |
 | D9 | Chạy hằng tuần | Khớp chunk khoảng 8 ngày; giá trúng thầu không cần theo ngày | **Chưa đăng ký lịch** (lệnh Chủ nhật 02:17 đã viết ở `gold_setup.md` 3c) |
-| D10 | Làm mới Power BI bằng tay trong Desktop | Không cần Power BI Service và gateway | **Chưa làm**; Power BI nối PostgreSQL chưa kiểm |
+| D10 | Làm mới Power BI bằng tay trong Desktop | Không cần Power BI Service và gateway | **Đang dùng**: Desktop nối PostgreSQL, Refresh tay (mục 4.2) |
 
 **Ví dụ đời thường cho D6**: xem tòa soạn ở mục 3.3. **Hạn chế**: D1 mới thử ghi qua extension với phần Silver nhỏ; D6 giả định nạp lại cả triệu dòng chỉ mất vài phút, nhưng con số này chưa đo đầy đủ; D8–D10 phụ thuộc máy Windows phải bật khi đến lịch.
 
@@ -504,7 +507,9 @@ Xem các câu (a)–(c) cuối từng mục 3.1–3.6.
 
 ---
 
-## Mục 4 — Phần mở rộng: hợp đồng / tiến độ (mở rộng, không phải luồng chính thiết bị)
+## Mục 4 — Phần mở rộng: Power BI; hợp đồng / tiến độ
+
+### 4.1 Hợp đồng / tiến độ (không phải luồng chính thiết bị)
 
 `learning.md` chưa có mục học chi tiết cho hợp đồng; nội dung đã làm nằm ở:
 
@@ -513,6 +518,39 @@ Xem các câu (a)–(c) cuối từng mục 3.1–3.6.
 - Điểm chưa xác minh: ý nghĩa mã `contractStatus`/`contractQualityPer` chưa đối chiếu tài liệu chính thức; 197 nhóm contractCode có nhiều `idNo`.
 
 Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó là tỷ lệ "đúng hạn hoặc sớm" trên mẫu số 76.204 cặp ngày hợp lệ của bản ghi chọn mới nhất; vẫn còn 1.155 hợp đồng trễ (bản ghi chọn; 1.165 theo toàn bộ dòng), trung bình 40,5 ngày. **Cảnh báo**: có 444 bản ghi có ngày thực tế trước ngày ký và 371 bản ghi có ngày kế hoạch trước ngày ký; các bản ghi này vẫn nằm trong tổng. Tỷ lệ này tính **theo dữ liệu công bố**, chưa phải kết luận về chất lượng nhà cung cấp (nghĩa mã trạng thái chưa xác minh, hợp đồng có thể có nhiều `idNo`). (2) "Vì sao không coi một dòng = một hợp đồng?" — có version/updatedDate; phải chọn bản ghi mới nhất trước khi đếm. (3) "38,89% khớp nghĩa là 61% không có hợp đồng?" — không; chỉ nghĩa là không tìm thấy trong dataset hiện tại.
+
+### 4.2 Power BI: báo cáo tra cứu giá (đã dựng; chạy trên Gold đầy đủ 11/12)
+
+**Bài toán và vai trò**: Gold có hơn một triệu dòng giá, người mua sắm không đọc được bằng SQL. Báo cáo cho họ gõ tên, hãng, model hoặc loại hàng và thấy khoảng giá (P25, trung vị, P75) kèm bằng chứng từng lần trúng. Hướng dẫn đầy đủ: `docs/powerbi_guide.md`.
+
+**Đầu vào → đầu ra**: schema `gold` (Import) → mô hình ngữ nghĩa (`powerbi/EGP_TraCuuGia.SemanticModel`, TMDL) → năm trang báo cáo (`powerbi/EGP_TraCuuGia.Report`, PBIR): tra theo loại hàng, tra theo sản phẩm, chi tiết loại hàng (trang ẩn), tổng quan, chất lượng dữ liệu.
+
+**Measure chính**: `Đơn vị tính giá` (tự chọn đơn vị gốc nhiều dòng sạch nhất, không trộn đơn vị trong một trung vị), `Cửa sổ (tháng)` (12 → 24 → 36 theo số dòng sạch), `P25` / `Trung vị` / `P75` (nội suy giống `percentile_cont`), `Phạm vi hợp lệ` (chỉ tính giá khi đã chọn một loại hàng hoặc đã tìm).
+
+**Quyết định chính và lý do**
+- *Import, không DirectQuery*: phân vị không đẩy được xuống SQL, dữ liệu chỉ đổi mỗi tuần.
+- *Trang đích drill-through tách khỏi trang tìm*: trang đích giữ bộ lọc drill-through và nút "Xóa lựa chọn" không xóa được nó; một trang làm hai việc khiến người dùng bị kẹt.
+- *Không ghi cứng số liệu*: số dòng, tỷ lệ, ngày mốc lấy từ dữ liệu; ngưỡng nghiệp vụ định nghĩa một chỗ (thư mục `0 Tham số`); đáp án kiểm sinh bằng SQL lúc chạy.
+- *Culture `en-US`, định dạng Việt ghi rõ*: xem bài học chữ ghép.
+- *Thẻ đọc measure chữ* để không hiện "(Blank)": 0 cho số đếm, "—" cho giá.
+- *Nhiều thẻ trong ô tìm*: ô Tên nối VÀ để thu hẹp ("hiệu chuẩn" + "cea"), ô Hãng và Model nối HOẶC để liệt kê nhiều hãng hoặc nhiều mã. Hạn chế: người dùng không thấy ô nào nối kiểu nào nếu không thử.
+
+**Bài học**
+1. **Chữ ghép trong tìm kiếm**: culture `vi-VN` coi `ch, nh, th, tr…` là một đơn vị chữ, nên gõ `roc` không ra `Roche`. Lỗi không thấy khi gõ trọn từ; chỉ lộ ra khi so tập kết quả của Power BI với SQL `ILIKE` trên cùng dữ liệu. Sửa culture thì lộ tiếp lỗi thứ hai: tên lưu dạng dấu rời (NFD) trông giống hệt mà khác chuỗi, phải chuẩn hóa NFC ở Gold. Kết quả đo ở `docs/powerbi_guide.md` mục 17.
+2. **Phép kiểm tự chọn ca bằng tên hiển thị thì gãy khi tên đổi**: một khối kiểm chọn loại hàng theo tên đã ra rỗng sau khi tên đổi; chọn theo mã loại hàng.
+3. **Bộ lọc đặt trên ô tìm không lọc kết quả tìm**: nó chỉ lọc danh sách gợi ý của ô. Muốn loại các giá trị ghép nhiều hãng phải để trống chúng ngay trong cột mà ô tìm dùng.
+4. **Kiểm tĩnh không thay được chạy thật**: lỗi DAX chỉ hiện khi mô hình chạy trong Desktop (kiểm bằng DMV).
+
+**Ví dụ đời thường (tự tạo)**: danh bạ xếp "Ng" thành một chữ cái riêng thì tìm "an N" sẽ không thấy "Văn Nga", dù mắt người thấy rõ ba ký tự đó nằm liền nhau.
+
+**Hạn chế**: số trên bảng và biểu đồ theo định dạng vùng của Windows (trên Service theo người xem), chữ trên thẻ luôn kiểu Việt; nhóm hàng cấp 2 còn hiện mã; chưa thử xuất dữ liệu và Power BI Service.
+
+**Câu hỏi tự kiểm tra**
+1. `Đơn vị tính giá` chọn đơn vị thế nào, và vì sao không lấy trung vị của mọi đơn vị?
+2. Vì sao đổi culture mô hình lại sửa được ô tìm, và phải trả giá gì?
+3. Khi nào thẻ để trống, khi nào ghi 0, khi nào ghi "—"?
+
+*Gợi ý*: (1) đơn vị nhiều dòng sạch nhất trong cửa sổ dài; giá theo "hộp" và theo "ml" không cùng thang. (2) phép "chứa" so theo luật ngôn ngữ của culture; `en-US` không gộp chữ ghép; đổi lại thứ tự sắp xếp tên tiếng Việt khác đi. (3) trống khi chưa chọn gì; 0 khi đã chọn mà không còn dòng để đếm; "—" khi không có giá để tính.
 
 ---
 
@@ -892,6 +930,48 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 
 **Ghi chú 29/11 (task code freeze)**: task đóng phạm vi chỉ sửa tài liệu, không có kiến thức kỹ thuật mới nên không thêm mục 5.22; điều cần nhớ khi bảo vệ là danh sách hạn chế đã biết ở `data_rules.md` và việc chọn "không thêm tính năng" để chốt một mốc số liệu duy nhất (13/12).
 
+### 5.22 Loại hàng v7: lệch giá thì không cùng loại, tên hứa gì luật đòi nấy, cụm dài hơn thắng (06/12) — **đã viết, 448 test, `--sample 24` 34/34; số đo trên toàn Silver 06/12 bằng DuckDB; chưa nạp Gold đầy đủ; hai mẫu chờ chấm**
+
+**Bài toán và vai trò**: Power BI (01/12) cho thấy "Đè lưỡi gỗ" lẫn đè lưỡi inox và B. Braun (8,68 triệu đ): luật chỉ đòi "đè lưỡi" nên trung vị chung (280 đ) vẫn đẹp nhưng biểu đồ theo hãng bị méo. Không vá riêng đè lưỡi mà sửa hai kiểu lỗi chung: (1) loại hàng gộp hai thứ khác giá; (2) tên loại hàng hứa một thuộc tính mà luật không đòi. Thêm hai lỗi nhỏ của mẫu v6 (Glycated Albumin bị gán Albumin; "trong máu, nước tiểu" bị gán `.NIEU`).
+
+**Đầu vào → đầu ra**: Silver run `20261206_022532_261903` (1.037.255 dòng) + `config/loai_hang_*.csv` → loại hàng từng sản phẩm; `build_products` của `gold_load.py` gọi luật lệch giá sau khi gán theo tên; báo cáo `reports/loai_hang_v1/REPORT_v7.md`.
+
+**Hàm chính**: `loai_hang_gia.find_mismatches` / `detect` (luật 1; hàm thuần + truy vấn DuckDB), `gold_load.drop_price_mismatches`, `gold_load.PRICE_OUTLIER_RATIO` (một hằng số cho cờ giá và luật lệch giá); `loai_hang_hua.check_config` (luật 2, dùng trong test); `Axis.match` (khớp cụm dài nhất), `Hay`/`acc:` trong `loai_hang.py` (khớp chữ có dấu).
+
+**Cách làm**: (1) Với sản phẩm ≥ 3 dòng sạch, so trung vị giá của sản phẩm với trung vị của cặp (loại hàng, đơn vị gốc); lệch ≥ 10 lần hoặc ≤ 0,1 lần (đúng ngưỡng cờ `price_outlier`) thì không gán loại hàng; trung vị cặp tính một lượt trước khi loại, nếu không thì loại xong tính lại sẽ kéo thêm sản phẩm khác ra. (2) Tách tên loại hàng thành từ, bỏ từ đã được luật đòi (từ bắt buộc, mẫu giá trị trục, danh từ đầu) và từ chung (sinh theo tần suất: từ có ở ≥ 5 họ); từ còn lại là lời hứa mà luật không giữ, test fail. Sửa bằng đổi tên hoặc thêm điều kiện, chọn theo chênh giá có/không có từ ≥ 3 lần. (3) Hai giá trị cùng khớp mà cụm này nằm trọn trong cụm kia thì chọn cụm dài. (4) `acc:máu` khớp đúng chữ có dấu vì sau khi bỏ dấu máu, mẫu, màu giống hệt nhau.
+
+**Ví dụ đời thường (tự tạo)**: một kệ ghi "Đè lưỡi gỗ" nhưng ai cầm cái đè lưỡi gì cũng bỏ vào; trên kệ có vài cái giá hàng triệu đồng trong khi cả kệ giá vài trăm đồng, nên người thủ kho kiểm giá và nhấc những cái giá quá khác ra. Cách kiểm thứ hai: đọc tấm biển trên kệ, mọi chữ trên biển phải có trong tiêu chuẩn nhận hàng; biển ghi "gỗ" thì tiêu chuẩn phải đòi "gỗ".
+
+**Ví dụ số thật (đã chạy)**: v6 17,9777% → v7 17,8489% độ phủ (−0,1288 điểm); luật 1 loại 161 sản phẩm ở 41 loại hàng (không riêng đè lưỡi); luật 2 làm 14 từ vi phạm của config v6 về 0 và phát hiện hai lỗi thật (ATCC không được đòi; "Ống nghiệm Citrate" không khớp vì mẫu chỉ có "citrat": 60 sản phẩm / 386 dòng nay được gán). Q5 đè lưỡi: 288 dòng / 21 sản phẩm / B. Braun 3 dòng → 280 / 17 / 0, trung vị vẫn 280 đ.
+
+**Bài học**: (1) **biểu đồ theo hãng là phép kiểm chất lượng phân loại**: trung vị chung che lỗi khi số dòng sai ít (8 trên 284 dòng); lỗi chỉ lộ khi cắt theo hãng hoặc nhóm nước. (2) **Ràng buộc nên nằm trong test của config, không chỉ trong báo cáo kiểm**: bản kiểm v4 chỉ liệt kê và bỏ sót "gỗ"; test fail khi thêm loại hàng mới hứa quá luật thì lỗi không lặp lại. (3) Khi so hai cách tính (trung vị theo dòng hay theo sản phẩm) mà không có nhãn đúng/sai để phân xử, chọn theo nguyên tắc (khớp với con số hiển thị) và ghi rõ rằng số đo không phân xử được.
+
+**Hạn chế**: luật lệch giá có thể loại oan sản phẩm đắt thật vì đóng gói lớn (mẫu 20 sản phẩm chờ chấm); engine chỉ xét tên nên "Que đè lưỡi" (model ghi gỗ) mất loại hàng; từ chung ngưỡng 5 họ là quy ước và bỏ qua `inox`, `nhựa`; `acc:` không nhận tên viết "mau" không dấu.
+
+**Câu hỏi giảng viên có thể hỏi**: vì sao dùng đúng ngưỡng của cờ `price_outlier`? (cùng một kiểu vấn đề, một cách xử lý; ngưỡng riêng cần đo và duyệt); vì sao trung vị cặp tính một lượt? (loại rồi tính lại nhiều vòng sẽ làm loại hàng co dần, kết quả phụ thuộc thứ tự); vì sao không dùng "mau" không dấu cho máu? (đo 7/9 tên có nước tiểu bị gán sai: "đo màu", "MAU = micro albumin urine").
+
+### 5.23 Tên hiển thị v2: làm sạch tên hãng, model, tên sản phẩm bằng luật chung (07/12) — **đã viết, 498 test, `--sample 24` 42/42; số đo trên toàn Silver 06/12 bằng DuckDB; chưa nạp Gold đầy đủ; hai mẫu chờ chấm**
+
+**Bài toán và vai trò**: Power BI hiện nguyên văn tên hãng kiểu "- Hãng sản xuất: Wipro G…", ô "1. A 2. B" như một hãng, model nhiều dòng, tên quá dài. Đây chỉ là lỗi hiển thị (giá tính theo mã sản phẩm), nhưng người dùng nhìn thấy và ô nhiều hãng tạo một "hãng" không có thật trong biểu đồ giá theo hãng.
+
+**Đầu vào → đầu ra**: Silver run `20261206_022532_261903` (cách ghi gốc của hãng, model, tên) + `config/display_labels.csv`, `config/display_rules.csv` → ở Gold: `dim_hang.ten_hien_thi`, `la_nhieu_hang`, `hang_tim_kiem`; `dim_san_pham.ten_hien_thi`, `model_hien_thi`, `model_tim_kiem`, `ten_tim_kiem_gold`.
+
+**Hàm chính**: `display_clean.manufacturer_table` / `parse_manufacturer` (hãng), `model_fields` (model), `product_display_names_v2` (tên), `error_kinds` (một hàm đo kiểu lỗi cho đo trước, đo sau và đối chiếu của `gold_load.py`), `search_text` (dạng tìm kiếm).
+
+**Cách làm**: (1) Đo trước: đếm giá trị và dòng fact theo 6 kiểu lỗi, danh sách nhãn sinh theo tần suất cụm trước dấu ":" rồi duyệt. (2) Hãng: tách từng cách ghi gốc theo nhãn; lấy nhãn hãng sản xuất, chỉ khi không có mới lấy chủ sở hữu, bỏ nước và số giấy phép; rồi chọn đại diện đúng cách của luật cũ. (3) Model: bỏ nhãn; nhiều mã thì mã đầu + "(+n mã)" bằng đúng hàm đếm của cờ. (4) Tên: luật cũ + bỏ nhãn đầu tên + NFC + cắt ranh giới từ. (5) Mỗi trường có cột tìm kiếm chứa tên hiển thị, tên cũ, các cách ghi gốc và bản bỏ dấu. (6) Tên dùng để phân loại loại hàng giữ riêng, đúng đầu ra luật cũ.
+
+**Ví dụ đời thường (tự tạo)**: bảng tên ở cửa kho ghi "Hãng sản xuất: Siemens - Nước sản xuất: Đức"; ta ghi lên bảng "Siemens" cho dễ nhìn, nhưng vẫn giữ nguyên tờ giấy gốc trong tủ và ghi cả hai cách viết vào sổ tìm, để ai tìm "siemens" hay "Hãng sản xuất" đều ra.
+
+**Ví dụ số thật (đã chạy)**: hãng có ≥ 1 kiểu lỗi 3.771 → 955; model 67.717 → 57.119; tên 8.058 → 551; đổi tên không thuộc kiểu lỗi nào tối đa 0,47% (ngưỡng dừng 5%). Ô tìm "roche": ô Hãng tìm được 3.475 sản phẩm bằng cột cũ, 3.469 nếu chỉ đổi sang tên hiển thị mới, 3.736 bằng cột tìm kiếm mới.
+
+**Bài học**: (1) **Đo trước khi tin mô tả của task**: task nói tên hãng lấy từ mã đã cắt; code cũ đã lấy từ biến thể gốc và chỉ 42 hãng còn tên cụt; lỗi lớn của hãng nằm ở nhãn và độ dài. (2) **Luật làm sạch cũng cần chạy đo trước/sau trên cả tập**: hai bản luật đầu của chính task này mắc ba lỗi (cắt tên hãng ở " - ", bỏ "+" cuối mã model, bỏ dấu inch) mà test ví dụ nhỏ không thấy, bước "đổi mà không thuộc kiểu lỗi nào" bắt được. (3) **Mỗi trường giữ ba dạng**: chỉ đổi sang tên hãng làm sạch thì ô tìm "roche" hụt 6 sản phẩm; cột tìm kiếm chứa biến thể gốc loại bỏ nguy cơ này. (4) **Đừng dùng chuỗi đã cắt để phân loại**: tên hiển thị cắt 100 ký tự làm 53 sản phẩm đổi loại hàng; tách tên phân loại khỏi tên hiển thị. (5) Chuẩn Unicode: 4.196 tên dạng tổ hợp (NFD) giống hệt về mắt nhưng khác chuỗi tìm kiếm; chuẩn NFC phải làm sau khi chọn đại diện để không đổi cách chọn.
+
+**Sửa sau chấm 07/12**: chủ dự án chấm 120 mẫu (59 + 51 đúng/9 sai), 4 lỗi sửa bằng luật chung (tên nước, ngoặc hở, nhãn từng mục, ký tự thừa; số ở `docs/data_rules.md`); bài học: sửa một luật làm sạch phải đo lại "đổi nhưng không thuộc lỗi nào" (lần đầu bỏ đuôi tên nước làm đổi 403 hãng) và so khớp từ chung có dấu. Luật lệch giá (5.22) từ nay bỏ qua đơn vị bao bì: 161 → 123 sản phẩm bị loại.
+
+**Hạn chế**: cắt 100 ký tự làm 707 tên mất token cuối; hàm đếm mã của cờ `model_nhieu_ma` tách cả dấu phẩy trong ngoặc; quy tắc viết hoa của task cho kết quả kém trên tiếng Việt nên không áp; nhãn lạ ngoài config còn lại như tên thật; 42 hãng còn tên cụt; chưa chuyển Power BI sang cột mới.
+
+**Câu hỏi giảng viên có thể hỏi**: vì sao không lấy tên hãng làm sạch để phân loại? (tên cắt đổi loại hàng của 53 sản phẩm); vì sao giữ cách chọn đại diện của luật cũ? (bản gộp theo chữ thường đổi tên của hàng trăm hãng vốn ổn, không phải lỗi thuộc kiểu nào); "Nhiều hãng" xác định thế nào? (≥ 50% số dòng của key là danh sách đánh số hoặc có cờ; 4 key dưới ngưỡng không bị đánh dấu vì chúng là hãng thật có lẫn vài dòng nhiều hãng).
+
 ## Trạng thái xác minh của tài liệu này
 
 - Cập nhật 31/10: mục 0, 2.1, 2.2, 2.3 chỉnh theo đợt áp quy tắc (số liệu run `20261031_112520_812384`, bảng số tổng hợp ở `docs/report_facts.md`). Cập nhật 26/10: mục 0, 1, 2.3, 3, 4 được chỉnh theo hiện trạng; số liệu định danh từ run `20261026_001547_109203`; quy tắc định danh viện dẫn `docs/data_rules.md`.
@@ -910,3 +990,5 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 - Mục 5.15 (23/11): số từ `reports/rules_audit_v1/` (script trong `scripts/`, Silver run `20261123_125221_299319`, chỉ đọc); phân loại 4 loại là nhận định của trợ lý AI chưa được chủ dự án duyệt; không sửa code nên test vẫn 317 OK.
 - Mục 5.16 (23/11): số từ `reports/loai_hang_v1/v3_metrics.json` (`evaluate_v3.py`), 339 test OK, `--sample 24` 42/42; chưa chạy Gold đầy đủ; nhãn AI chưa duyệt.
 - Mục 5.17 (24/11): số từ `reports/rules_phase2/` (`compare_runs.json`, `attribution_predicted.json`, `recreate_check.json`), Silver run `20261123_231420_184449`, 356 test OK, `--sample 24` 42/42; nhãn M4/M5 là của AI, chủ dự án đã chốt dùng; chưa chạy Gold đầy đủ.
+- Mục 5.22 (06/12): số từ `reports/loai_hang_v1/v7_metrics.json` (DuckDB trên toàn Silver run `20261206_022532_261903`, không phải Gold đầy đủ), `v7_q5_truoc_gold_0612.txt` (PostgreSQL chỉ đọc) và `reports/gold_load/reconcile_20261206_230430_sample.json`; nhãn đúng/sai là nhãn AI hoặc chưa có; 448 test OK.
+- Mục 5.23 (07/12): số từ `reports/display_names_v2/` (`do_truoc.md`, `do_sau.md`, `tim_kiem.csv`, `token_mat.csv`, DuckDB trên toàn Silver run `20261206_022532_261903`, không phải Gold đầy đủ) và `reports/gold_load/reconcile_20261207_165233_sample.json`; nhãn kiểu lỗi và mẫu chấm là của AI hoặc chưa có; 498 test OK.

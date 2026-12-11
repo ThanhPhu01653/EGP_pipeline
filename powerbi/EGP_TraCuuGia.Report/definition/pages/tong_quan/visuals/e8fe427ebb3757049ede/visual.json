@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Giá trị ước tính (tỷ đồng)"
+                  "Property": "Thẻ giá trị ước tính"
                 }
               },
-              "queryRef": "_Measures.Giá trị ước tính (tỷ đồng)",
-              "nativeQueryRef": "Giá trị ước tính (tỷ đồng)"
+              "queryRef": "_Measures.Thẻ giá trị ước tính",
+              "nativeQueryRef": "Thẻ giá trị ước tính"
             }
           ]
         }
@@ -117,58 +117,6 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "co_gia_tri",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Có giá trị ước tính"
-          }
-        },
-        "type": "Advanced",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "m",
-              "Entity": "_Measures",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "Comparison": {
-                  "ComparisonKind": 0,
-                  "Left": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Source": "m"
-                        }
-                      },
-                      "Property": "Có giá trị ước tính"
-                    }
-                  },
-                  "Right": {
-                    "Literal": {
-                      "Value": "1L"
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      }
-    ]
   },
   "annotations": [
     {

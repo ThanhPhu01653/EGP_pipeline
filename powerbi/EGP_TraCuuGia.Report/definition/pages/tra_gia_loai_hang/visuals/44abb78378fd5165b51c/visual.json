@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Lý do trống (tra theo loại hàng)"
+                  "Property": "Câu nhắc ở hàng thẻ (tra theo loại hàng)"
                 }
               },
-              "queryRef": "_Measures.Lý do trống (tra theo loại hàng)",
-              "nativeQueryRef": "Lý do trống (tra theo loại hàng)"
+              "queryRef": "_Measures.Câu nhắc ở hàng thẻ (tra theo loại hàng)",
+              "nativeQueryRef": "Câu nhắc ở hàng thẻ (tra theo loại hàng)"
             }
           ]
         }

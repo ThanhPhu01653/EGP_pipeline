@@ -1,5 +1,5 @@
 model Model
-	culture: vi-VN
+	culture: en-US
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	sourceQueryCulture: en-US
 	dataAccessOptions
@@ -30,5 +30,5 @@ ref table tq_cap
 ref table tq_san_pham
 ref table tq_cap_nuoc
 
-ref cultureInfo vi-VN
+ref cultureInfo en-US
 

@@ -22,7 +22,22 @@ WITH /*MOC*/ d AS (
   SELECT f.base_unit, f.product_key, f.buyer_key, f.contractor_key, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia
   FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) 
   JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key CROSS JOIN moc
-  WHERE p.ten_hien_thi ILIKE '%túi đựng nước tiểu%' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+  WHERE p.ten_tim_kiem_gold ILIKE '%túi đựng nước tiểu%' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
+c AS (SELECT base_unit, COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') AS n12, COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months') AS n24 FROM d GROUP BY 1),
+w AS (SELECT base_unit, CASE WHEN n12 >= 3 THEN 12 WHEN n24 >= 3 THEN 24 ELSE 36 END AS cs FROM c)
+SELECT w.base_unit AS k_dv, w.cs AS cua_so, COUNT(*) AS n_dong, COUNT(DISTINCT d.product_key) FILTER (WHERE d.product_key <> -1) AS n_sp,
+       COUNT(DISTINCT d.buyer_key) FILTER (WHERE d.buyer_key <> -1) AS n_dvm, COUNT(DISTINCT d.contractor_key) FILTER (WHERE d.contractor_key <> -1) AS n_nt,
+       percentile_cont(0.25) WITHIN GROUP (ORDER BY d.gia) AS p25, percentile_cont(0.5) WITHIN GROUP (ORDER BY d.gia) AS trung_vi, percentile_cont(0.75) WITHIN GROUP (ORDER BY d.gia) AS p75
+FROM w JOIN d ON d.base_unit = w.base_unit AND d.ngay >= d.ngay_moc - (w.cs || ' months')::interval
+GROUP BY 1, 2 ORDER BY 1;
+
+-- @khoi 5b: ô Tên hai thẻ 'hiệu chuẩn' và 'cea' (Contains all): ILIKE từng thẻ, nối bằng AND, mỗi đơn vị gốc một dòng
+
+WITH /*MOC*/ d AS (
+  SELECT f.base_unit, f.product_key, f.buyer_key, f.contractor_key, t.ngay, moc.ngay_moc, f.gia_don_vi_goc::double precision AS gia
+  FROM gold.fact_trung_thau f JOIN gold.dim_san_pham p USING (product_key) 
+  JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key CROSS JOIN moc
+  WHERE p.ten_tim_kiem_gold ILIKE '%hiệu chuẩn%' AND p.ten_tim_kiem_gold ILIKE '%cea%' AND f.price_flag = 'none' AND f.base_unit IS NOT NULL AND f.base_unit <> '' AND f.gia_don_vi_goc > 0 AND t.ngay >= moc.ngay_moc - INTERVAL '36 months'),
 c AS (SELECT base_unit, COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '12 months') AS n12, COUNT(*) FILTER (WHERE ngay >= ngay_moc - INTERVAL '24 months') AS n24 FROM d GROUP BY 1),
 w AS (SELECT base_unit, CASE WHEN n12 >= 3 THEN 12 WHEN n24 >= 3 THEN 24 ELSE 36 END AS cs FROM c)
 SELECT w.base_unit AS k_dv, w.cs AS cua_so, COUNT(*) AS n_dong, COUNT(DISTINCT d.product_key) FILTER (WHERE d.product_key <> -1) AS n_sp,

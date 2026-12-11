@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Thông báo biểu đồ (tra theo sản phẩm)"
+                  "Property": "Câu nhắc ở hàng thẻ (tra theo sản phẩm)"
                 }
               },
-              "queryRef": "_Measures.Thông báo biểu đồ (tra theo sản phẩm)",
-              "nativeQueryRef": "Thông báo biểu đồ (tra theo sản phẩm)"
+              "queryRef": "_Measures.Câu nhắc ở hàng thẻ (tra theo sản phẩm)",
+              "nativeQueryRef": "Câu nhắc ở hàng thẻ (tra theo sản phẩm)"
             }
           ]
         }

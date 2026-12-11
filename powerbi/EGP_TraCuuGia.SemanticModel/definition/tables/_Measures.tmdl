@@ -187,7 +187,7 @@ table _Measures
 	/// Nhãn đơn vị của giá, dạng đ/ml, đ/cái; dùng dưới các thẻ giá để giá luôn ghi kèm đơn vị.
 	measure 'Đơn vị giá' =
 			VAR du = [Đơn vị tính giá]
-			RETURN IF ( ISBLANK ( du ), "", "đ/" & du )
+			RETURN IF ( [Đủ bối cảnh giá], "đ/" & du, "" )
 		displayFolder: 1 Giá tham khảo\Điều kiện nền
 		lineageTag: 11ca4411-f7a6-5c12-973c-d0113645cc44
 
@@ -837,7 +837,7 @@ table _Measures
 		lineageTag: 1b23cafc-110c-56ce-b9e4-b27a79468da2
 
 	/// Dòng chữ ở dải tiêu đề mọi trang: dữ liệu đến ngày nào và cập nhật lúc nào.
-	measure 'Dòng tiêu đề dữ liệu' = "Dữ liệu đến " & FORMAT ( [Ngày mốc dữ liệu], "dd/MM/yyyy" ) & " · cập nhật " & FORMAT ( [Thời điểm cập nhật gần nhất], "HH:mm dd/MM" )
+	measure 'Dòng tiêu đề dữ liệu' = "Dữ liệu đến " & FORMAT ( [Ngày mốc dữ liệu], "dd/MM/yyyy", "vi-VN" ) & " · cập nhật " & FORMAT ( [Thời điểm cập nhật gần nhất], "HH:mm dd/MM", "vi-VN" )
 		displayFolder: 5 Chất lượng dữ liệu
 		lineageTag: 7117e84a-0e74-556e-a6e1-0c6901ce3a17
 
@@ -991,7 +991,7 @@ table _Measures
 			VAR n = [Số đơn vị gốc trong phạm vi]
 			RETURN
 			    IF (
-			        ISBLANK ( du ), "",
+			        NOT [Đủ bối cảnh giá], "",
 			        IF ( n > 1, "theo " & du & ", phổ biến nhất · còn " & ( n - 1 ) & " đơn vị khác", "kết quả hợp lệ" )
 			    )
 		displayFolder: 1 Giá tham khảo\Nhãn hiển thị
@@ -1000,14 +1000,14 @@ table _Measures
 	/// Q6: dòng chữ thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước, đủ nghĩa khi đứng một mình; rỗng khi chưa đủ dữ liệu.
 	measure 'Dòng chữ thay đổi 12 tháng' =
 			VAR x = [% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước]
-			RETURN IF ( ISBLANK ( x ), "", "Trung vị " & [Cửa sổ ngắn (tháng)] & " tháng gần nhất so với " & [Cửa sổ ngắn (tháng)] & " tháng trước: " & FORMAT ( x, "+0.0%;-0.0%;0.0%" ) )
+			RETURN IF ( ISBLANK ( x ), "", "Trung vị " & [Cửa sổ ngắn (tháng)] & " tháng gần nhất so với " & [Cửa sổ ngắn (tháng)] & " tháng trước: " & FORMAT ( x, "+0.0%;-0.0%;0.0%", "vi-VN" ) )
 		displayFolder: 3 Xu hướng và số lượng
 		lineageTag: bbf748cf-25ef-520d-8960-8e734c4190ab
 
 	/// Q6: dòng chữ chênh giá đơn số lượng lớn so với nhỏ, kèm lưu ý so trên cả loại hàng, chưa tách theo hãng; rỗng khi chưa đủ dữ liệu.
 	measure 'Dòng chữ số lượng lớn so với nhỏ' =
 			VAR x = [% chênh giá mua số lượng lớn so với nhỏ]
-			RETURN IF ( ISBLANK ( x ), "", "Đơn số lượng lớn so với nhỏ: " & FORMAT ( x, "+0.0%;-0.0%;0.0%" ) & " (cả loại hàng, chưa tách hãng)" )
+			RETURN IF ( ISBLANK ( x ), "", "Đơn số lượng lớn so với nhỏ: " & FORMAT ( x, "+0.0%;-0.0%;0.0%", "vi-VN" ) & " (cả loại hàng, chưa tách hãng)" )
 		displayFolder: 3 Xu hướng và số lượng
 		lineageTag: 12e6c301-6ece-5852-8e63-a3671ed2896d
 
@@ -1030,11 +1030,6 @@ table _Measures
 			    IF ( ly_do <> "", ly_do, IF ( [Số lần trúng] < [Số dòng sạch tối thiểu], "Dưới " & [Số dòng sạch tối thiểu] & " kết quả", "" ) )
 		displayFolder: 1 Giá tham khảo\Nhãn hiển thị
 		lineageTag: 81319f94-5d1a-541d-8b21-5bba00a592d0
-
-	/// Bằng 1 khi thẻ số có giá trị để hiện; dùng làm bộ lọc cấp thẻ để thẻ trống hẳn (không hiện (Blank)) và lớp chữ lý do nằm gọn trên nền trống.
-	measure 'Thẻ có số liệu' = IF ( NOT ISBLANK ( [Số lần trúng] ), 1 )
-		displayFolder: 1 Giá tham khảo\Nhãn hiển thị
-		lineageTag: 7faad8c7-9a08-5376-bbd1-ca0bf9c3ed08
 
 	/// Ngữ cảnh của trang ẩn Chi tiết loại hàng (đích drill-through từ trang 1): tên loại hàng và đơn vị gốc đang xem, hiện ở thanh trên cùng để người dùng thấy mình đang xem gì (khung Filters bị ẩn). Dùng SELECTEDVALUE trên ma_loai_hang chứ không dùng ISFILTERED: bộ lọc từ trang 1 có thể đến qua cột Loại hàng hiển thị.
 	measure 'Ngữ cảnh loại hàng' =
@@ -1118,15 +1113,9 @@ table _Measures
 		lineageTag: a458390b-1966-5d08-a287-25ed30e58604
 
 	/// Dòng nhỏ dưới thẻ giá trị ước tính.
-	measure 'Dòng chữ tỷ lệ kiểm giá' = "trên " & FORMAT ( COALESCE ( [Tỷ lệ lần trúng đã kiểm giá], 0 ), "0.0%" ) & " lần trúng đã kiểm giá"
+	measure 'Dòng chữ tỷ lệ kiểm giá' = "trên " & FORMAT ( COALESCE ( [Tỷ lệ lần trúng đã kiểm giá], 0 ), "0.0%", "vi-VN" ) & " lần trúng đã kiểm giá"
 		displayFolder: 6 Tổng quan
 		lineageTag: cca52e95-e20a-5e1f-90bb-b41decaa0095
-
-	/// Bằng 1 khi có giá trị để hiện; làm bộ lọc cấp thẻ để thẻ trống hẳn thay vì ghi (Blank), ví dụ năm 2023 chưa có dòng nào qua kiểm giá.
-	measure 'Có giá trị ước tính' = IF ( NOT ISBLANK ( [Giá trị ước tính] ), 1 )
-		formatString: 0
-		displayFolder: 6 Tổng quan
-		lineageTag: 739779a1-d734-5fc6-ab43-4fc16b72d950
 
 	/// Tỷ trọng số lần trúng của nhóm hàng đang xét trong các nhóm hàng đang chọn (T2).
 	measure '% lần trúng của nhóm hàng' = DIVIDE ( [Lần trúng], CALCULATE ( [Lần trúng], ALLSELECTED ( dim_nhom_hang ) ) )
@@ -1249,6 +1238,91 @@ table _Measures
 		formatString: #,0
 		displayFolder: 6 Tổng quan
 		lineageTag: 31c56144-853d-5861-8e9e-50d1ea785a85
+
+	/// Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), 0 khi bộ lọc làm rỗng. Định dạng Việt ghi rõ trong FORMAT.
+	measure 'Thẻ số lần trúng' = IF ( NOT [Phạm vi hợp lệ], "", FORMAT ( COALESCE ( [Số lần trúng], 0 ), "#,0", "vi-VN" ) )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: f8288e69-5339-552e-b842-277f2a6d341b
+
+	/// Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), 0 khi bộ lọc làm rỗng. Định dạng Việt ghi rõ trong FORMAT.
+	measure 'Thẻ số đơn vị mua' = IF ( NOT [Phạm vi hợp lệ], "", FORMAT ( COALESCE ( [Số đơn vị mua], 0 ), "#,0", "vi-VN" ) )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: c7076fd3-07ee-527f-98ca-623bc5faddb0
+
+	/// Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), dấu gạch khi không có giá trị. Định dạng Việt ghi rõ trong FORMAT.
+	measure 'Thẻ P25' = IF ( NOT [Phạm vi hợp lệ], "", IF ( ISBLANK ( [P25] ), "—", FORMAT ( [P25], "#,0"" đ""", "vi-VN" ) ) )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: 78906575-3361-530b-b2ac-75a82acaa0e7
+
+	/// Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), dấu gạch khi không có giá trị. Định dạng Việt ghi rõ trong FORMAT.
+	measure 'Thẻ trung vị' = IF ( NOT [Phạm vi hợp lệ], "", IF ( ISBLANK ( [Trung vị] ), "—", FORMAT ( [Trung vị], "#,0"" đ""", "vi-VN" ) ) )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: 505595b8-aac7-5f92-b169-6ef4fa552a66
+
+	/// Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), dấu gạch khi không có giá trị. Định dạng Việt ghi rõ trong FORMAT.
+	measure 'Thẻ P75' = IF ( NOT [Phạm vi hợp lệ], "", IF ( ISBLANK ( [P75] ), "—", FORMAT ( [P75], "#,0"" đ""", "vi-VN" ) ) )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: bdf6f823-ac29-5dcb-bf3e-8049da73683f
+
+	/// Chữ của thẻ ở hai trang tra và trang chi tiết: trống khi chưa chọn gì (đã có câu nhắc), dấu gạch khi không có giá trị. Định dạng Việt ghi rõ trong FORMAT.
+	measure 'Thẻ cửa sổ' = IF ( NOT [Phạm vi hợp lệ], "", IF ( ISBLANK ( [Cửa sổ đã dùng] ), "—", FORMAT ( [Cửa sổ đã dùng], "0", "vi-VN" ) ) )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: 16db4620-3ed6-585e-8262-c3bfd43fdb36
+
+	/// Chữ của thẻ đếm ở trang Tổng quan: 0 khi bộ lọc không còn dòng nào. Định dạng Việt ghi rõ trong FORMAT.
+	measure 'Thẻ lần trúng (tổng quan)' = FORMAT ( COALESCE ( [Lần trúng], 0 ), "#,0", "vi-VN" )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: 00e3b849-3e95-5c24-9e87-f739e3f4abde
+
+	/// Chữ của thẻ đếm ở trang Tổng quan: 0 khi bộ lọc không còn dòng nào. Định dạng Việt ghi rõ trong FORMAT.
+	measure 'Thẻ đơn vị mua (tổng quan)' = FORMAT ( COALESCE ( [Đơn vị mua (tổng quan)], 0 ), "#,0", "vi-VN" )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: 47a1b018-3272-5d6c-9ef0-8c9c40af127c
+
+	/// Chữ của thẻ đếm ở trang Tổng quan: 0 khi bộ lọc không còn dòng nào. Định dạng Việt ghi rõ trong FORMAT.
+	measure 'Thẻ nhà thầu (tổng quan)' = FORMAT ( COALESCE ( [Nhà thầu (tổng quan)], 0 ), "#,0", "vi-VN" )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: 0dcd9a45-0fde-55bb-8b65-304fa570922f
+
+	/// Chữ của thẻ đếm ở trang Tổng quan: 0 khi bộ lọc không còn dòng nào. Định dạng Việt ghi rõ trong FORMAT.
+	measure 'Thẻ sản phẩm định danh' = FORMAT ( COALESCE ( [Sản phẩm định danh], 0 ), "#,0", "vi-VN" )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: af458ed8-5962-504e-ab26-83dbf5a1dc11
+
+	/// Chữ của thẻ giá trị ước tính: dấu gạch khi không có dòng nào qua kiểm giá. Định dạng Việt ghi rõ trong FORMAT.
+	measure 'Thẻ giá trị ước tính' = IF ( ISBLANK ( [Giá trị ước tính (tỷ đồng)] ), "—", FORMAT ( [Giá trị ước tính (tỷ đồng)], "#,0"" tỷ đ""", "vi-VN" ) )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: ae346bd1-272d-5393-9d35-f084c5a63ff2
+
+	/// Lớp chữ đè lên hàng thẻ: chỉ hiện khi chưa chọn gì (thẻ đang trống); khi đã chọn thì thẻ tự ghi 0 hoặc dấu gạch.
+	measure 'Câu nhắc ở hàng thẻ (tra theo loại hàng)' = IF ( NOT [Phạm vi hợp lệ], [Lý do trống (tra theo loại hàng)], "" )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: 8bfc9116-9337-52bd-9ed7-20de840cec24
+
+	/// Lớp chữ đè lên hàng thẻ: chỉ hiện khi chưa chọn gì (thẻ đang trống); khi đã chọn thì thẻ tự ghi 0 hoặc dấu gạch.
+	measure 'Câu nhắc ở hàng thẻ (tra theo sản phẩm)' = IF ( NOT [Phạm vi hợp lệ], [Lý do trống (tra theo sản phẩm)], "" )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: ad1fa217-cd9d-56b4-b355-5a9b778304ab
+
+	/// Tiêu đề động của biểu đồ không theo bộ lọc Năm; số tháng lấy từ tham số.
+	measure 'Tiêu đề biểu đồ HHI' = "Tập trung nguồn cung, HHI (" & [Cửa sổ dài (tháng)] & " tháng đến ngày mốc)"
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: 71e3dd11-41aa-592f-af67-c9ea6877f114
+
+	/// Tiêu đề động của biểu đồ không theo bộ lọc Năm; số tháng lấy từ tham số.
+	measure 'Tiêu đề biểu đồ phân tán giá' = "Độ phân tán giá P75/P25 (" & [Cửa sổ dài (tháng)] & " tháng đến ngày mốc)"
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: 85cb2eaa-1a15-576f-9554-56d4751e700c
+
+	/// Tiêu đề động của biểu đồ không theo bộ lọc Năm; số tháng lấy từ tham số.
+	measure 'Tiêu đề biểu đồ nhóm nước' = "Giá theo nhóm nước so với loại hàng (" & [Cửa sổ dài (tháng)] & " tháng đến ngày mốc)"
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: f008ae33-11f6-5bbc-a7d5-8e996357feb8
+
+	/// Model đúng như nguồn ghi, hiện trong tooltip của bảng Sản phẩm để truy vết.
+	measure 'Model gốc (nguyên văn)' = SELECTEDVALUE ( dim_san_pham[model_goc] )
+		displayFolder: 7 Chữ trên thẻ
+		lineageTag: 2af1e604-5a0a-5eb7-bc1f-79093a0830e3
 
 	column Column1
 		dataType: string

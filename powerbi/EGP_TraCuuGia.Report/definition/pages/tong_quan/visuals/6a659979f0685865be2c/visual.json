@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Sản phẩm định danh"
+                  "Property": "Thẻ sản phẩm định danh"
                 }
               },
-              "queryRef": "_Measures.Sản phẩm định danh",
-              "nativeQueryRef": "Sản phẩm định danh"
+              "queryRef": "_Measures.Thẻ sản phẩm định danh",
+              "nativeQueryRef": "Thẻ sản phẩm định danh"
             }
           ]
         }

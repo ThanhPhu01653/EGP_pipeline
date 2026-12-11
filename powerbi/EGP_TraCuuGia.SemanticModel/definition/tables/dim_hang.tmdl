@@ -16,8 +16,24 @@ table dim_hang
 		summarizeBy: none
 		sourceColumn: ten_hien_thi
 
-	/// Bản sao của tên hãng, chỉ dùng cho ô tìm theo hãng ở trang Tra theo sản phẩm: để biểu đồ nhóm theo hãng (trang Tra giá theo loại hàng) không bị tính là đang tìm kiếm.
-	column ten_tim_hang = dim_hang[ten_hien_thi]
+	/// Đúng khi giá trị hãng thực ra ghép nhiều hãng; biểu đồ theo hãng và ô tìm Hãng bỏ các dòng này.
+	column la_nhieu_hang
+		dataType: boolean
+		isHidden
+		lineageTag: 8773c48d-a225-510b-9ef0-9952d2c756d8
+		summarizeBy: none
+		sourceColumn: la_nhieu_hang
+
+	/// Chuỗi tìm kiếm do Gold dựng (chữ thường, gồm bản bỏ dấu).
+	column hang_tim_kiem
+		dataType: string
+		isHidden
+		lineageTag: 5a363d90-2146-59f7-877f-e3a7d9737c56
+		summarizeBy: none
+		sourceColumn: hang_tim_kiem
+
+	/// Chuỗi tìm kiếm của hãng, chỉ dùng cho ô tìm Hãng ở trang Tra theo sản phẩm (cột riêng để biểu đồ nhóm theo hãng không bị tính là đang tìm). Để trống với giá trị ghép nhiều hãng nên ô tìm không trả các giá trị đó.
+	column ten_tim_hang = IF ( NOT dim_hang[la_nhieu_hang], dim_hang[hang_tim_kiem] )
 		isHidden
 		lineageTag: e37e4654-585d-5888-84ae-23a8c5a1a095
 		summarizeBy: none
@@ -28,8 +44,8 @@ table dim_hang
 				let
 				    Source = PostgreSQL.Database(PgServer, PgDatabase),
 				    Nguon = Source{[Schema = "gold", Item = "dim_hang"]}[Data],
-				    Cot = Table.SelectColumns(Nguon, {"manufacturer_id", "ten_hien_thi"}),
-				    Kieu = Table.TransformColumnTypes(Cot, {{"manufacturer_id", Int64.Type}, {"ten_hien_thi", type text}})
+				    Cot = Table.SelectColumns(Nguon, {"manufacturer_id", "ten_hien_thi", "la_nhieu_hang", "hang_tim_kiem"}),
+				    Kieu = Table.TransformColumnTypes(Cot, {{"manufacturer_id", Int64.Type}, {"ten_hien_thi", type text}, {"la_nhieu_hang", type logical}, {"hang_tim_kiem", type text}})
 				in
 				    Kieu
 

@@ -11,7 +11,9 @@ $bin = Join-Path $env:ProgramFiles 'Microsoft Power BI Desktop\bin'
 # Cong cua mo hinh dang mo: msmdsrv.port.txt (UTF-16) trong thu muc lam viec moi nhat cua Desktop
 $ws = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\Power BI Desktop\AnalysisServicesWorkspaces') -Directory -ErrorAction SilentlyContinue |
     Sort-Object LastWriteTime -Descending
+# Mo nhieu Desktop cung luc: dat bien moi truong PBI_PORT de chon dung mo hinh
 $port = $null
+if ($env:PBI_PORT) { $port = [int]$env:PBI_PORT; $ws = @() }
 foreach ($w in $ws) {
     $f = Join-Path $w.FullName 'Data\msmdsrv.port.txt'
     if (Test-Path $f) { $port = [int](((Get-Content $f -Encoding Unicode) -join '').Trim()); break }

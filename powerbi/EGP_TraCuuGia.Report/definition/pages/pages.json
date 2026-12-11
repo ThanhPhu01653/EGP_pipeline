@@ -5,7 +5,8 @@
     "tra_theo_san_pham",
     "chi_tiet_loai_hang",
     "tong_quan",
-    "chat_luong_du_lieu"
+    "chat_luong_du_lieu",
+    "tt_san_pham"
   ],
-  "activePageName": "tong_quan"
+  "activePageName": "tra_gia_loai_hang"
 }

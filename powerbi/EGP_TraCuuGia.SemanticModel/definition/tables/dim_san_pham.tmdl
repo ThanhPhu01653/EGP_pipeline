@@ -37,6 +37,13 @@ table dim_san_pham
 		summarizeBy: none
 		sourceColumn: model_goc
 
+	/// Model đã làm sạch ở Gold, dùng để hiển thị; nguyên văn ở model_goc (xem trong tooltip).
+	column model_hien_thi
+		dataType: string
+		lineageTag: 642a9cb1-08ac-5b24-a146-5c8dc2f5407d
+		summarizeBy: none
+		sourceColumn: model_hien_thi
+
 	column unit_compare
 		dataType: string
 		lineageTag: 28b63060-9643-5be1-a5d1-cb03afa83133
@@ -71,14 +78,30 @@ table dim_san_pham
 		summarizeBy: none
 		sourceColumn: ti_le_model_nhieu_ma
 
-	/// Bản sao của tên hiển thị, chỉ dùng cho ô tìm theo tên sản phẩm: để bảng sản phẩm được nhóm theo tên mà không bị tính là đang tìm kiếm.
-	column ten_tim_kiem = dim_san_pham[ten_hien_thi]
+	/// Chuỗi tìm kiếm theo tên do Gold dựng (chữ thường, gồm bản bỏ dấu).
+	column ten_tim_kiem_gold
+		dataType: string
+		isHidden
+		lineageTag: 453fa2f9-d5ce-5752-8990-2e0d7825c37c
+		summarizeBy: none
+		sourceColumn: ten_tim_kiem_gold
+
+	/// Cột model_tim_kiem của Gold, đổi tên khi nạp để không trùng cột bản sao của ô tìm.
+	column model_tim_kiem_gold
+		dataType: string
+		isHidden
+		lineageTag: 06872985-b511-5a56-88b8-d8d36b509cd0
+		summarizeBy: none
+		sourceColumn: model_tim_kiem_gold
+
+	/// Bản sao của chuỗi tìm tên, chỉ dùng cho ô tìm Tên sản phẩm: để bảng sản phẩm được nhóm theo tên mà không bị tính là đang tìm kiếm.
+	column ten_tim_kiem = dim_san_pham[ten_tim_kiem_gold]
 		isHidden
 		lineageTag: fcd44d7a-fc6b-5607-927c-26ebcbafe930
 		summarizeBy: none
 
-	/// Bản sao của model gốc, chỉ dùng cho ô tìm theo model ở trang Tra theo sản phẩm: để bảng sản phẩm nhóm theo model mà không bị tính là đang tìm kiếm.
-	column model_tim_kiem = dim_san_pham[model_goc]
+	/// Bản sao của chuỗi tìm model, chỉ dùng cho ô tìm Model: để bảng sản phẩm nhóm theo model mà không bị tính là đang tìm kiếm.
+	column model_tim_kiem = dim_san_pham[model_tim_kiem_gold]
 		isHidden
 		lineageTag: 497bcb29-f340-566c-9da8-d740c172b336
 		summarizeBy: none
@@ -89,8 +112,9 @@ table dim_san_pham
 				let
 				    Source = PostgreSQL.Database(PgServer, PgDatabase),
 				    Nguon = Source{[Schema = "gold", Item = "dim_san_pham"]}[Data],
-				    Cot = Table.SelectColumns(Nguon, {"product_key", "loai_hang_key", "ten_hien_thi", "ten_hang", "model_goc", "unit_compare", "base_unit", "ma_loai_hang", "is_generic_model", "ti_le_model_nhieu_ma"}),
-				    Kieu = Table.TransformColumnTypes(Cot, {{"product_key", Int64.Type}, {"loai_hang_key", Int64.Type}, {"ten_hien_thi", type text}, {"ten_hang", type text}, {"model_goc", type text}, {"unit_compare", type text}, {"base_unit", type text}, {"ma_loai_hang", type text}, {"is_generic_model", type logical}, {"ti_le_model_nhieu_ma", type number}})
+				    Cot = Table.SelectColumns(Nguon, {"product_key", "loai_hang_key", "ten_hien_thi", "ten_hang", "model_goc", "unit_compare", "base_unit", "ma_loai_hang", "is_generic_model", "ti_le_model_nhieu_ma", "model_hien_thi", "model_tim_kiem", "ten_tim_kiem_gold"}),
+				    DoiTen = Table.RenameColumns(Cot, {{"model_tim_kiem", "model_tim_kiem_gold"}}),
+				    Kieu = Table.TransformColumnTypes(DoiTen, {{"product_key", Int64.Type}, {"loai_hang_key", Int64.Type}, {"ten_hien_thi", type text}, {"ten_hang", type text}, {"model_goc", type text}, {"unit_compare", type text}, {"base_unit", type text}, {"ma_loai_hang", type text}, {"is_generic_model", type logical}, {"ti_le_model_nhieu_ma", type number}, {"model_hien_thi", type text}, {"model_tim_kiem_gold", type text}, {"ten_tim_kiem_gold", type text}})
 				in
 				    Kieu
 

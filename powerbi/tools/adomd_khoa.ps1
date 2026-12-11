@@ -6,10 +6,11 @@ $ErrorActionPreference = 'Stop'
 $bin = Join-Path $env:ProgramFiles 'Microsoft Power BI Desktop\bin'
 [System.Reflection.Assembly]::LoadFrom((Join-Path $bin 'Microsoft.PowerBI.AdomdClient.dll')) | Out-Null
 $port = $null
-foreach ($w in (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\Power BI Desktop\AnalysisServicesWorkspaces') -Directory | Sort-Object LastWriteTime -Descending)) {
+if ($env:PBI_PORT) { $port = [int]$env:PBI_PORT }
+if (-not $port) { foreach ($w in (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\Power BI Desktop\AnalysisServicesWorkspaces') -Directory | Sort-Object LastWriteTime -Descending)) {
     $f = Join-Path $w.FullName 'Data\msmdsrv.port.txt'
     if (Test-Path $f) { $port = [int](((Get-Content $f -Encoding Unicode) -join '').Trim()); break }
-}
+} }
 if (-not $port) { Write-Error 'Khong thay Power BI Desktop dang mo.' }
 $items = [System.IO.File]::ReadAllText($QFile, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
 $conn = New-Object Microsoft.AnalysisServices.AdomdClient.AdomdConnection("Data Source=localhost:$port")

@@ -53,11 +53,11 @@
                       "Entity": "dim_san_pham"
                     }
                   },
-                  "Property": "model_goc"
+                  "Property": "model_hien_thi"
                 }
               },
-              "queryRef": "dim_san_pham.model_goc",
-              "nativeQueryRef": "model_goc",
+              "queryRef": "dim_san_pham.model_hien_thi",
+              "nativeQueryRef": "model_hien_thi",
               "displayName": "Model"
             },
             {
@@ -388,7 +388,7 @@
             }
           },
           "selector": {
-            "metadata": "dim_san_pham.model_goc"
+            "metadata": "dim_san_pham.model_hien_thi"
           }
         },
         {
@@ -567,6 +567,33 @@
               "expr": {
                 "Literal": {
                   "Value": "'Nhấp một dòng để xem riêng sản phẩm đó ở thẻ số, biểu đồ và danh sách bên dưới. Hiện tối đa 150 sản phẩm có nhiều lần đăng nhất: gõ thêm tên hoặc model để thu hẹp. Giá tính theo đơn vị gốc có nhiều dòng sạch nhất của sản phẩm.'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'tt_san_pham'"
                 }
               }
             }

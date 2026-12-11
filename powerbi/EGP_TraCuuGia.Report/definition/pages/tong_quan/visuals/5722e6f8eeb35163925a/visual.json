@@ -44,6 +44,13 @@
                   "Value": "'Dropdown'"
                 }
               }
+            },
+            "isInvertedSelectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
             }
           }
         }
@@ -135,7 +142,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Áp cho thẻ số, biểu đồ theo tháng và cơ cấu nhóm hàng. Các chỉ số 36 tháng không đổi theo năm.'"
+                  "Value": "'Áp cho thẻ số, biểu đồ theo tháng và cơ cấu nhóm hàng. Biểu đồ có \"đến ngày mốc\" trong tiêu đề không đổi theo năm.'"
                 }
               }
             }

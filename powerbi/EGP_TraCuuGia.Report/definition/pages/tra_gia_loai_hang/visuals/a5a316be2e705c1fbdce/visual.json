@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Cửa sổ đã dùng"
+                  "Property": "Thẻ cửa sổ"
                 }
               },
-              "queryRef": "_Measures.Cửa sổ đã dùng",
-              "nativeQueryRef": "Cửa sổ đã dùng"
+              "queryRef": "_Measures.Thẻ cửa sổ",
+              "nativeQueryRef": "Thẻ cửa sổ"
             }
           ]
         }
@@ -100,58 +100,6 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "co_so_lieu_k_cs",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Thẻ có số liệu"
-          }
-        },
-        "type": "Advanced",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "m",
-              "Entity": "_Measures",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "Comparison": {
-                  "ComparisonKind": 0,
-                  "Left": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Source": "m"
-                        }
-                      },
-                      "Property": "Thẻ có số liệu"
-                    }
-                  },
-                  "Right": {
-                    "Literal": {
-                      "Value": "1L"
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      }
-    ]
   },
   "annotations": [
     {

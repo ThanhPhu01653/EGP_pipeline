@@ -1,4 +1,4 @@
-cultureInfo vi-VN
+cultureInfo en-US
 
 	linguisticMetadata =
 			{
@@ -567,19 +567,7 @@ cultureInfo vi-VN
 			          "ConceptualProperty": "model_goc"
 			        }
 			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "Model": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
+			      "State": "Generated"
 			    },
 			    "dim_san_pham.unit_compare": {
 			      "Definition": {
@@ -886,6 +874,27 @@ cultureInfo vi-VN
 			      "Terms": [
 			        {
 			          "Đơn vị gốc": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_san_pham.model_hien_thi": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_san_pham",
+			          "ConceptualProperty": "model_hien_thi"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Model": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",

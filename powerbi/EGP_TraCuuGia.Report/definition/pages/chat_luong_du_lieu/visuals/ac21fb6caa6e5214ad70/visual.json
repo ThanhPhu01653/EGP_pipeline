@@ -3,9 +3,9 @@
   "name": "ac21fb6caa6e5214ad70",
   "position": {
     "x": 16,
-    "y": 618,
+    "y": 879,
     "z": 17000,
-    "height": 446,
+    "height": 185,
     "width": 1888,
     "tabOrder": 17000
   },
@@ -146,7 +146,7 @@
     },
     {
       "name": "lines",
-      "value": "8"
+      "value": "6"
     }
   ]
 }

@@ -10,7 +10,7 @@
     "tabOrder": 15000
   },
   "visual": {
-    "visualType": "lineClusteredColumnComboChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -50,7 +50,7 @@
             }
           ]
         },
-        "Y2": {
+        "Tooltips": {
           "projections": [
             {
               "field": {
@@ -104,26 +104,6 @@
             }
           }
         }
-      ],
-      "legend": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Top'"
-                }
-              }
-            }
-          }
-        }
       ]
     },
     "visualContainerObjects": {
@@ -140,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Lần trúng và đơn vị mua theo tháng'"
+                  "Value": "'Lần trúng theo tháng'"
                 }
               }
             }
@@ -173,7 +153,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cột: số lần trúng; đường: số đơn vị mua (trục phải). Theo tháng đăng kết quả.'"
+                  "Value": "'Số lần trúng theo tháng đăng kết quả; di chuột lên cột để xem số đơn vị mua.'"
                 }
               }
             }

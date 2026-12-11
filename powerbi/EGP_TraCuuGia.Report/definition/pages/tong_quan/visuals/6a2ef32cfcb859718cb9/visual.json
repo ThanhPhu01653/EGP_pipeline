@@ -185,8 +185,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Độ phân tán giá P75/P25'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Tiêu đề biểu đồ phân tán giá"
                 }
               }
             }
@@ -219,7 +224,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Trung vị tỷ số P75/P25, 36 tháng, nhóm có từ 10 dòng đã kiểm giá; tính bên trong cặp loại hàng × đơn vị gốc hoặc một sản phẩm.'"
+                  "Value": "'Trung vị tỷ số P75/P25, nhóm có từ 10 dòng đã kiểm giá; tính bên trong cặp loại hàng × đơn vị gốc hoặc một sản phẩm.'"
                 }
               }
             }

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "tt_san_pham",
+  "displayName": "Tooltip sản phẩm",
+  "displayOption": "ActualSize",
+  "height": 160,
+  "width": 480,
+  "pageBinding": {
+    "name": "tooltip_san_pham",
+    "type": "Tooltip",
+    "parameters": []
+  },
+  "visibility": "HiddenInViewMode",
+  "type": "Tooltip"
+}

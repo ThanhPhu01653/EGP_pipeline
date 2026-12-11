@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Đơn vị mua (tổng quan)"
+                  "Property": "Thẻ đơn vị mua (tổng quan)"
                 }
               },
-              "queryRef": "_Measures.Đơn vị mua (tổng quan)",
-              "nativeQueryRef": "Đơn vị mua (tổng quan)"
+              "queryRef": "_Measures.Thẻ đơn vị mua (tổng quan)",
+              "nativeQueryRef": "Thẻ đơn vị mua (tổng quan)"
             }
           ]
         }

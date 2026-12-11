@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Lần trúng"
+                  "Property": "Thẻ lần trúng (tổng quan)"
                 }
               },
-              "queryRef": "_Measures.Lần trúng",
-              "nativeQueryRef": "Lần trúng"
+              "queryRef": "_Measures.Thẻ lần trúng (tổng quan)",
+              "nativeQueryRef": "Thẻ lần trúng (tổng quan)"
             }
           ]
         }

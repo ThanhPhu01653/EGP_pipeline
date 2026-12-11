@@ -307,8 +307,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Tập trung nguồn cung (HHI)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Tiêu đề biểu đồ HHI"
                 }
               }
             }
@@ -341,7 +346,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'HHI theo số lần trúng của nhà thầu, 36 tháng. Mốc 1.000 và 1.800 của Bộ Tư pháp Hoa Kỳ, chỉ để tham chiếu.'"
+                  "Value": "'HHI theo số lần trúng của nhà thầu. Mốc 1.000 và 1.800 của Bộ Tư pháp Hoa Kỳ, chỉ để tham chiếu.'"
                 }
               }
             }

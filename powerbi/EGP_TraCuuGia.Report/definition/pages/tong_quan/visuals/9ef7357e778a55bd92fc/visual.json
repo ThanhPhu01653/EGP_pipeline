@@ -208,8 +208,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Giá theo nhóm nước so với loại hàng'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Tiêu đề biểu đồ nhóm nước"
                 }
               }
             }
@@ -242,7 +247,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Trung vị giá nhóm nước chia trung vị cả cặp, 36 tháng; vạch đứt ở 1,0 là ngang mức chung. Quan sát, không phải nhân quả; không phải phân nhóm TT 57/2025.'"
+                  "Value": "'Trung vị giá nhóm nước chia trung vị cả cặp; vạch đứt ở 1,0 là ngang mức chung. Quan sát, không phải nhân quả; không phải phân nhóm TT 57/2025.'"
                 }
               }
             }

@@ -80,7 +80,7 @@
             "placeholder": {
               "expr": {
                 "Literal": {
-                  "Value": "'Gõ mã model rồi nhấn Enter'"
+                  "Value": "'Gõ model rồi nhấn Enter, ví dụ 09175130190'"
                 }
               }
             }
