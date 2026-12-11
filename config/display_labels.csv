@@ -1,0 +1,86 @@
+﻿truong,nhan,vai_tro,ghi_chu
+hang,Hãng sản xuất,lay,giá trị sau nhãn là hãng
+hang,Hãng sản xuất máy chính,lay,giá trị sau nhãn là hãng
+hang,Hãng sản xuất thiết bị chính,lay,giá trị sau nhãn là hãng
+hang,Cơ sở - hãng sản xuất,lay,giá trị sau nhãn là hãng
+hang,Cơ sở sản xuất,lay,giá trị sau nhãn là hãng
+hang,Cơ sở sản xuất máy chính,lay,giá trị sau nhãn là hãng
+hang,Cơ sở sản xuất thiết bị chính,lay,giá trị sau nhãn là hãng
+hang,HSX,lay,giá trị sau nhãn là hãng
+hang,Hãng SX,lay,giá trị sau nhãn là hãng
+hang,NSX,lay,giá trị sau nhãn là hãng
+hang,Hãng/nước sản xuất,lay,giá trị sau nhãn là hãng
+hang,Hãng sản xuất/cơ sở sản xuất,lay,giá trị sau nhãn là hãng
+hang,Tên nhà sản xuất/xuất xứ,lay,giá trị sau nhãn là hãng
+hang,Tên nhà sản xuất,lay,giá trị sau nhãn là hãng
+hang,Nhà sản xuất,lay,giá trị sau nhãn là hãng
+hang,Hãng,lay,giá trị sau nhãn là hãng
+hang,Hãng cung cấp,lay,giá trị sau nhãn là hãng
+hang,Hãng chủ sở hữu và sản xuất,lay,giá trị sau nhãn là hãng
+hang,Nhà máy sản xuất theo hợp đồng,lay,giá trị sau nhãn là hãng
+hang,Máy chính,lay,giá trị sau nhãn là hãng
+hang,Dây điện cực,lay,nhãn thành phần của bộ: 'Thành phần: hãng'; lấy giá trị đầu tiên
+hang,Dụng cụ mở đường (kim chọc),lay,nhãn thành phần của bộ: 'Thành phần: hãng'; lấy giá trị đầu tiên
+hang,Phổi,lay,nhãn thành phần của bộ: 'Thành phần: hãng'; lấy giá trị đầu tiên
+hang,Xi măng,lay,nhãn thành phần của bộ: 'Thành phần: hãng'; lấy giá trị đầu tiên
+hang,Chỏm khớp,lay,nhãn thành phần của bộ: 'Thành phần: hãng'; lấy giá trị đầu tiên
+hang,Ổ cối,lay,nhãn thành phần của bộ: 'Thành phần: hãng'; lấy giá trị đầu tiên
+hang,Chuôi khớp,lay,nhãn thành phần của bộ: 'Thành phần: hãng'; lấy giá trị đầu tiên
+hang,Cuống xương đùi,lay,nhãn thành phần của bộ: 'Thành phần: hãng'; lấy giá trị đầu tiên
+hang,Phụ kiện,lay,nhãn thành phần của bộ: 'Thành phần: hãng'; lấy giá trị đầu tiên
+hang,Chủ sở hữu,chu_so_huu,chỉ dùng khi ô không có nhãn hãng sản xuất
+hang,Hãng chủ sở hữu,chu_so_huu,chỉ dùng khi ô không có nhãn hãng sản xuất
+hang,Hãng sở hữu,chu_so_huu,chỉ dùng khi ô không có nhãn hãng sản xuất
+hang,CSH,chu_so_huu,chỉ dùng khi ô không có nhãn hãng sản xuất
+hang,Hãng/nước chủ sở hữu,chu_so_huu,chỉ dùng khi ô không có nhãn hãng sản xuất
+hang,Hãng chủ sở hữu máy chính,chu_so_huu,chỉ dùng khi ô không có nhãn hãng sản xuất
+hang,Hãng/nước chủ sở hữu máy chính,chu_so_huu,chỉ dùng khi ô không có nhãn hãng sản xuất
+hang,Hãng chủ sở hữu (hãng/nước),chu_so_huu,chỉ dùng khi ô không có nhãn hãng sản xuất
+hang,Hãng sản xuất (Legal Manufacturer),chu_so_huu,chỉ dùng khi ô không có nhãn hãng sản xuất
+hang,Hãng sở hữu (Legal Manufacturer),chu_so_huu,chỉ dùng khi ô không có nhãn hãng sản xuất
+hang,Sở hữu (Legal Manufacturer),chu_so_huu,chỉ dùng khi ô không có nhãn hãng sản xuất
+hang,Xuất xứ,bo,nước hoặc số giấy phép: bỏ cả nhãn và giá trị
+hang,Xuất xứ máy chính,bo,nước hoặc số giấy phép: bỏ cả nhãn và giá trị
+hang,Nước sản xuất,bo,nước hoặc số giấy phép: bỏ cả nhãn và giá trị
+hang,Nước chủ sở hữu,bo,nước hoặc số giấy phép: bỏ cả nhãn và giá trị
+hang,Nước chủ sở hữu máy chính,bo,nước hoặc số giấy phép: bỏ cả nhãn và giá trị
+hang,Số ĐKLH/ số GPNK,bo,nước hoặc số giấy phép: bỏ cả nhãn và giá trị
+hang,Số GP,bo,nước hoặc số giấy phép: bỏ cả nhãn và giá trị
+hang,Số GPNK,bo,nước hoặc số giấy phép: bỏ cả nhãn và giá trị
+hang,Số ĐKLH,bo,nước hoặc số giấy phép: bỏ cả nhãn và giá trị
+model,Model,nhan,"bỏ nhãn, giữ mã"
+model,Model máy chính,nhan,"bỏ nhãn, giữ mã"
+model,Model/ký mã hiệu máy chính,nhan,"bỏ nhãn, giữ mã"
+model,Model/ký mã hiệu,nhan,"bỏ nhãn, giữ mã"
+model,Chủng loại,nhan,"bỏ nhãn, giữ mã"
+model,Tên thương mại,nhan,"bỏ nhãn, giữ mã"
+model,Ký mã hiệu,nhan,"bỏ nhãn, giữ mã"
+model,Ký mã hiệu máy chính,nhan,"bỏ nhãn, giữ mã"
+model,Mã hàng,nhan,"bỏ nhãn, giữ mã"
+model,Mã hàng hóa,nhan,"bỏ nhãn, giữ mã"
+model,Mã sản phẩm,nhan,"bỏ nhãn, giữ mã"
+model,Mã,nhan,"bỏ nhãn, giữ mã"
+model,Mã hiệu,nhan,"bỏ nhãn, giữ mã"
+model,Mã số,nhan,"bỏ nhãn, giữ mã"
+model,Ký hiệu,nhan,"bỏ nhãn, giữ mã"
+model,Số hiệu,nhan,"bỏ nhãn, giữ mã"
+model,REF,nhan,"bỏ nhãn, giữ mã"
+model,Code,nhan,"bỏ nhãn, giữ mã"
+model,Cat. No,nhan,"bỏ nhãn, giữ mã"
+model,Catalog,nhan,"bỏ nhãn, giữ mã"
+model,P/N,nhan,"bỏ nhãn, giữ mã"
+model,Part No,nhan,"bỏ nhãn, giữ mã"
+model,Part Number,nhan,"bỏ nhãn, giữ mã"
+model,SKU,nhan,"bỏ nhãn, giữ mã"
+model,Tên trên vỏ hộp,nhan,"bỏ nhãn, giữ mã"
+model,Nhãn mác sản phẩm (máy chính),nhan,"bỏ nhãn, giữ mã"
+model,Máy chính,nhan,"bỏ nhãn, giữ mã"
+ten,Tên hàng hóa,nhan,nhãn ở đầu tên
+ten,Tên hàng,nhan,nhãn ở đầu tên
+ten,Tên thương mại,nhan,nhãn ở đầu tên
+ten,Tên sản phẩm,nhan,nhãn ở đầu tên
+ten,Tên vật tư,nhan,nhãn ở đầu tên
+ten,Tên thiết bị,nhan,nhãn ở đầu tên
+ten,Tên hóa chất,nhan,nhãn ở đầu tên
+ten,Danh mục,nhan,nhãn ở đầu tên
+hang,Hãng sản xuất bước,lay,"nhãn có số thứ tự (""Hãng sản xuất bước 1:""); số được nhận bởi mẫu nhãn"

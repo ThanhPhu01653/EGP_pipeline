@@ -49,7 +49,8 @@ from list_label import strip_list_label
 
 # Công tắc để ĐO TỪNG CƠ CHẾ (reports/loai_hang_v1/evaluate_v4.py): mặc định bật hết; chỉ script đo mới tắt.
 FEATURES = {"khoang_gia_tri": True, "cum_ghep": True, "nhan_danh_sach": True, "dung_sai_dau": True, "ranh_gioi_mo_dau": True,
-            "nhieu_chat_cau_truc": True, "tach_camel": True, "chan_dau": True}
+            "nhieu_chat_cau_truc": True, "tach_camel": True, "chan_dau": True,
+            "khop_dai_nhat": True}          # v7: cụm dài hơn thắng trong một trục
 
 _DEC = str.maketrans({"đ": "d", "Đ": "d", "µ": "u", "μ": "u"})
 _UNITS = r"(ml|ul|l|mm|cm|g|mg|kg|ug|mcl|cc|gauge|inch|in|fr|ch|f)(?![a-z])"
@@ -121,25 +122,50 @@ def negation_regex(words):
     return re.compile(r"(?<![a-z0-9])(?:" + alts + r")(?:[\s\-]+[a-z0-9]+)?[\s\-]*$") if alts else None
 
 
+class Hay(str):
+    """Tên đã norm() kèm dạng CÓ DẤU (`acc`: NFC, chữ thường) cho các lựa chọn 'acc:' (v7). Dùng như str thường; cắt/nối cho ra str thường (mất `acc`)."""
+    acc = None
+
+    def __new__(cls, text, acc=None):
+        obj = super().__new__(cls, text)
+        obj.acc = acc
+        return obj
+
+
+_ACC_LEFT, _ACC_RIGHT = r"(?<![^\W_])", r"(?![^\W_])"          # ranh giới từ cho chữ có dấu (chữ Unicode)
+
+
+def acc_regex(alts):
+    """Các lựa chọn 'acc:' (đã bỏ tiền tố): khớp NGUYÊN TỪ trên dạng có dấu (máu ≠ mẫu ≠ màu, vốn trùng nhau sau norm())."""
+    parts = [re.escape(unicodedata.normalize("NFC", a.strip().lower())).replace("\\ ", r"\s+") for a in alts if a.strip()]
+    return re.compile(_ACC_LEFT + "(?:" + "|".join(parts) + ")" + _ACC_RIGHT)
+
+
 class Item:
     """Một mục mẫu. Các lựa chọn thường tìm trong tên đã bỏ dấu (norm); lựa chọn là mã Latin ngắn toàn ASCII (không thuộc `viet`) tìm trong
     norm_latin (chỉ khớp từ gốc không dấu). `viet` = None: không áp quy tắc mã Latin (bộ cấu hình tự tạo không có config/loai_hang_tu_viet.csv).
     `neg` = biểu thức phủ định (negation_regex) hoặc None: khớp nằm sau từ phủ định bị bỏ. Khớp nằm trong cụm ghép gạch nối dài (in_long_chain) bị bỏ.
+    Lựa chọn 'acc:<từ>' (v7): khớp nguyên từ trên dạng CÓ DẤU của tên (text là Hay có `acc`); không có `acc` thì không khớp. Không áp phủ định/cụm ghép.
     `search(text, latin)`: latin = None thì dùng luôn text (không có thông tin dấu)."""
-    __slots__ = ("rx", "rx_latin", "neg")
+    __slots__ = ("rx", "rx_latin", "rx_acc", "neg")
 
     def __init__(self, item, viet=None, neg=None):
         item = item.strip()
         self.neg = neg
+        self.rx_acc = None
         if item.startswith("re:"):
             self.rx, self.rx_latin = item_regex(item), None
             return
-        plain, latin = [], []
+        plain, latin, acc = [], [], []
         for a in (x.strip() for x in item.split("|") if x.strip()):
+            if a.startswith("acc:"):
+                acc.append(a[4:])
+                continue
             na = norm(a)
             (latin if (viet is not None and not a.startswith("re:") and _LATIN_ALT.fullmatch(na) and na not in viet) else plain).append(a)
         self.rx = item_regex("|".join(plain)) if plain else None
         self.rx_latin = item_regex("|".join(latin)) if latin else None
+        self.rx_acc = acc_regex(acc) if acc else None
 
     def _found(self, rx, hay):
         for m in rx.finditer(hay):
@@ -153,7 +179,21 @@ class Item:
     def search(self, text, latin=None):
         if self.rx is not None and self._found(self.rx, text):
             return True
+        if self.rx_acc is not None and getattr(text, "acc", None) is not None and self.rx_acc.search(text.acc):
+            return True
         return self.rx_latin is not None and self._found(self.rx_latin, text if latin is None else latin)
+
+    def span(self, text):
+        """Vị trí [start, end) của khớp ĐẦU TIÊN hợp lệ trên tên đã norm (chỉ lựa chọn thường; lựa chọn Latin/'acc:' ở không gian chỉ số khác nên không có span). None nếu không có."""
+        if self.rx is None:
+            return None
+        for m in self.rx.finditer(text):
+            if in_long_chain(text, m.start(), m.end()):
+                continue
+            if self.neg is not None and self.neg.search(text[:m.start()]):
+                continue
+            return m.start(), m.end()
+        return None
 
 
 def compile_spec(spec, viet=None, neg=None):
@@ -171,6 +211,13 @@ class Pattern(NamedTuple):
     def match(self, text, latin=None):
         return all(r.search(text, latin) for r in self.req) and not any(r.search(text, latin) for r in self.exc)
 
+    def span(self, text):
+        """Đoạn [start, end) nhỏ nhất bao các mục bắt buộc đã khớp (chỉ khi MỌI mục có span); None nếu không tính được."""
+        spans = [r.span(text) for r in self.req]
+        if not spans or any(s is None for s in spans):
+            return None
+        return min(s[0] for s in spans), max(s[1] for s in spans)
+
 
 class Axis:
     def __init__(self, code, name):
@@ -181,8 +228,19 @@ class Axis:
         self.multi_default = False  # khi_nhieu_gia_tri = mac_dinh: tên nhận ra >= 2 giá trị của trục thì dùng giá trị mặc định (thuốc thử dùng chung nhiều loại mẫu)
 
     def match(self, text, latin=None):
-        """Các giá trị của trục mà tên nhận ra. Giá trị mặc định chỉ có mặt nếu tự có mẫu (vd 'thuốc thử' của trục vai trò)."""
-        return [c for c, v in self.values.items() if any(p.match(text, latin) for p in v["patterns"])]
+        """Các giá trị của trục mà tên nhận ra. Giá trị mặc định chỉ có mặt nếu tự có mẫu (vd 'thuốc thử' của trục vai trò).
+        v7, khớp cụm dài nhất: khi >= 2 giá trị cùng khớp mà cụm của một giá trị NẰM TRỌN trong cụm dài hơn của giá trị khác (Albumin trong Glycated Albumin),
+        giá trị có cụm ngắn bị bỏ. Hai cụm trùng nhau hoặc chỉ giao nhau thì giữ cả hai (vẫn là nhiều giá trị)."""
+        hits = [c for c, v in self.values.items() if any(p.match(text, latin) for p in v["patterns"])]
+        if len(hits) < 2 or not FEATURES["khop_dai_nhat"]:
+            return hits
+        spans = {}
+        for c in hits:
+            found = [s for p in self.values[c]["patterns"] if p.match(text, latin) for s in [p.span(text)] if s is not None]
+            if found:
+                spans[c] = max(found, key=lambda s: s[1] - s[0])
+        inside = {a for a, sa in spans.items() if any(b != a and sb[0] <= sa[0] and sa[1] <= sb[1] and sb != sa for b, sb in spans.items())}
+        return [c for c in hits if c not in inside]
 
 
 class Family:
@@ -427,7 +485,7 @@ class Catalog:
         """Gán loại hàng cho một tên sản phẩm (nên là tên hiển thị đã làm sạch)."""
         name = strip_list_label(name or "") if FEATURES["nhan_danh_sach"] else (name or "")
         name = self.split_camel(name)
-        text, latin = norm(name), norm_latin(name)
+        text, latin = Hay(norm(name), unicodedata.normalize("NFC", name).lower()), norm_latin(name)
         lead = re.sub(r"^[^a-z0-9]+", "", text)
         accessory = bool(self.accessory_rx and self.accessory_rx.match(lead))
         resolved, axis_reason, acc_reason, detected = [], None, None, False

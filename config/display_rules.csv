@@ -1,0 +1,13 @@
+﻿khoa,gia_tri,ghi_chu
+gioi_han_hang,60,Tên hãng dài hơn thì cắt ở ranh giới từ (nguyên tắc 5)
+gioi_han_model,40,Model hiển thị dài hơn thì cắt
+gioi_han_ten,100,Tên sản phẩm hiển thị dài hơn thì cắt
+ty_le_viet_hoa,0.8,Từ 80% chữ cái là chữ hoa thì tính là viết hoa toàn bộ
+do_dai_viet_hoa,20,Chỉ xét chuỗi dài hơn 20 ký tự cho kiểu lỗi viết hoa toàn bộ
+giu_viet_hoa_toi_da,5,Khi xem trước kiểu câu: giữ nguyên token viết hoa có <= 5 chữ cái hoặc có chữ số
+tien_to_nhieu_hang,Nhiều hãng: ,Tiền tố tên hiển thị của ô nhiều hãng
+hau_to_nhieu_ma, (+{n} mã),Hậu tố model nhiều mã; {n} = số mã còn lại sau mã đầu
+toi_da_bien_the_tim_kiem,8,Số phần tối đa trong cột tìm kiếm (tên hiển thị + biến thể gốc)
+toi_da_ky_tu_tim_kiem,1200,Số ký tự tối đa của phần chữ thường trong cột tìm kiếm (bản bỏ dấu cộng thêm)
+ten_hang_khong_ro,Không rõ hãng,"Tên hiển thị của ô hãng chỉ có nhãn, không có tên hãng nào (vd ""Hãng sản xuất:"")"
+tu_xuat_xu,xuất xứ|mua tại|sản xuất tại|nước sản xuất|nước|made in|nhập khẩu|tại,Từ chung về xuất xứ: chuỗi chỉ gồm các từ này và tên nước (config/origin_rules.json) không phải tên hãng

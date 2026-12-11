@@ -41,7 +41,8 @@ class NegationRangeChainTests(unittest.TestCase):
         cat = make(fam, axes, neg=["khong", "chua"])
         self.assertEqual(cat.classify("Tip filter 10ul").ma_loai_hang, "T.CO")
         self.assertEqual(cat.classify("Tip không filter 10ul").ma_loai_hang, "T.KHONG")          # 'không filter' phủ định CO, KHONG khớp
-        self.assertIsNone(make(fam, axes).classify("Tip không filter").ma_loai_hang)           # không nạp từ phủ định: CO và KHONG cùng khớp -> mâu thuẫn
+        # không nạp từ phủ định: CO ('filter') và KHONG ('khong filter') cùng khớp; v7 khớp cụm dài nhất: 'khong filter' chứa 'filter' nên KHONG thắng (trước v7: mâu thuẫn)
+        self.assertEqual(make(fam, axes).classify("Tip không filter").ma_loai_hang, "T.KHONG")
 
     def test_chua_is_a_negation_word_in_real_config(self):
         words = {r["tu_phu_dinh"] for r in csv.DictReader(open(ROOT / "config" / "loai_hang_phu_dinh.csv", encoding="utf-8-sig"))}

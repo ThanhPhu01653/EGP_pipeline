@@ -31,10 +31,14 @@ CREATE TABLE gold_staging.dim_hang (
     ten_hien_thi      text NOT NULL,
     so_cach_ghi_goc   integer,
     co_alias          boolean,
-    ten_goc_pho_bien  text
+    ten_goc_pho_bien  text,
+    la_nhieu_hang     boolean NOT NULL DEFAULT false,
+    hang_tim_kiem     text
 );
 COMMENT ON COLUMN gold_staging.dim_hang.ten_hien_thi IS 'Tên hãng để hiển thị: bản ghi đè tay trong config/manufacturer_display_overrides.csv, nếu không có thì luật làm sạch tự động (src/display_names.py). Không đổi manufacturer_key';
 COMMENT ON COLUMN gold_staging.dim_hang.ten_goc_pho_bien IS 'Cách ghi hãng gốc xuất hiện nhiều nhất (tên hiển thị cũ, giữ để đối chiếu)';
+COMMENT ON COLUMN gold_staging.dim_hang.la_nhieu_hang IS 'Đúng khi từ 50% số dòng của manufacturer_key trở lên là ô nhiều hãng (danh sách đánh số 1. A 2. B; cờ Silver manufacturer_nhieu_hang). Tên hiển thị khi đó là Nhiều hãng: A, B. Biểu đồ giá theo hãng nên lọc la_nhieu_hang = sai';
+COMMENT ON COLUMN gold_staging.dim_hang.hang_tim_kiem IS 'Cột cho ô tìm Hãng (task 06/12): chữ thường, gồm tên hiển thị, tên hiển thị cũ và các cách ghi gốc, thêm bản bỏ dấu, nối bằng " | "';
 
 -- Nhóm hàng 2 cấp; ma_nhom_phu_luc = N01..N09 khi cấp 2 là nhóm Phụ lục 01.
 CREATE TABLE gold_staging.dim_nhom_hang (
@@ -96,9 +100,15 @@ CREATE TABLE gold_staging.dim_san_pham (
     ten_hien_thi      text,
     loai_hang_key     integer NOT NULL REFERENCES gold_staging.dim_loai_hang (loai_hang_key),
     ma_loai_hang      text,
-    ti_le_model_nhieu_ma double precision
+    ti_le_model_nhieu_ma double precision,
+    model_hien_thi    text,
+    model_tim_kiem    text,
+    ten_tim_kiem_gold text
 );
-COMMENT ON COLUMN gold_staging.dim_san_pham.ten_hien_thi IS 'Tên hàng hóa để hiển thị: tên làm sạch (nối dòng ngắn, bỏ gạch đầu dòng, số thứ tự, mã catalogue trùng model), đếm không phân biệt hoa thường, lấy biến thể gốc phổ biến nhất';
+COMMENT ON COLUMN gold_staging.dim_san_pham.ten_hien_thi IS 'Tên hàng hóa để hiển thị: tên làm sạch (nối dòng ngắn, bỏ gạch đầu dòng, số thứ tự, mã catalogue trùng model, nhãn đầu tên theo config/display_labels.csv, nháy lẻ), đếm không phân biệt hoa thường, lấy biến thể gốc phổ biến nhất, cắt ở ranh giới từ khi dài hơn 100 ký tự. KHÔNG dùng để phân loại (loại hàng khớp trên tên của luật cũ)';
+COMMENT ON COLUMN gold_staging.dim_san_pham.model_hien_thi IS 'Model để hiển thị (task 06/12): bỏ nhãn và ký tự đầu dòng, nối dòng; ô nhiều mã (cờ model_nhieu_ma) hiện mã đầu + (+n mã); mô tả hoặc dài hơn 40 ký tự thì cắt ở ranh giới từ. model_goc giữ nguyên để hiện ở tooltip';
+COMMENT ON COLUMN gold_staging.dim_san_pham.model_tim_kiem IS 'Cột cho ô tìm Model: chữ thường, gồm model hiển thị, chuỗi gốc và mọi mã đã tách (identity_fixes.split_model_codes), thêm bản bỏ dấu, nối bằng " | "';
+COMMENT ON COLUMN gold_staging.dim_san_pham.ten_tim_kiem_gold IS 'Cột cho ô tìm Tên: chữ thường, gồm tên hiển thị mới, tên hiển thị cũ và các cách ghi tên gốc, thêm bản bỏ dấu, nối bằng " | ". Đặt tên khác ten_tim_kiem (cột bản sao của Power BI)';
 COMMENT ON COLUMN gold_staging.dim_san_pham.loai_hang_key IS 'Loại hàng (tối đa một); -1 = không gán. ma_loai_hang là mã chữ tương ứng, NULL khi -1';
 COMMENT ON COLUMN gold_staging.dim_san_pham.ti_le_model_nhieu_ma IS 'Tỷ lệ dòng Silver của sản phẩm có model_nhieu_ma (model chứa nhiều mã); dùng cho du_dieu_kien_so_gia';
 
