@@ -1,4 +1,4 @@
-# Loại hàng v6: báo cáo (29/11/2026, task `task_2911_powerbi_prep.md` phần B)
+# Loại hàng v6: báo cáo (29/11/2026, phần B của task chuẩn bị Power BI)
 
 Silver/work: run `20261123_231420_184449` (bảng `data/work_loai_hang.duckdb`, cùng v4 và v5; 211.850 sản phẩm identified, 669.130 dòng). Tiêu chí độ phủ: "họ + trục, mọi đơn vị gốc", dòng identified, giống v2–v5.
 Mọi nhãn đúng/sai là nhãn AI (Claude chấm mẫu v5, chủ dự án chốt dùng); **mẫu v6 chưa chấm, chưa duyệt**.

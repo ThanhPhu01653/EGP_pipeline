@@ -1,4 +1,4 @@
-"""task_0812_chuan_hoa_nfc.md, đo trước/sau trên TOÀN Silver hiện hành (không cần Gold đầy đủ): giá trị và dòng fact khác dạng NFC ở các cột hiển thị và tìm kiếm.
+"""Task NFC ngày 08/12, đo trước/sau trên TOÀN Silver hiện hành (không cần Gold đầy đủ): giá trị và dòng fact khác dạng NFC ở các cột hiển thị và tìm kiếm.
 TRƯỚC = bảng o_hang/o_sp (lượt tính tên trước khi sửa NFC, ngay trước task này) + cột Gold đang chạy (g_hang, g_sp). SAU = n_hang/n_sp (tinh_moi.py chạy với mã mới).
 Chạy: PYTHONPATH=src .venv-docker/bin/python reports/nfc_0812/do_nfc_silver.py   Ghi reports/nfc_0812/do_nfc_silver.md"""
 import unicodedata

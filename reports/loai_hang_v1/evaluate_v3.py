@@ -1,4 +1,4 @@
-"""Đánh giá loại hàng v3 (task_2311_loai_hang_v3.md): độ phủ CÙNG TIÊU CHÍ với v2 ("họ + trục, mọi đơn vị gốc", dòng identified, mốc 120.070 dòng = 17,94%), từng cơ chế,
+"""Đánh giá loại hàng v3 (task ngày 23/11): độ phủ CÙNG TIÊU CHÍ với v2 ("họ + trục, mọi đơn vị gốc", dòng identified, mốc 120.070 dòng = 17,94%), từng cơ chế,
 đo phu_kien còn cần không, mẫu loại oan bởi danh từ đầu, review_queue trước/sau, mẫu 30 cặp mới, kiểm 2 ca sai của mẫu v2 (stt 4, 8).
 Cần: bảng prod2 (tên v2), prod3 (tên v3: build_display_table.py prod3), assign2 (gán v2), fact trong data/work_loai_hang.duckdb.
 Ghi: bảng assign3 (work DB), v3_metrics.json, v3_step_changes_*.csv, rot_dau_danh_tu_sample.csv, sample_to_review_v3.csv, review_queue_v3.csv.

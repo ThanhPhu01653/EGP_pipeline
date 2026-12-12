@@ -1,6 +1,6 @@
 # Phân tích mô tả thị trường trên Gold (T1–T6) và đáp án cho trang Power BI "Tổng quan" — 05/12/2026
 
-Task: `docs/prompts/task_0512_phan_tich_mo_ta.md`. **Chỉ đọc**: không sửa `src/`, `config/`, `sql/gold/`, `scripts/`; không chạy Gold, Silver, crawler. File mới chỉ nằm trong `reports/tong_quan/`.
+Task ngày 05/12 (phân tích mô tả). **Chỉ đọc**: không sửa `src/`, `config/`, `sql/gold/`, `scripts/`; không chạy Gold, Silver, crawler. File mới chỉ nằm trong `reports/tong_quan/`.
 
 **Nhãn trạng thái**: SQL **đã chạy thật** trên PostgreSQL `gold` (kết nối được từ sandbox) và kết quả ở `dap_an_tong_quan_ketqua.txt`; T6, T3 (4 nhóm), T4(b), T0 **đã tính lại độc lập bằng pandas** (`kiem_doc_lap.py`, kết quả `kiem_doc_lap_ketqua.txt`: khớp hết). Chưa đối chiếu với Power BI (trang "Tổng quan" chưa dựng). Số chính thức sẽ chạy lại trên mốc 13/12.
 

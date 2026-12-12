@@ -1,4 +1,4 @@
-"""Đánh giá loại hàng v4 (task_2411_loai_hang_v4.md) trên Silver MỚI của pha 2 (run 20261123_231420_184449).
+"""Đánh giá loại hàng v4 (task ngày 24/11) trên Silver MỚI của pha 2 (run 20261123_231420_184449).
 So sánh CÙNG TIÊU CHÍ: "họ + trục, mọi đơn vị gốc", dòng identified. Baseline = mã v3 (data/baseline_v3/loai_hang.py + config v3) chạy trên Silver mới (prod3).
 Cần: bảng prod, prod3 (tên v3), prod4 (tên v4), fact trong data/work_loai_hang.duckdb (build_work.py; build_display_table.py prod3 / prod4).
 Ghi: v4_metrics.json, v4_co_che.csv (mỗi cơ chế: số sản phẩm, số dòng, 10 ví dụ), v4_dung_sai.csv, v4_doi_so_voi_v3.csv, rot_dau_danh_tu_v4_kiem.csv,

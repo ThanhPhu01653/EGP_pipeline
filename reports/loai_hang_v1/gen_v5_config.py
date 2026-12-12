@@ -1,4 +1,4 @@
-"""Cập nhật config loại hàng v5 (task_2911_loai_hang_v4_hoan_tat.md, mục 1-2). Chạy MỘT lần (dừng nếu đã áp). Giữ BOM + CRLF.
+"""Cập nhật config loại hàng v5 (task ngày 29/11, mục 1-2). Chạy MỘT lần (dừng nếu đã áp). Giữ BOM + CRLF.
  - loai_hang_phu_dinh.csv: thêm 'chua' (lỗi mẫu 21: găng phẫu thuật CHƯA tiệt trùng); loai_hang_truc.csv GT: 'chua tiet trung' cùng chỗ với 'khong tiet trung'
  - loai_hang_truc.csv: cột mới khi_nhieu_gia_tri; SH.loai_mau.HUYET_THANH có mẫu nhận diện riêng + khi_nhieu_gia_tri = mac_dinh (lỗi mẫu 2: nhiều loại mẫu = dùng chung)
  - loai_hang_truc.csv: bỏ mẫu 'combo' trần của COMBO ở TN-DENGUE, TN-COVID, TN-CUM (lỗi mẫu 29: COMBO phải có CẢ kháng nguyên và kháng thể)

@@ -1,4 +1,4 @@
-"""Tên hiển thị v2 (06/12, task_0612_ten_hien_thi_v2.md): luật CHUNG làm sạch tên hãng, model, tên sản phẩm ở Gold; chỉ để HIỂN THỊ, không đổi khóa, giá, loại hàng, Silver.
+"""Tên hiển thị v2 (06/12): luật CHUNG làm sạch tên hãng, model, tên sản phẩm ở Gold; chỉ để HIỂN THỊ, không đổi khóa, giá, loại hàng, Silver.
 
 Dữ liệu (không viết cứng trong mã): config/display_labels.csv (nhãn theo trường và vai trò), config/display_rules.csv (giới hạn độ dài, ngưỡng viết hoa, ký tự cắt, tiền tố 'Nhiều hãng').
 Mỗi trường giữ ba dạng: GỐC (không sửa), HIỂN THỊ (hàm ở đây), TÌM KIẾM (`search_text`: chữ thường, gồm tên hiển thị và các biến thể gốc, thêm bản bỏ dấu, nối ' | ').

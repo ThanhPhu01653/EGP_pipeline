@@ -1,6 +1,6 @@
 # Loại hàng v3 (23/11/2026)
 
-Nguồn: `docs/prompts/task_2311_loai_hang_v3.md`. Silver run `20261123_125221_299319`, 212.062 sản phẩm, 1.030.452 dòng. Mọi nhãn đúng/sai do trợ lý AI chấm đều là **chưa duyệt**. Gold đầy đủ **không chạy** (chỉ `gold_load.py --sample 24`).
+Nguồn: task ngày 23/11 (loại hàng v3). Silver run `20261123_125221_299319`, 212.062 sản phẩm, 1.030.452 dòng. Mọi nhãn đúng/sai do trợ lý AI chấm đều là **chưa duyệt**. Gold đầy đủ **không chạy** (chỉ `gold_load.py --sample 24`).
 
 Số liệu từ `v3_metrics.json` (`evaluate_v3.py`). Báo cáo này chỉ nêu kết quả đo, không kết luận hộ chủ dự án.
 

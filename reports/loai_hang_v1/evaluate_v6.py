@@ -1,4 +1,4 @@
-"""Đánh giá loại hàng v6 (task_2911_powerbi_prep.md phần B) trên Silver run 20261123_231420_184449 (cùng bảng work với v4, v5), cùng tiêu chí: "họ + trục, mọi đơn vị gốc", dòng identified.
+"""Đánh giá loại hàng v6 (task ngày 29/11, phần B) trên Silver run 20261123_231420_184449 (cùng bảng work với v4, v5), cùng tiêu chí: "họ + trục, mọi đơn vị gốc", dòng identified.
 Baseline "v5" = cấu hình v6 với MỌI thay đổi của v6 hoàn nguyên (build(revert=ALL)); mốc 17,4105% của v5_metrics.json phải tái hiện đúng (assert).
 Mỗi thay đổi đo riêng bằng cách hoàn nguyên MỘT thay đổi khỏi v6 (3 thay đổi mã bằng công tắc FEATURES, 2 thay đổi config bằng bộ cấu hình tạm).
 Cần bảng prod, prod4 trong data/work_loai_hang.duckdb. Ghi (reports/loai_hang_v1/): v6_metrics.json, v6_co_che.csv, v6_doi_so_voi_v5.csv, mau_v3_kiem_v6.csv, mau_v4_kiem_v6.csv,

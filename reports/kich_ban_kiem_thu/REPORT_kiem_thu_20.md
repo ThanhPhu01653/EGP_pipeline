@@ -1,6 +1,6 @@
 # Kiểm thử 20 mặt hàng tự động: tìm từ khóa ngây thơ (A) so với hệ thống (B) — 05/12/2026
 
-Task: `docs/prompts/task_0512_kiem_thu_20_tu_dong.md`. **Chỉ đọc**: không sửa `src/`, `config/`, `sql/gold/`, `scripts/`; không chạy Gold, Silver, crawler; không sửa `bo_de_20.xlsx`. Mọi số dưới đây do script chạy thật trên Gold PostgreSQL hiện hành và Silver hiện hành trong phiên này (nhãn: **đã chạy thật, đã đếm lại bằng đường độc lập**; chưa có người chấm "tương tự").
+Task ngày 05/12 (kiểm thử 20 ca tự động). **Chỉ đọc**: không sửa `src/`, `config/`, `sql/gold/`, `scripts/`; không chạy Gold, Silver, crawler; không sửa `bo_de_20.xlsx`. Mọi số dưới đây do script chạy thật trên Gold PostgreSQL hiện hành và Silver hiện hành trong phiên này (nhãn: **đã chạy thật, đã đếm lại bằng đường độc lập**; chưa có người chấm "tương tự").
 
 ## 1. Cái được đo và cách đo
 

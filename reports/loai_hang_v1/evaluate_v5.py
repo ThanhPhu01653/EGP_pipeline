@@ -1,4 +1,4 @@
-"""Đánh giá loại hàng v5 (task_2911_loai_hang_v4_hoan_tat.md) trên Silver run 20261123_231420_184449, cùng tiêu chí với v4: "họ + trục, mọi đơn vị gốc", dòng identified.
+"""Đánh giá loại hàng v5 (task ngày 29/11) trên Silver run 20261123_231420_184449, cùng tiêu chí với v4: "họ + trục, mọi đơn vị gốc", dòng identified.
 Baseline "v4 hiện tại" = cấu hình v5 với MỌI thay đổi của 29/11 được hoàn nguyên trong bộ nhớ (build(revert=ALL)); mốc 17,36% của v4_metrics.json phải tái hiện đúng.
 Mỗi thay đổi đo riêng bằng cách hoàn nguyên MỘT thay đổi khỏi v5.
 Cần bảng prod, prod4, fact trong data/work_loai_hang.duckdb. Ghi (reports/loai_hang_v1/): v5_metrics.json, v5_co_che.csv, v5_doi_so_voi_v4.csv, v5_dung_sai.csv,

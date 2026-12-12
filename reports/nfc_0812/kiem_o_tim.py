@@ -1,4 +1,4 @@
-"""task_0812_chuan_hoa_nfc.md, mục Kiểm: các truy vấn của powerbi/tools/do_o_tim.py (20 từ khóa, 20 hãng nhiều dòng nhất, 7 kiểu gõ dở, 13 kiểu gõ không dấu) chạy trên ba ô tìm.
+"""Task NFC ngày 08/12, mục Kiểm: các truy vấn của powerbi/tools/do_o_tim.py (20 từ khóa, 20 hãng nhiều dòng nhất, 7 kiểu gõ dở, 13 kiểu gõ không dấu) chạy trên ba ô tìm.
 TRƯỚC = SQL ILIKE trên cột nguồn của Gold đang chạy (dim_san_pham.ten_hien_thi, dim_hang.ten_hien_thi, dim_san_pham.model_goc), chạy thật trên PostgreSQL.
 SAU   = ILIKE trên cột mới của lượt dựng mới trên TOÀN Silver (bảng n_sp, n_hang của data/work_display_0612.duckdb, do tinh_moi.py gọi đúng hàm của gold_load): ten_tim_kiem_gold, hang_tim_kiem, model_tim_kiem.
 ILIKE của PostgreSQL trên cơ sở dữ liệu này đổi cả chữ hoa có dấu; phần SAU mô phỏng bằng str.lower() của Python và phép mô phỏng được kiểm bằng cách tái hiện TRƯỚC: mọi số phải bằng số PostgreSQL.
@@ -85,7 +85,7 @@ for i, (nhom, kw) in enumerate(queries):
 with open(OUT / "kiem_o_tim.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\r\n")
     w.writeheader(); w.writerows(rows)
-md = ["# Kiểm ô tìm sau NFC (task_0812_chuan_hoa_nfc)", "", f"{len(queries)} truy vấn x 3 ô = {len(rows)} phép đo. Phép mô phỏng ILIKE khớp PostgreSQL ở mọi phép đo: {'có' if not bad_emul else f'KHÔNG ({bad_emul} lệch)'}.", "",
+md = ["# Kiểm ô tìm sau NFC (08/12)", "", f"{len(queries)} truy vấn x 3 ô = {len(rows)} phép đo. Phép mô phỏng ILIKE khớp PostgreSQL ở mọi phép đo: {'có' if not bad_emul else f'KHÔNG ({bad_emul} lệch)'}.", "",
       "| ô | tổng sản phẩm trước | tổng sau | truy vấn ít hơn | truy vấn nhiều hơn | truy vấn bằng nhau |", "|---|---:|---:|---:|---:|---:|"]
 for o in PG:
     d = [r for r in rows if r["o_tim"] == o]

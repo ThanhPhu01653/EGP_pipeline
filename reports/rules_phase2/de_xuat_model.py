@@ -1,4 +1,4 @@
-"""Pha 2, mục 6: ba luật CHỈ ĐO, KHÔNG ÁP (task_2411_rules_phase2.md). Ghi reports/rules_phase2/de_xuat_model.csv: mỗi luật 1 dòng TONG (số giá trị, số dòng, số dòng identified)
+"""Pha 2, mục 6: ba luật CHỈ ĐO, KHÔNG ÁP (task ngày 24/11). Ghi reports/rules_phase2/de_xuat_model.csv: mỗi luật 1 dòng TONG (số giá trị, số dòng, số dòng identified)
 và 20 dòng MAU ngẫu nhiên (seed cố định). Không sửa config/code. Chạy trên Silver run mốc.
   R1  model trùng hoặc chứa tên hãng ("greetmed", "reckondiagnosticspvtltd"): so sánh dạng đã bỏ ký tự không phải chữ/số (squash) của model_match_key với key hãng
       (a) trung_ca_key: model = cả key hãng; (b) trung_mot_token: model = một token >= 5 ký tự của key hãng; (c) chua_key: model chứa cả key hãng (>= 6 ký tự) nhưng không bằng.

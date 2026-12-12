@@ -1,4 +1,4 @@
-"""Sinh/cập nhật config loại hàng v4 (task_2411_loai_hang_v4.md) từ nhãn đã chốt; chạy MỘT lần (dừng nếu đã áp). Giữ BOM + CRLF của file config.
+"""Sinh/cập nhật config loại hàng v4 (task ngày 24/11) từ nhãn đã chốt; chạy MỘT lần (dừng nếu đã áp). Giữ BOM + CRLF của file config.
  - loai_hang_dau_danh_tu.csv: cho_phep = 1 cho 38 danh từ đầu đã duyệt (dau_danh_tu_review_claude.csv, cột duyet = 1)
  - loai_hang_nhom_dau_danh_tu.csv (mới): nhóm danh từ đầu dùng chung (test nhanh, ống thông); loai_hang_rules.csv: cột nhom_dau_danh_tu, linh_vuc
  - loai_hang_phu_dinh.csv, loai_hang_linh_vuc.csv, loai_hang_nhieu_chat.csv (mới)

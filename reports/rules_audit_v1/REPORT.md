@@ -1,4 +1,4 @@
-# Kiểm kê luật Silver/Gold, 23/11/2026 (task `task_2311_rules_audit.md`)
+# Kiểm kê luật Silver/Gold, 23/11/2026
 
 **[proposed]**: CHỈ ĐỌC. Không sửa `config/`, `src/`, `data/`, schema Gold; không chạy lại Silver/Gold. Mốc đo: Silver run `20261123_125221_299319` (1.030.452 dòng). Mọi số có script trong `scripts/`.
 

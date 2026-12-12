@@ -1,4 +1,4 @@
-"""Sinh 3 file cấu hình mới của loại hàng v3 từ DỮ LIỆU (task_2311_loai_hang_v3.md, mục 1 và 2) + file review. Chỉ đọc Silver/bảng làm việc.
+"""Sinh 3 file cấu hình mới của loại hàng v3 từ DỮ LIỆU (task ngày 23/11, mục 1 và 2) + file review. Chỉ đọc Silver/bảng làm việc.
 
   config/loai_hang_tu_mo_dau.csv     từ mở đầu chung (một chỗ, dùng chung mọi họ): các cụm đứng đầu tên ở nhiều họ nhưng không phải danh từ đầu của họ nào
   config/loai_hang_dau_danh_tu.csv   danh từ đầu của từng họ: cho_phep = 1 khi chiếm >= X (X_SHARE) số sản phẩm của họ; chỉ họ có danh từ đầu chủ đạo mới bị kiểm

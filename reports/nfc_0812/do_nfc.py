@@ -1,4 +1,4 @@
-"""task_0812_chuan_hoa_nfc.md: đếm giá trị và dòng fact có chuỗi KHÁC dạng NFC ở mọi cột chữ của các bảng chiều Gold (PostgreSQL 18: `IS NFC NORMALIZED`).
+"""Task NFC ngày 08/12: đếm giá trị và dòng fact có chuỗi KHÁC dạng NFC ở mọi cột chữ của các bảng chiều Gold (PostgreSQL 18: `IS NFC NORMALIZED`).
 Dùng:  PGHOST=host.docker.internal PYTHONPATH=src:reports/powerbi_check .venv-docker/bin/python reports/nfc_0812/do_nfc.py <schema> [nhãn]
 schema = gold (Gold đang chạy) hoặc gold_staging (lượt dựng sample/đang dựng). Ghi reports/nfc_0812/do_nfc_<nhãn>.md. Chỉ đọc."""
 import sys

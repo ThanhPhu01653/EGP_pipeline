@@ -1,4 +1,4 @@
-# Kiểm ô tìm sau NFC (task_0812_chuan_hoa_nfc)
+# Kiểm ô tìm sau NFC (08/12)
 
 60 truy vấn x 3 ô = 180 phép đo. Phép mô phỏng ILIKE khớp PostgreSQL ở mọi phép đo: có.
 

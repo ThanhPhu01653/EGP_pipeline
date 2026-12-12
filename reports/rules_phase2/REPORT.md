@@ -1,6 +1,6 @@
 # Pha 2 kiểm kê luật (24/11/2026)
 
-Nguồn: `docs/prompts/task_2411_rules_phase2.md`. Mốc so sánh: Silver run `20261123_125221_299319` (bản sao đọc: `data/silver_baseline_20261123_125221_299319`). Silver chạy lại MỘT lần: run `20261123_231420_184449`. `gold_load.py --sample 24` chạy (42/42); Gold đầy đủ KHÔNG chạy. Nhãn M4/M5 là của trợ lý AI, chủ dự án đã chốt dùng; ghi trong bảng quyết định là "Phú Thanh (duyệt 24/11, theo nhãn AI)".
+Nguồn: task ngày 24/11 (pha 2). Mốc so sánh: Silver run `20261123_125221_299319` (bản sao đọc: `data/silver_baseline_20261123_125221_299319`). Silver chạy lại MỘT lần: run `20261123_231420_184449`. `gold_load.py --sample 24` chạy (42/42); Gold đầy đủ KHÔNG chạy. Nhãn M4/M5 là của trợ lý AI, chủ dự án đã chốt dùng; ghi trong bảng quyết định là "Phú Thanh (duyệt 24/11, theo nhãn AI)".
 
 ## 1. Kết luận
 - Tái tạo trước khi thêm mục 2, 3, 4, 6: **đạt 100%**. Tắt mọi mục pha 2, bộ luật mới cho kết quả trùng Silver run mốc ở **44.368/44.368** giá trị hãng và **187.310/187.310** giá trị model (`attribute_predicted.py`); 115/115 cụm dựng lại chỉ từ bảng quyết định trùng `alias_clusters.csv`; alias sau khi gộp bảng = alias trước (1.818/1.818) (`recreate_check.json`).
@@ -79,7 +79,7 @@ git commit -m "feat: add phase-2 rules audit scripts and read decisions from the
 git add docs/data_rules.md docs/learning.md docs/progress.md
 git commit -m "docs: record phase-2 rules audit and Silver re-run"
 ```
-Các thay đổi cũ chưa commit, tách khối riêng (theo `end_session.md`):
+Các thay đổi cũ chưa commit, tách khối riêng (theo quy trình kết phiên):
 ```
 git add config/identity_rules.json   # đã nằm khối trên; phần còn lại:
 git add src/equipment_normalization/identity_fixes.py src/equipments_silver.py config/manufacturer_aliases.json config/product_group_rules.json tests/test_silver_rerun_2311.py tests/test_identity_fixes.py tests/test_identity_rules.py reports/silver_final/build_product_group_rules.py "reports/silver_rerun_prep/*.md" "reports/silver_rerun_prep/*.py"
@@ -94,4 +94,4 @@ git commit -m "feat: add product-type layer v2/v3 to Gold with display names and
 git add "reports/loai_hang_v1/*.md" "reports/loai_hang_v1/*.py"
 git commit -m "docs: add product-type v2/v3 reports and evaluation scripts"
 ```
-Không commit: `AGENTS.md`, `docs/prompts/`, `logs/`, `data/` (gồm `data/silver_baseline_*`), `reports/loai_hang_v1/input/vidu.xlsx`. Khối "loại hàng v2/v3" nên soát lại danh sách file trước khi `git add` vì task v4 sẽ sửa tiếp nhiều file trong đó.
+Không commit: `AGENTS.md`, `logs/`, `data/` (gồm `data/silver_baseline_*`), `reports/loai_hang_v1/input/vidu.xlsx`. Khối "loại hàng v2/v3" nên soát lại danh sách file trước khi `git add` vì task v4 sẽ sửa tiếp nhiều file trong đó.
