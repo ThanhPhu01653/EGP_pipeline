@@ -26,8 +26,8 @@ Chỉ giữ các mục từ 23/10/2026. Các mục trước đó: [`docs/archive
 
 - **Việc làm**: bỏ tên file task nội bộ khỏi các file được git theo dõi (chỉ đổi chú thích và chữ mô tả); sửa `tests/test_origin_rules.py` (thư mục tạm trong `tests/_tmp/`, checkpoint ghi đường dẫn tương đối) và `tests/test_checkpoint_path.py` (ca đường dẫn Linux bỏ qua trên Windows); `.gitignore` thêm `tests/_tmp/`. Không đổi logic trong `src/`.
 - **Kiểm (Windows, `.venv`)**: trước sửa 524 test, 1 failure, 2 error; sau sửa 524 test, 0 hỏng, 1 bỏ qua.
-- **Clone sạch**: 524 test, 1 error, 4 bỏ qua. Thiếu file do `.gitignore`: `reports/loai_hang_v1/loai_hang_rules_draft.csv` và `crosswalk_draft_to_new.csv` (`test_loai_hang_rules`, hỏng); `reports/loai_hang_v1/v4_dung_sai_claude.csv` (`test_loai_hang_v4`, bỏ qua); `reports/rules_audit_v1/M4_candidates_claude.csv` (`test_rules_phase2`, bỏ qua); `config/equipments_checkpoint.json` và `data/` (`test_checkpoint_path`, bỏ qua); `reports/loai_hang_v1/input/vidu.xlsx` (`test_check_quotes`, bỏ một phần kiểm mà không báo).
-- **Chưa giải quyết**: chưa đưa file thiếu vào git; số test trong `README.md` đã cũ.
+- **Clone sạch lần đầu (11/12)**: 524 test, 1 error, 4 bỏ qua do bốn file `.csv` trong `reports/` bị `.gitignore` chặn (`loai_hang_rules_draft`, `crosswalk_draft_to_new`, `v4_dung_sai_claude`, `M4_candidates_claude`) và do thiếu checkpoint, `data/`, `vidu.xlsx`; riêng `vidu.xlsx` bỏ một phần kiểm mà không báo.
+- **Sửa (12/12)**: bốn file `.csv` đã đưa vào git; ca `vidu.xlsx` của `tests/test_check_quotes.py` tách thành test riêng `skipUnless` (lý do in ra); `README.md` bỏ số test ghi cứng. Clone sạch chạy lại: 525 test, 0 lỗi, 3 bỏ qua có lý do (ca đường dẫn Linux, `vidu.xlsx`, checkpoint và `data/`); thư mục làm việc: 525 test, 0 lỗi, 1 bỏ qua.
 
 ## Nhật ký 2026-12-11: Power BI sang cột tên mới, sửa ô tìm, sửa trang Tổng quan
 

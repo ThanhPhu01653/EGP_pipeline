@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+VIDU = ROOT / "reports" / "loai_hang_v1" / "input" / "vidu.xlsx"
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "reports" / "tra_danh_muc"))
 import check_quotes as cq  # noqa: E402
@@ -124,7 +125,7 @@ class FileTests(unittest.TestCase):
             row = cq.check([q[1]], default_catalog(ROOT), [])[0]
             self.assertIn("Cần xác nhận đơn vị tiền", row["can_xac_nhan"])
 
-    def test_xlsx_roundtrip_and_vidu_layout(self):
+    def test_xlsx_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "out.xlsx"
             cq.write_xlsx(path, ["a", "b"], [{"a": "x & y", "b": 1.5}, {"a": "z", "b": ""}])
@@ -132,11 +133,12 @@ class FileTests(unittest.TestCase):
             self.assertEqual(rows[0], {"A": "a", "B": "b"})
             self.assertEqual(rows[1]["A"], "x & y")
             self.assertEqual(rows[1]["B"], "1.5")
-        vidu = ROOT / "reports" / "loai_hang_v1" / "input" / "vidu.xlsx"
-        if vidu.exists():                                                                  # thư mục input bị .gitignore: chỉ chạy khi có
-            q = cq.read_quotes(vidu)
-            self.assertEqual(len(q), 50)
-            self.assertAlmostEqual(q[0]["gia_vnd"], 120000.0)                              # 48.000.000 / 400
+
+    @unittest.skipUnless(VIDU.exists(), "không có reports/loai_hang_v1/input/vidu.xlsx (thư mục input bị .gitignore, không phân phối)")
+    def test_vidu_layout(self):
+        q = cq.read_quotes(VIDU)
+        self.assertEqual(len(q), 50)
+        self.assertAlmostEqual(q[0]["gia_vnd"], 120000.0)                                  # 48.000.000 / 400
 
 
 if __name__ == "__main__":

@@ -70,7 +70,7 @@ Business thresholds (time windows, minimum number of rows and so on) are paramet
 - **Safe Gold reload.** A full load builds `gold_staging`, runs 18 reconciliation checks against Silver, and only then swaps it in as `gold` inside a single transaction. A failed check leaves the old `gold` untouched.
 - **Invariants checked on the whole dataset.** For example, every `comparison_key` must have exactly one manufacturer, model, comparison unit and base unit; the loader stops and prints examples if not. (Run on all 183 Silver files, even in `--sample` mode.)
 - **Measured decisions.** Every normalization decision has a measuring script and report under `reports/`.
-- **Tests.** 246 `unittest` tests cover normalization rules, identity merging, the Silver closing step and the Gold loader.
+- **Tests.** `unittest` tests cover normalization rules, identity merging, the Silver closing step and the Gold loader.
 
 ## Key design decisions
 
@@ -134,7 +134,7 @@ $env:PYTHONPATH = "src"
 python -m unittest discover -s tests
 ```
 
-266 tests; all 266 passed in the author's environment with local Bronze data present. The one test that checks checkpoint paths against local Bronze files is skipped when `data/` is absent.
+The full test suite passes at the v1.0 tag. Tests that need local data that is not distributed (Bronze files, the crawler checkpoint, an example quote file) are skipped with the reason printed.
 
 ## Status and roadmap
 
