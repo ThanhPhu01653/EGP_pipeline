@@ -54,3 +54,5 @@ reports/gold_load/*_sample.json
 # Power BI (PBIP): cài đặt cục bộ và bộ nhớ đệm dữ liệu không đưa lên repo
 powerbi/**/.pbi/localSettings.json
 powerbi/**/.pbi/cache.abf
+# Thư mục tạm của test, tự xóa sau khi chạy
+tests/_tmp/

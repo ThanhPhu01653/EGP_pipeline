@@ -428,9 +428,23 @@ class SilverOriginIntegrationTests(unittest.TestCase):
         origins.load_rules()
         self.silver.cached_unit_fields.cache_clear()
         self.silver.cached_origin_fields.cache_clear()
-        self.directory = tempfile.TemporaryDirectory()
+        # Thư mục tạm nằm TRONG dự án để checkpoint ghi được đường dẫn tương đối: resolve_checkpoint_path
+        # từ chối đường dẫn tuyệt đối kiểu Windows không đi qua thư mục 'data'.
+        tmp_root = self.silver.PROJECT_DIR / "tests" / "_tmp"
+        tmp_root.mkdir(exist_ok=True)
+        self.addCleanup(self.remove_if_empty, tmp_root)  # đăng ký trước nên chạy sau cùng
+        self.directory = tempfile.TemporaryDirectory(dir=tmp_root)
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
+
+    @staticmethod
+    def remove_if_empty(directory):
+        if directory.is_dir() and not any(directory.iterdir()):
+            directory.rmdir()
+
+    def checkpoint_path_of(self, source):
+        """Đường dẫn tương đối, dấu '/', hiểu được trên cả Windows và Linux."""
+        return source.relative_to(self.silver.PROJECT_DIR).as_posix()
 
     def equipment(self, origin):
         return {
@@ -488,7 +502,7 @@ class SilverOriginIntegrationTests(unittest.TestCase):
         source.write_text("".join(json.dumps(self.equipment(value), ensure_ascii=False) + "\n" for value in values), encoding="utf-8")
         chunk = "2026-10-01_2026-10-08"
         checkpoint = self.root / "checkpoint.json"
-        checkpoint.write_text(json.dumps({"completed": {chunk: {"path": str(source), "rows": len(values)}}}), encoding="utf-8")
+        checkpoint.write_text(json.dumps({"completed": {chunk: {"path": self.checkpoint_path_of(source), "rows": len(values)}}}), encoding="utf-8")
         self.silver.cached_origin_fields("prewarmed cache")
         with patch.multiple(
             self.silver, CHECKPOINT_PATH=checkpoint, SILVER_DIR=self.root / "silver",
@@ -551,7 +565,7 @@ class SilverOriginIntegrationTests(unittest.TestCase):
         chunk = "2026-10-01_2026-10-08"
         checkpoint = self.root / "checkpoint.json"
         checkpoint.write_text(
-            json.dumps({"completed": {chunk: {"path": str(source), "rows": len(values)}}}),
+            json.dumps({"completed": {chunk: {"path": self.checkpoint_path_of(source), "rows": len(values)}}}),
             encoding="utf-8",
         )
         self.silver.cached_origin_fields("prewarmed cache")

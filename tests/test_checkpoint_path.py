@@ -6,6 +6,7 @@ riêng test cuối đọc checkpoint thật (chỉ đọc, không sửa).
 """
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -52,6 +53,10 @@ class ResolveCheckpointPathTests(unittest.TestCase):
             silver.resolve_checkpoint_path("other/x.jsonl"), ROOT / "other/x.jsonl"
         )
 
+    @unittest.skipIf(
+        os.name == "nt",
+        "kiểm ngữ nghĩa đường dẫn Linux: trên Windows '/project/...' thiếu ổ đĩa nên không phải đường dẫn tuyệt đối",
+    )
     def test_posix_absolute_path_is_unchanged(self):
         self.assertEqual(
             silver.resolve_checkpoint_path("/project/data/bronze/x.jsonl"),
