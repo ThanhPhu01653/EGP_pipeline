@@ -20,9 +20,10 @@ import display_names as DN
 ROOT = Path(__file__).resolve().parents[1]
 LABELS_CSV = ROOT / "config" / "display_labels.csv"
 RULES_CSV = ROOT / "config" / "display_rules.csv"
+GROUP_NAMES_CSV = ROOT / "config" / "nhom_phu_luc_ten.csv"
 FIELDS = ("hang", "model", "ten")
 ROLES = {"hang": {"lay", "chu_so_huu", "bo"}, "model": {"nhan"}, "ten": {"nhan"}}
-RULE_KEYS = {"gioi_han_hang": int, "gioi_han_model": int, "gioi_han_ten": int, "ty_le_viet_hoa": float, "do_dai_viet_hoa": int, "giu_viet_hoa_toi_da": int,
+RULE_KEYS = {"gioi_han_hang": int, "gioi_han_model": int, "gioi_han_ten": int, "gioi_han_nhom": int, "ty_le_viet_hoa": float, "do_dai_viet_hoa": int, "giu_viet_hoa_toi_da": int,
              "tien_to_nhieu_hang": str, "hau_to_nhieu_ma": str, "ten_hang_khong_ro": str, "tu_xuat_xu": str, "toi_da_bien_the_tim_kiem": int, "toi_da_ky_tu_tim_kiem": int}
 _STRIP = " \t\r\n-–—•*+·▪●○;,.'\"‘’“”`´"
 _LEAD = " \t\r\n-–—•*+·▪●○'\"‘’“”`´"                  # ký tự đầu dòng và nháy ở ĐẦU chuỗi (không gồm dấu chấm)
@@ -199,6 +200,23 @@ def cut_words(text, limit, mark="…"):
         if cut > 0:
             head = head[:cut]
     return head.rstrip(" ,;/-–(|") + mark
+
+
+def load_group_names(path=None, rules=None):
+    """config/nhom_phu_luc_ten.csv (tên chính thức 9 nhóm Phụ lục 01, 14/VBHN-BYT) -> {ma: {'ten_hien_thi', 'ten_day_du'}}.
+    ten_hien_thi = 'Nhóm 7: <tên>' cắt ở ranh giới từ theo `gioi_han_nhom` (cùng hàm cut_words với hãng, model, tên); ten_day_du = đúng tiêu đề trong văn bản ('Nhóm 7. <tên>'), không cắt.
+    Mã N0x vẫn là khóa (cột ma_nhom_phu_luc), tên chỉ là phần hiển thị."""
+    rules = rules or load_rules()
+    out = {}
+    with open(path or GROUP_NAMES_CSV, encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            ma = (r.get("ma") or "").strip()
+            ten = collapse(r.get("ten_chinh_thuc") or "")
+            if not ma or not ten:
+                raise ValueError(f"nhom_phu_luc_ten.csv: dòng thiếu mã hoặc tên: {r}")
+            n = int(r["so_nhom"])
+            out[ma] = {"ten_hien_thi": to_nfc(cut_words(f"Nhóm {n}: {ten}", rules["gioi_han_nhom"])), "ten_day_du": to_nfc(collapse(r["ten_day_du"]))}
+    return out
 
 
 CUT_LOG = None            # đo lường: gán [] để ghi lại (độ dài gốc, số ký tự còn lại) của mỗi biến thể bị cắt/bỏ vì ngưỡng ký tự (mặc định tắt)

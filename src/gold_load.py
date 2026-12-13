@@ -637,6 +637,23 @@ def build_lookups(con, code_to_new):
                           "first_province_unmapped_rows": first_unmapped, "nhieu_tinh_rows": nhieu_tinh}}
 
 
+def build_group_dimension(con):
+    """Bảng chiều nhóm hàng, đọc bảng `silver` (product_group_l1, product_group_l2) của `con`; tạo d_group_src và d_group.
+    d_group_src giữ cặp (cấp 1, cấp 2) GỐC của Silver: khóa nhóm (thứ tự theo giá trị gốc, không đổi so với trước 12/12) và nối dòng fact dùng cặp này.
+    d_group = bảng chiều: nhom_cap_2 của nhóm Phụ lục 01 là tên hiển thị 'Nhóm 7: <tên>' (config/nhom_phu_luc_ten.csv); mã N0x ở ma_nhom_phu_luc làm khóa."""
+    con.execute("""create table d_group_src as
+          select cast(row_number() over (order by product_group_l1, product_group_l2) as integer) group_key, product_group_l1 l1, product_group_l2 l2
+          from (select distinct product_group_l1, product_group_l2 from silver where product_group_l1 is not null and product_group_l2 is not null)""")
+    group_names = display_clean.load_group_names()
+    con.register("group_names", pa.table({"ma": list(group_names), "ten": [v["ten_hien_thi"] for v in group_names.values()], "day_du": [v["ten_day_du"] for v in group_names.values()]}))
+    con.execute(f"""create table d_group as
+          select s.group_key, s.l1 nhom_cap_1, coalesce(n.ten, s.l2) nhom_cap_2,
+                 case when regexp_matches(s.l2, '^N0[1-9]$') then s.l2 end ma_nhom_phu_luc, n.day_du ten_nhom_day_du
+          from d_group_src s left join group_names n on n.ma = s.l2
+          union all select -1, '{UNKNOWN}', '{UNKNOWN}', null, null""")
+    con.unregister("group_names")
+
+
 def build_dimensions(con, new_provinces):
     q = con.execute
     # --- dim_thoi_gian: lịch liên tục từ ngày đăng nhỏ nhất đến lớn nhất ---
@@ -671,13 +688,7 @@ def build_dimensions(con, new_provinces):
           union all select -1, null, '{UNKNOWN}', null, null, null, false, null""")
     con.unregister("hang_display")
     # --- dim_nhom_hang ---
-    q(f"""create table d_group as
-          select cast(row_number() over (order by product_group_l1, product_group_l2) as integer) group_key,
-                 product_group_l1 nhom_cap_1, product_group_l2 nhom_cap_2,
-                 case when regexp_matches(product_group_l2, '^N0[1-9]$') then product_group_l2 end ma_nhom_phu_luc
-          from (select distinct product_group_l1, product_group_l2 from silver
-                where product_group_l1 is not null and product_group_l2 is not null)
-          union all select -1, '{UNKNOWN}', '{UNKNOWN}', null""")
+    build_group_dimension(con)
     # --- dim_xuat_xu ---
     regions = load_origin_regions(ORIGIN_REGIONS_CSV)
     origin_rows = q("select origin_standard, count(*) from silver where origin_standard is not null and trim(origin_standard) <> '' group by 1").fetchall()
@@ -779,7 +790,7 @@ def build_products(con):
     con.execute(f"""create table d_loai_hang as
         select cast(row_number() over (order by l.ma) as integer) loai_hang_key, l.ma ma_loai_hang, l.ten ten_loai_hang,
                coalesce(g.nhom_cap_1, l.nhom) nhom_hang, true it_du_lieu
-        from loai_hang_src l left join (select distinct nhom_cap_1, nhom_cap_2 from d_group where ma_nhom_phu_luc is not null) g on g.nhom_cap_2 = l.nhom
+        from loai_hang_src l left join (select distinct nhom_cap_1, ma_nhom_phu_luc from d_group where ma_nhom_phu_luc is not null) g on g.ma_nhom_phu_luc = l.nhom
         union all select -1, null, '{NO_LOAI_HANG}', null, true""")
     con.unregister("loai_hang_src")
     loai_key = dict(con.execute("select ma_loai_hang, loai_hang_key from d_loai_hang where loai_hang_key <> -1").fetchall())
@@ -867,7 +878,7 @@ def fact_batch_select(fact_id_offset):
       left join d_buyer b on b.ma_cdt = s.buyer_code
       left join d_product p on p.comparison_key = s.comparison_key and s.identity_tier = 'identified'
       left join d_hang h on h.manufacturer_key = s.manufacturer_key and s.manufacturer_status = 'accepted'
-      left join d_group g on g.nhom_cap_1 = s.product_group_l1 and g.nhom_cap_2 = s.product_group_l2
+      left join d_group_src g on g.l1 = s.product_group_l1 and g.l2 = s.product_group_l2
       left join d_origin o on o.origin_standard = s.origin_standard
       left join sup_lookup sl on sl.codes_raw is not distinct from s.supplier_codes_raw and sl.names_raw is not distinct from s.supplier_names_raw
       left join d_contractor c on c.ma_nha_thau = sl.code
@@ -1052,6 +1063,12 @@ def reconcile(con, pg, silver_run, n_silver, lookups, full_run):
                ("dim_san_pham", "model_tim_kiem"), ("dim_san_pham", "ten_tim_kiem_gold")]
     check("cột hiển thị và tìm kiếm ở dạng NFC (PostgreSQL: IS NFC NORMALIZED, số dòng khác)", 0,
           sum(pg.scalar(f"select count(*) from gold_staging.{t} where {c} is not null and not ({c} is nfc normalized)") for t, c in pg_cols))
+    # Tên nhóm Phụ lục 01 (12/12): nhom_cap_2 là tên 'Nhóm n: ...' thay vì mã; mã N0x giữ làm khóa; số dòng fact mỗi nhóm khớp Silver theo mã gốc
+    check("mọi nhóm Phụ lục 01 có tên hiển thị khác mã và có tiêu đề đầy đủ (số nhóm thiếu)", 0,
+          pg.scalar("select count(*) from gold_staging.dim_nhom_hang where ma_nhom_phu_luc is not null and (nhom_cap_2 = ma_nhom_phu_luc or ten_nhom_day_du is null or nhom_cap_2 !~ '^Nhóm [1-9]: ')"))
+    exp_groups = dict(con.execute("select product_group_l2, count(*) from silver where product_group_l2 ~ '^N0[1-9]$' and product_group_l1 is not null group by 1").fetchall())
+    got_groups = dict(pg.query("select g.ma_nhom_phu_luc, count(*) from gold_staging.fact_trung_thau f join gold_staging.dim_nhom_hang g using (group_key) where g.ma_nhom_phu_luc is not null group by 1"))
+    check("số dòng fact của từng nhóm Phụ lục 01 khớp Silver theo mã gốc (tổng chênh lệch tuyệt đối)", 0, sum(abs(exp_groups.get(k, 0) - got_groups.get(k, 0)) for k in set(exp_groups) | set(got_groups)))
     late = {k: n for k, n in con.execute("select k, n from d_nfc_stats").fetchall() if n}
     print(f"  [thông tin] bước ép NFC cuối cùng đã đổi: {late if late else 'không giá trị nào (mọi cột dựng đã NFC từ đầu)'}", flush=True)
     # 7. số kỳ vọng của thiết kế (chỉ khi nạp đủ Silver của run đã đóng)

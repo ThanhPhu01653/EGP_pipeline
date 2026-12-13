@@ -2,6 +2,7 @@
 gioi_han_hang,60,Tên hãng dài hơn thì cắt ở ranh giới từ (nguyên tắc 5)
 gioi_han_model,40,Model hiển thị dài hơn thì cắt
 gioi_han_ten,100,Tên sản phẩm hiển thị dài hơn thì cắt
+gioi_han_nhom,60,Tên nhóm hàng Phụ lục 01 hiển thị dài hơn thì cắt ở ranh giới từ (cùng cỡ với tên hãng); bản đầy đủ ở dim_nhom_hang.ten_nhom_day_du
 ty_le_viet_hoa,0.8,Từ 80% chữ cái là chữ hoa thì tính là viết hoa toàn bộ
 do_dai_viet_hoa,20,Chỉ xét chuỗi dài hơn 20 ký tự cho kiểu lỗi viết hoa toàn bộ
 giu_viet_hoa_toi_da,5,Khi xem trước kiểu câu: giữ nguyên token viết hoa có <= 5 chữ cái hoặc có chữ số

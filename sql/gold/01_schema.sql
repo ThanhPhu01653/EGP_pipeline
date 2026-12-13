@@ -40,12 +40,13 @@ COMMENT ON COLUMN gold_staging.dim_hang.ten_goc_pho_bien IS 'Cách ghi hãng g�
 COMMENT ON COLUMN gold_staging.dim_hang.la_nhieu_hang IS 'Đúng khi từ 50% số dòng của manufacturer_key trở lên là ô nhiều hãng (danh sách đánh số 1. A 2. B; cờ Silver manufacturer_nhieu_hang). Tên hiển thị khi đó là Nhiều hãng: A, B. Biểu đồ giá theo hãng nên lọc la_nhieu_hang = sai';
 COMMENT ON COLUMN gold_staging.dim_hang.hang_tim_kiem IS 'Cột cho ô tìm Hãng (task 06/12): chữ thường, gồm tên hiển thị, tên hiển thị cũ và các cách ghi gốc, thêm bản bỏ dấu, nối bằng " | "';
 
--- Nhóm hàng 2 cấp; ma_nhom_phu_luc = N01..N09 khi cấp 2 là nhóm Phụ lục 01.
+-- Nhóm hàng 2 cấp; ma_nhom_phu_luc = N01..N09 (khóa nhóm Phụ lục 01) khi cấp 2 là nhóm Phụ lục 01: nhom_cap_2 là tên hiển thị 'Nhóm 7: <tên>' (config/nhom_phu_luc_ten.csv), ten_nhom_day_du là tiêu đề đầy đủ trong 14/VBHN-BYT.
 CREATE TABLE gold_staging.dim_nhom_hang (
     group_key        integer PRIMARY KEY,
     nhom_cap_1       text NOT NULL,
     nhom_cap_2       text NOT NULL,
     ma_nhom_phu_luc  text,
+    ten_nhom_day_du  text,
     UNIQUE (nhom_cap_1, nhom_cap_2)
 );
 
