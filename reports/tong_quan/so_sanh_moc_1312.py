@@ -1,4 +1,4 @@
-"""task_1312_sau_luot_chot.md, Việc 2: so kết quả phân tích mô tả T0–T6 mốc 13/12 (dap_an_tong_quan_ketqua.txt) với mốc 28/11 (ket_qua_2811/) và ghi
+"""Task 13/12, Việc 2: so kết quả phân tích mô tả T0–T6 mốc 13/12 (dap_an_tong_quan_ketqua.txt) với mốc 28/11 (ket_qua_2811/) và ghi
 reports/tong_quan/so_sanh_moc_1312.md (nối vào REPORT.md thành mục "Kết quả mốc 13/12"). Giá trị ước tính báo thêm trên dòng đã kiểm giá (price_flag = none, quy tắc 05/12).
 Chạy: PGHOST=host.docker.internal PYTHONPATH=src:reports/powerbi_check .venv-docker/bin/python reports/tong_quan/so_sanh_moc_1312.py   (chỉ đọc)"""
 from pathlib import Path

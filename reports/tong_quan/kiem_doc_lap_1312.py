@@ -1,4 +1,4 @@
-"""Bản mốc 13/12 của kiem_doc_lap.py (task_1312_sau_luot_chot.md): cùng phép tính độc lập bằng pandas, nhưng số mong đợi KHÔNG ghi cứng mà lấy từ dap_an_tong_quan_ketqua.txt
+"""Bản mốc 13/12 của kiem_doc_lap.py (task ngày 13/12): cùng phép tính độc lập bằng pandas, nhưng số mong đợi KHÔNG ghi cứng mà lấy từ dap_an_tong_quan_ketqua.txt
 (chay_dap_an.py chạy trên Gold 13/12) và tên nhóm là tên Nhóm 1–9 mới (nhom_cap_2 không còn mã N0x). Bản gốc giữ nguyên cho mốc 28/11. CHỈ ĐỌC.
 PGHOST=host.docker.internal PYTHONPATH=src .venv-docker/bin/python reports/tong_quan/kiem_doc_lap_1312.py
 Kéo dòng thô từ gold về pandas rồi tính lại bằng phương pháp khác với SQL (hạng trung bình + Pearson của hạng; groupby + quantile tuyến tính)."""

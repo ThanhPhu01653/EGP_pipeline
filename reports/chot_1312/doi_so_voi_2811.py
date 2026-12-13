@@ -1,4 +1,4 @@
-"""task_1312_sau_luot_chot.md, Việc 1: bảng "đổi so với mốc 28/11" cho các số báo cáo đang dùng + mục Gold của mốc 13/12; ghi reports/chot_1312/doi_so_voi_2811.md
+"""Task 13/12, Việc 1: bảng "đổi so với mốc 28/11" cho các số báo cáo đang dùng + mục Gold của mốc 13/12; ghi reports/chot_1312/doi_so_voi_2811.md
 và nối vào docs/report_facts.md (giữa hai dòng đánh dấu; chạy lại thì thay phần cũ). CHỈ ĐỌC Silver (data/silver/equipments) và Gold (PostgreSQL).
 Chạy SAU build_report_facts.py: PGHOST=host.docker.internal PYTHONPATH=src:reports/powerbi_check .venv-docker/bin/python reports/chot_1312/doi_so_voi_2811.py
 Số mốc 28/11 chép từ docs/bao_cao/thay_doi_v2_0512.md (cột v2) và các dòng `[CẬP NHẬT 13/12]` của khung_*.md; cột nguồn ghi rõ. Số mốc 13/12 do script này tính (định nghĩa ở cột cuối).

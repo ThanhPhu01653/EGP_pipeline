@@ -4,6 +4,8 @@ Báo cáo tra cứu giá trúng thầu thiết bị y tế cho cán bộ mua s�
 
 ## 0. Trạng thái (11/12/2026)
 
+**Kiểm mốc 13/12 (sau lượt chốt, mã đã đóng băng, chỉ kiểm không sửa):** Gold lượt `20261213_021701` (1.041.138 dòng, dữ liệu đến 12/12/2026, ngày giao dịch cuối 11/12). Desktop mở `.pbip`, Refresh xong. `kiem_dap_an.py` **28/28 khối KHỚP**, gồm lần chạy thật đầu tiên của khối 12g, 12h (2 khối 7b, 10 chưa có SQL độc lập, chạy được); `do_o_tim.py` 61 truy vấn × 3 ô **hụt 0** (ô Tên thừa 1, cùng sản phẩm chứa ký tự U+00AD như mục 17); DMV 145 measure, 139 cột **0 lỗi**; bảng `etl_run_log` nạp được 3 lượt chạy; `kiem_bo_cuc.py` 0 LỖI; 151 file đúng lược đồ. `dim_nhom_hang.nhom_cap_2` trong mô hình hiện `Nhóm 1: …` đến `Nhóm 9: …` (tên dài cắt ở 60 ký tự). Báo cáo: `reports/powerbi_check/ket_qua_kiem_20261213_1710.md`, `o_tim_hut.csv`. **[chưa xem trên màn hình]**: chữ "Nhóm n:" ở các biểu đồ trang Tổng quan (chờ ảnh chụp của chủ dự án).
+
 **Cập nhật 11/12 (cột tên mới, sửa ô tìm, sửa trang Tổng quan):** Gold lượt `20261211_144547` (1.037.255 dòng, 44 điều kiện đạt). Mô hình 145 measure, 139 cột, culture `en-US`, DMV **0 lỗi**; `kiem_dap_an.py` **28/28 khối KHỚP** (2 khối chưa có đáp án SQL độc lập); đo ô tìm **hụt 0** (mục 17); `kiem_bo_cuc.py` 0 LỖI; 151 file đúng lược đồ. **[chưa xem trên màn hình]**: thẻ khi trống, tooltip model, tiêu đề động, biểu đồ theo tháng, định dạng số kiểu Việt.
 
 **Cập nhật 07/12 (không ghi cứng số liệu; đo ô tìm):** mô hình 130 measure (thêm 12 measure ở thư mục `0 Tham số`), 134 cột, 17 partition, DMV **0 lỗi**. Lệnh kiểm tự sinh đáp án (mục 11) trên Gold mốc 05/12/2026: **26/27 khối KHỚP, khối 11c LỆCH** (ô tìm chuỗi `roche`, mục 17; chưa sửa, chờ chủ dự án quyết); 2 khối (7b, 10) chưa có đáp án SQL độc lập. Việc gom hằng số không đổi kết quả: giá trị DAX của 29 khối (3.072 ô) trước và sau giống hệt (đo khi khối 11c còn dùng chuỗi `roche diagnostics`). `kiem_bo_cuc.py` 0 LỖI. Câu "khoảng 17%" ở trang 3 đã bỏ; **[chưa xem trên màn hình]**.
@@ -530,7 +532,7 @@ Bảng "Từng lần trúng": bấm ··· trên bảng, Xuất dữ liệu. Gi�
 - Vạch lỗi P25–P75 ở biểu đồ Q5 (hiện P25, P75 nằm trong tooltip; thêm thủ công: chọn biểu đồ, Analytics, Error bars).
 - Q6 theo từng sản phẩm (hiện đơn số lượng lớn so với nhỏ so trên cả loại hàng, chưa tách hãng và hệ máy).
 - Luật DE-LUOI lẫn dụng cụ kim loại: task v7 (trục vật liệu; xem cuối `reports/powerbi_check/dap_an.md`), chưa sửa.
-- Nhóm hàng cấp 2 vẫn hiện mã N01–N09: Gold (lượt 11/12) chưa đưa tên Phụ lục 01 vào `dim_nhom_hang.nhom_cap_2`; sửa ở Gold, không đặt tên trong Power BI.
+- Nhóm hàng cấp 2: đã xong ở Gold lượt 13/12 (tên `Nhóm n: …` từ Phụ lục 01); mô hình đã nhận, còn chờ xem trên màn hình.
 - Quay lại từ trang ẩn mất dòng đang chọn ở trang 1: hành vi mặc định, ghi trong hướng dẫn người dùng.
 - Xuất Excel, Power BI Service, đo thời gian ô Model trên Desktop: chưa thử.
 
@@ -646,6 +648,8 @@ Hộp giải thích trang 3 giữ chữ gõ sẵn (quyết định 07/12). Câu 
 Một sản phẩm "thừa" (`roc`, ô Tên): tên có gạch nối ẩn (U+00AD) giữa "micro" và "catheter"; `en-US` bỏ qua ký tự này nên khớp, `ILIKE` thì không. Giữ nguyên.
 
 Phía Power BI vẫn là truy vấn dựng bằng `SEARCH`, **chưa phải truy vấn lấy từ log của text slicer**.
+
+**Đo lại 13/12 (Gold lượt `20261213_021701`):** cùng 61 truy vấn: Tên SQL 128.686 / Power BI 128.687, Hãng 78.484 / 78.484, Model 9.842 / 9.842; **hụt 0** cả ba ô, thừa 1 (ô Tên, truy vấn `roc`, cùng nguyên nhân U+00AD).
 
 ### Nhiều thẻ trong một ô (11/12)
 

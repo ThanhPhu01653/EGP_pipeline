@@ -1,4 +1,4 @@
-"""task_1312_sau_luot_chot.md, Việc 2: so kết quả kiểm thử 20 mặt hàng mốc 13/12 (kiem_thu_20_ketqua.csv) với mốc 28/11 (ket_qua_2811/) và
+"""Task 13/12, Việc 2: so kết quả kiểm thử 20 mặt hàng mốc 13/12 (kiem_thu_20_ketqua.csv) với mốc 28/11 (ket_qua_2811/) và
 đếm bao nhiêu dòng của mẫu chấm 92 dòng (mau_cham_100.csv, KHÔNG rút mẫu mới) còn nằm trong tập dòng dùng để tính giá B ở mốc mới. CHỈ ĐỌC.
 Ghi reports/kich_ban_kiem_thu/so_sanh_moc_1312.md. Chạy: PYTHONPATH=src .venv-docker/bin/python reports/kich_ban_kiem_thu/so_sanh_moc_1312.py"""
 import csv
