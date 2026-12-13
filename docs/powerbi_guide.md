@@ -16,7 +16,7 @@ Báo cáo tra cứu giá trúng thầu thiết bị y tế cho cán bộ mua s�
 - Lần kiểm cuối trên bản có 98 measure, 106 cột: **0 lỗi** DMV; 60 phép so ở các khối có cột KẾT QUẢ đều **KHỚP**, gồm khối 1 (15 dòng loại hàng × đơn vị), 5 (tìm tên), 6 và 6b–6c (Q5), 8 (Q6), 10 (tên nhà thầu), 11a–11c (tìm theo model, hãng) và 11g (loại hàng nhiều đơn vị: găng tay khám, ra số của "đôi"). Đáp án tính độc lập bằng SQL trên Gold (`reports/powerbi_check/*.sql`, kết quả `*_ketqua.txt`). Mốc dữ liệu 28/11/2026, Gold 1.031.433 dòng.
 - Các khối kiểm câu chữ (11d, 11e, 11f) chạy cùng lần và ra đúng câu kỳ vọng ghi trong tên cột.
 - Bố cục: `powerbi/tools/kiem_bo_cuc.py` **0 LỖI** trên 118 visual; kiểm lược đồ chính thức của Microsoft (visualContainer 2.13.0, page 2.1.0, report 3.3.0) 124 file 0 lỗi.
-- Thời gian **[đo]** (chạy lại truy vấn thật của Desktop): bảng "Sản phẩm" tìm hãng `roche` (Top 150) 2,09 s; "Từng lần trúng" 0,63 s; Top 10 nhà thầu 0,32 s; mọi thẻ số 0,03–0,23 s; tìm tên `túi đựng`: bảng "Sản phẩm" 1,26 s, "Từng lần trúng" 0,65 s. **Bảng "Danh mục đang rà" ở trang 1 mất khoảng 6,8 s** khi mở lạnh, vượt mục tiêu 3 s; chủ dự án chấp nhận (ngoại lệ).
+- Thời gian **[đo]** (chạy lại truy vấn thật của Desktop): bảng "Sản phẩm" tìm hãng `roche` (Top 150) 2,09 s; "Từng lần trúng" 0,63 s; Top 10 nhà thầu 0,32 s; mọi thẻ số 0,03–0,23 s; tìm tên `túi đựng`: bảng "Sản phẩm" 1,26 s, "Từng lần trúng" 0,65 s. **Bảng "Danh mục đang rà" ở trang 1 mất khoảng 7 s** khi mở lạnh (đo lại 13/12 bằng Performance Analyzer: truy vấn DAX 7,0 s, cả trang 8,5 s), vượt mục tiêu 3 s; chủ dự án chấp nhận (ngoại lệ).
 
 **Chưa kiểm:** bản dựng cuối ngày 02/12 (hàng lọc cao 88, trục tháng liên tục, tắt dòng Total, theme cập nhật, dòng ghi chú dưới thẻ rút ngắn) chưa được xem trên màn hình; trang 3 chưa xem sau khi đổi bố cục; phần dưới (cuộn tiếp) của các trang chưa có ảnh; thời gian lọc "contains" của ô Model trên Desktop chưa đo bằng truy vấn thật của slicer (chỉ đo truy vấn do trợ lý dựng: 0,31–0,55 s); xuất Excel chưa thử; chạy trên Power BI Service chưa thử; vạch lỗi P25–P75 chưa làm.
 
@@ -513,7 +513,7 @@ Bảng "Từng lần trúng": bấm ··· trên bảng, Xuất dữ liệu. Gi�
 
 ## 13. Nguyên tắc dựng (rút ra khi chạy thật)
 
-- Mỗi bảng chỉ nhóm theo cột của **một** bảng; cột từ bảng chiều khác lấy bằng measure (`MAXX ( fact, RELATED ( ... ) )`). Nhóm theo cột nhiều bảng chiều làm Power BI ghép chéo trước khi lọc (treo trên 10 phút). Ngoại lệ có chủ ý: bảng "Danh mục đang rà" (loại hàng × đơn vị gốc), chậm khoảng 6,8 s khi chưa chọn gì.
+- Mỗi bảng chỉ nhóm theo cột của **một** bảng; cột từ bảng chiều khác lấy bằng measure (`MAXX ( fact, RELATED ( ... ) )`). Nhóm theo cột nhiều bảng chiều làm Power BI ghép chéo trước khi lọc (treo trên 10 phút). Ngoại lệ có chủ ý: bảng "Danh mục đang rà" (loại hàng × đơn vị gốc), chậm khoảng 7 s khi chưa chọn gì (đo 13/12: truy vấn 7,0 s).
 - Measure giữ dòng của bảng nhóm theo `fact_id` phải rỗng với dòng ngoài bộ lọc (không dùng `COALESCE` trả chữ).
 - Trong CALCULATE, không đặt measure vào bộ lọc boolean; dùng `VAR`. Giá trị cột của bảng tạm cũng gán vào `VAR` trước.
 - Tránh `SELECTEDVALUE` trên cột tên 212 nghìn giá trị và `COUNTROWS`/`SELECTEDVALUE` trên `dim_loai_hang` ở mức sản phẩm (rất chậm). Các ô tìm dùng cột bản sao ẩn (`ten_tim_kiem`, `ten_tim_hang`, `model_tim_kiem`) để nhóm theo tên/model trong bảng không bị tính là "đang tìm"; chúng sao chép từ cột tìm kiếm của Gold (`ten_tim_kiem_gold`, `hang_tim_kiem`, `model_tim_kiem_gold`). `ten_tim_hang` để trống với `la_nhieu_hang`: bộ lọc cấp visual đặt trên ô tìm chỉ lọc danh sách gợi ý của ô, không lọc kết quả, nên phải loại ngay trong cột.
@@ -528,7 +528,7 @@ Bảng "Từng lần trúng": bấm ··· trên bảng, Xuất dữ liệu. Gi�
 ## 14. Việc còn lại
 
 - Xem trên màn hình bản dựng cuối 02/12 (hàng lọc 88, trục tháng liên tục, theme, ghi chú dưới thẻ), nhất là chữ bị cắt ở nửa dưới các trang và trang 3.
-- Bảng "Danh mục đang rà" 6,8 s khi mở lạnh (hướng thử: giảm số phép tính theo dòng trong `Đơn vị tính giá`).
+- Bảng "Danh mục đang rà" khoảng 7 s khi mở lạnh (13/12: 7,0 s truy vấn, 8,5 s cả trang) (hướng thử: giảm số phép tính theo dòng trong `Đơn vị tính giá`).
 - Vạch lỗi P25–P75 ở biểu đồ Q5 (hiện P25, P75 nằm trong tooltip; thêm thủ công: chọn biểu đồ, Analytics, Error bars).
 - Q6 theo từng sản phẩm (hiện đơn số lượng lớn so với nhỏ so trên cả loại hàng, chưa tách hãng và hệ máy).
 - Luật DE-LUOI lẫn dụng cụ kim loại: task v7 (trục vật liệu; xem cuối `reports/powerbi_check/dap_an.md`), chưa sửa.
@@ -650,6 +650,8 @@ Một sản phẩm "thừa" (`roc`, ô Tên): tên có gạch nối ẩn (U+00AD
 Phía Power BI vẫn là truy vấn dựng bằng `SEARCH`, **chưa phải truy vấn lấy từ log của text slicer**.
 
 **Đo lại 13/12 (Gold lượt `20261213_021701`):** cùng 61 truy vấn: Tên SQL 128.686 / Power BI 128.687, Hãng 78.484 / 78.484, Model 9.842 / 9.842; **hụt 0** cả ba ô, thừa 1 (ô Tên, truy vấn `roc`, cùng nguyên nhân U+00AD).
+
+**Thời gian phản hồi 13/12 (Performance Analyzer, một phiên):** cả thao tác lần đầu / các lần sau (trung vị): tìm hãng `roche` 2,24 s / 0,67 s; tìm tên `hiệu chuẩn` 3,05 s / 1,11 s; chọn loại hàng 2,09 s / 1,93 s; mở trang "Tra giá theo loại hàng" 8,49 s / 1,88 s (1 mẫu). Vượt mục tiêu 3 s: mở trang lần đầu và tìm tên lần đầu (vượt ~50 ms). Chi tiết và cách đo: `reports/powerbi_check/do_hieu_nang_1312.md`.
 
 ### Nhiều thẻ trong một ô (11/12)
 
