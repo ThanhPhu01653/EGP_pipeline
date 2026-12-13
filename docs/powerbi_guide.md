@@ -675,3 +675,15 @@ Mục tiêu cho ảnh trong báo cáo: một kiểu tiếng Việt (dấu chấm
 | Số của visual (bảng, trục, nhãn, tooltip, thẻ số của trang chất lượng) | thiết lập vùng của Windows trên máy mở Desktop | Windows Settings → Time & Language → Region → Regional format → **Vietnamese (Vietnam)**, rồi đóng và mở lại Desktop |
 
 Microsoft Learn (trang "Supported languages and countries/regions for Power BI") ghi Desktop lấy định dạng số và ngày mặc định từ thiết lập Region của Windows. Culture của mô hình và "Locale for import" không quyết định số hiển thị. **Giới hạn:** trên Power BI Service, số của visual theo ngôn ngữ của người xem (trình duyệt hoặc thiết lập hồ sơ), còn chữ dựng bằng DAX luôn kiểu Việt, nên người xem dùng tiếng Anh sẽ thấy lẫn hai kiểu. Trang tìm trên Service chưa thử.
+
+## 19. Hạn chế đã biết khi đóng băng (13/12/2026)
+
+Không sửa sau khi đóng băng; ghi để báo cáo nêu đúng giới hạn.
+
+1. **Ngày mốc lệch một ngày giữa Power BI và view Gold.** Power BI lấy ngày mốc dữ liệu từ `etl.etl_run_log` (12/12/2026), còn view Gold lấy ngày đăng mới nhất (11/12/2026). Cửa sổ 36 tháng vì vậy lệch một ngày ở đầu kỳ: ví dụ chỉ số HHI nhóm khí y tế là 723 ở Power BI so với 724 khi tính theo ngày đăng mới nhất. *Hướng phát triển:* dùng một nguồn ngày mốc duy nhất (cùng một cột ở Gold cho cả view và mô hình).
+2. **Nhãn cột bị cắt** ở các biểu đồ trên trang "Tổng quan" khi tên nhóm dài (nhóm 3, 4, 9: "Nhóm 9: Các loại thiết bị y tế thay thế sử dụng trong một…"). Tên đầy đủ ở Phụ lục 01; số nhóm vẫn đọc được.
+3. **Ô lọc dạng danh sách thả hiện "All"** bằng tiếng Anh, vì mô hình dùng ngôn ngữ `en-US`.
+4. **Bảng rộng hơn khung:** "Danh mục đang rà" (cột "Giá phân tán") và "Từng lần trúng" (cột "Mã TBMT") có thanh cuộn ngang; tên sản phẩm dài trong bảng "Sản phẩm" bị cắt bằng dấu "…".
+5. **Trục tung biểu đồ "Giá theo tháng" tự co** (ví dụ bắt đầu ở 122.000 đ khi lọc hãng `roche`), nên dao động nhỏ trông lớn; đọc kèm số trên trục.
+
+Sửa ngày 13/12 (chỉ định dạng, không đổi số liệu): trục và nhãn đường mốc của biểu đồ HHI, trục "Lần trúng theo tháng" đặt Display units = None (`labelDisplayUnits`, `dataLabelDisplayUnits` = `1D` trong `visual.json`) để thay `1,000` / `40K` bằng số đầy đủ. **Đã xác nhận trên màn hình sau Refresh:** trục HHI `0 / 500 / 1.000 / 1.500 / 2.000`, nhãn mốc `1.000` và `1.800`, trục tháng `10.000 … 40.000`.
