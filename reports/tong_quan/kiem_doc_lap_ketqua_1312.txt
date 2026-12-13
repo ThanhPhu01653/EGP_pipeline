@@ -1,0 +1,12 @@
+ngày mốc 2026-12-11 00:00:00 cửa sổ 36 tháng từ 2023-12-11
+T6: sản phẩm đủ điều kiện 11789; hệ số NaN 978; có hệ số 10811; trung vị -0.1376; <= -0,3: 3268 (30.23%); >= 0,3: 880 (8.14%)
+  mong đợi theo SQL (dap_an_tong_quan_ketqua.txt): 11789, 978, 3268, 880 -> KHỚP
+T4(b): sản phẩm đủ điều kiện 11873; trung vị P75/P25 1.0691; P25 1.0001; P75 1.2105
+  mong đợi theo SQL: 11873 sản phẩm, trung vị 1.07, P25 1.0, P75 1.21
+T3 Nhóm 3: Bơm, kim tiêm, dây truyền, găng tay và thiết bị y…: HHI giá trị 9559 (SQL 9559), HHI lần trúng 100 (SQL 100), tổng thị phần 100.0000, trong [0;10000]: True
+T3 Hóa chất, sinh phẩm xét nghiệm: HHI giá trị 259 (SQL 259), HHI lần trúng 208 (SQL 208), tổng thị phần 100.0000, trong [0;10000]: True
+T3 Khí y tế: HHI giá trị 1373 (SQL 1373), HHI lần trúng 724 (SQL 724), tổng thị phần 100.0000, trong [0;10000]: True
+T3 Nhóm 9: Các loại thiết bị y tế thay thế sử dụng trong một…: HHI giá trị 5201 (SQL 5201), HHI lần trúng 207 (SQL 207), tổng thị phần 100.0000, trong [0;10000]: True
+T0: top 10 = 88.50% tổng (2261442.4 tỷ); TBMT: ['IB2300386139']
+  mong đợi theo SQL: top 10 = 88.5% tổng
+KẾT LUẬN: TẤT CẢ KHỚP

@@ -22,8 +22,9 @@ def statements(text):
             if not l.strip().startswith("--"):
                 body.append(l)
         sql = "\n".join(body).strip()
-        if sql:
+        if sql and label is not None:        # khối không có nhãn #T là khối `@khoi` của powerbi/tools/kiem_dap_an.py (có chỗ giữ /*MOC*/), không chạy ở đây
             out.append((label, sql))
+        if sql:
             label = None
     return out
 

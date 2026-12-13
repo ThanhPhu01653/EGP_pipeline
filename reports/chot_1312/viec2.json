@@ -1,0 +1,66 @@
+[
+ [
+  "Kiểm thử 20",
+  "Trả lời được theo loại hàng",
+  "19/20",
+  "khung_mo_dau dòng 54",
+  "19/20 (mặt hàng 20 không có loại hàng theo đơn vị này)",
+  "REPORT_kiem_thu_20.md; so_sanh_moc_1312.md"
+ ],
+ [
+  "Kiểm thử 20",
+  "Cách A: số dòng cho 20 từ khóa; khác đơn vị",
+  "9.657; 63,4% (6.118)",
+  "khung_chuong_1 dòng 172",
+  "9.661; 63,8% (6.166)",
+  "REPORT_kiem_thu_20.md; so_sanh_moc_1312.md"
+ ],
+ [
+  "Kiểm thử 20",
+  "Tỷ số trung vị A/B: trung vị; khoảng",
+  "1,6; 0,32 → 8.500",
+  "khung_chuong_1 dòng 172",
+  "1,52; 0,32 → 8.587",
+  "REPORT_kiem_thu_20.md; so_sanh_moc_1312.md"
+ ],
+ [
+  "Kiểm thử 20",
+  "Cholesterol: A dòng / trung vị A; B dòng sạch / trung vị B",
+  "2.300 / 992.500 đ; 161 / 5.240",
+  "khung_mo_dau dòng 94",
+  "2.312 / 1.162.003 đ; 159 / 5.240",
+  "kiem_thu_20_ketqua.csv (mốc 11/12/2026)"
+ ],
+ [
+  "Phân tích mô tả",
+  "Độ phân tán P75/P25 theo cặp (loại hàng, đơn vị gốc)",
+  "1,65 (308 cặp; P25–P75 1,35–2,28)",
+  "khung_chuong_2 dòng 117",
+  "1,67 (306 cặp; 1,35–2,34)",
+  "reports/tong_quan/REPORT.md mục \"Kết quả mốc 13/12\" (T4.2)"
+ ],
+ [
+  "Phân tích mô tả",
+  "Độ phân tán P75/P25 theo sản phẩm",
+  "1,07 (11.683 sản phẩm)",
+  "khung_chuong_2 dòng 117",
+  "1,07 (11.873 sản phẩm; 1,00–1,21)",
+  "T4.3"
+ ],
+ [
+  "Phân tích mô tả",
+  "Top 10 dòng lớn nhất / tổng giá trị (cả dòng chưa kiểm giá)",
+  "88,64%",
+  "reports/tong_quan/REPORT.md mục 1",
+  "88,5%",
+  "T0.2; không trích số này làm giá trị thị trường"
+ ],
+ [
+  "Phân tích mô tả",
+  "Giá trị ước tính trên dòng đã kiểm giá (price_flag = none)",
+  "—",
+  "reports/tong_quan (quy tắc 05/12)",
+  "115.366,9 tỷ đồng (480.343 dòng)",
+  "truy vấn trong so_sanh_moc_1312.py"
+ ]
+]
