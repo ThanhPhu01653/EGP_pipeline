@@ -74,7 +74,7 @@ table _Measures
 		displayFolder: 0 Tham số
 		lineageTag: 0e3c6220-0879-40d1-b144-95910037b851
 
-	/// Ngày đăng kết quả lớn nhất trong bảng giao dịch; dùng làm ngày mốc dự phòng và để đối chiếu với nhật ký chạy.
+	/// Ngày đăng kết quả lớn nhất trong bảng giao dịch; là nguồn duy nhất của measure 'Ngày mốc dữ liệu'.
 	measure 'Ngày dữ liệu cuối trong giao dịch' =
 			VAR k = CALCULATE ( MAX ( fact[date_key] ), REMOVEFILTERS () )
 			RETURN DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 ) )
@@ -82,14 +82,8 @@ table _Measures
 		displayFolder: 1 Giá tham khảo\Điều kiện nền
 		lineageTag: e83573d8-72f9-5f05-aed4-c5f4a42f1af6
 
-	/// Ngày dữ liệu mới nhất của lượt chạy thành công gần nhất (latest_data_date trong etl_run_log); nếu nhật ký để trống thì lấy ngày cuối trong giao dịch. Mọi cửa sổ thời gian (xem thư mục 0 Tham số) tính lùi từ ngày này, không phải ngày hôm nay.
-	measure 'Ngày mốc dữ liệu' =
-			VAR d =
-			    MAXX (
-			        TOPN ( 1, FILTER ( ALL ( etl_run_log ), etl_run_log[status] = "success" ), etl_run_log[finished_at], DESC ),
-			        etl_run_log[latest_data_date]
-			    )
-			RETURN IF ( ISBLANK ( d ), [Ngày dữ liệu cuối trong giao dịch], d )
+	/// Ngày mốc dữ liệu = ngày đăng kết quả lớn nhất trong bảng giao dịch (cùng định nghĩa với các view Gold và các phép kiểm SQL; không đọc etl_run_log). Mọi cửa sổ thời gian (xem thư mục 0 Tham số) tính lùi từ ngày này, không phải ngày hôm nay.
+	measure 'Ngày mốc dữ liệu' = [Ngày dữ liệu cuối trong giao dịch]
 		formatString: dd/MM/yyyy
 		displayFolder: 1 Giá tham khảo
 		lineageTag: dd1de3c8-09cc-5723-bf4c-cf2522a65e70

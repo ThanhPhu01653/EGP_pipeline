@@ -4,6 +4,8 @@ Báo cáo tra cứu giá trúng thầu thiết bị y tế cho cán bộ mua s�
 
 ## 0. Trạng thái (11/12/2026)
 
+**Cập nhật 19/12/2026 (đóng băng dữ liệu, một ngày mốc duy nhất):** `Ngày mốc dữ liệu` nay là ngày đăng lớn nhất trong fact = **11/12/2026**; header trang Tổng quan đọc "Dữ liệu đến 11/12/2026 · cập nhật 02:36 13/12" (đã xác nhận qua truy vấn mô hình đang mở); `kiem_dap_an.py` 28/28 khối KHỚP, báo cáo `reports/powerbi_check/ket_qua_kiem_20261219_0132.md`. Các số "dữ liệu đến 12/12" trong đoạn kiểm 13/12 dưới đây là của định nghĩa cũ. Xem `docs/dong_bang_1912.md`.
+
 **Kiểm mốc 13/12 (sau lượt chốt, mã đã đóng băng, chỉ kiểm không sửa):** Gold lượt `20261213_021701` (1.041.138 dòng, dữ liệu đến 12/12/2026, ngày giao dịch cuối 11/12). Desktop mở `.pbip`, Refresh xong. `kiem_dap_an.py` **28/28 khối KHỚP**, gồm lần chạy thật đầu tiên của khối 12g, 12h (2 khối 7b, 10 chưa có SQL độc lập, chạy được); `do_o_tim.py` 61 truy vấn × 3 ô **hụt 0** (ô Tên thừa 1, cùng sản phẩm chứa ký tự U+00AD như mục 17); DMV 145 measure, 139 cột **0 lỗi**; bảng `etl_run_log` nạp được 3 lượt chạy; `kiem_bo_cuc.py` 0 LỖI; 151 file đúng lược đồ. `dim_nhom_hang.nhom_cap_2` trong mô hình hiện `Nhóm 1: …` đến `Nhóm 9: …` (tên dài cắt ở 60 ký tự). Báo cáo: `reports/powerbi_check/ket_qua_kiem_20261213_1710.md`, `o_tim_hut.csv`. **[chưa xem trên màn hình]**: chữ "Nhóm n:" ở các biểu đồ trang Tổng quan (chờ ảnh chụp của chủ dự án).
 
 **Cập nhật 11/12 (cột tên mới, sửa ô tìm, sửa trang Tổng quan):** Gold lượt `20261211_144547` (1.037.255 dòng, 44 điều kiện đạt). Mô hình 145 measure, 139 cột, culture `en-US`, DMV **0 lỗi**; `kiem_dap_an.py` **28/28 khối KHỚP** (2 khối chưa có đáp án SQL độc lập); đo ô tìm **hụt 0** (mục 17); `kiem_bo_cuc.py` 0 LỖI; 151 file đúng lược đồ. **[chưa xem trên màn hình]**: thẻ khi trống, tooltip model, tiêu đề động, biểu đồ theo tháng, định dạng số kiểu Việt.
@@ -237,7 +239,7 @@ Bảng sinh từ TMDL ngày 11/12. Một số mô tả còn viết số của lu
 
 | Measure | Ý nghĩa |
 |---|---|
-| Ngày mốc dữ liệu | Ngày dữ liệu mới nhất của lượt chạy thành công gần nhất (latest_data_date trong etl_run_log); nếu nhật ký để trống thì lấy ngày cuối trong giao dịch. |
+| Ngày mốc dữ liệu | Ngày đăng kết quả lớn nhất trong bảng giao dịch (bằng measure `Ngày dữ liệu cuối trong giao dịch`); không đọc `etl_run_log`. Từ 19/12/2026 đây là định nghĩa duy nhất của ngày mốc, cùng định nghĩa với các view Gold và các phép kiểm SQL. |
 | Số dòng sạch 12 tháng | Số dòng sạch (giá bình thường, có đơn vị gốc, giá lớn hơn 0) trong 12 tháng tính đến ngày mốc, theo bộ lọc hiện tại; không bị bộ lọc năm ghi đè. |
 | Số dòng sạch 24 tháng | Số dòng sạch (giá bình thường, có đơn vị gốc, giá lớn hơn 0) trong 24 tháng tính đến ngày mốc, theo bộ lọc hiện tại; không bị bộ lọc năm ghi đè. |
 | Số dòng sạch 36 tháng | Số dòng sạch (giá bình thường, có đơn vị gốc, giá lớn hơn 0) trong 36 tháng tính đến ngày mốc, theo bộ lọc hiện tại; không bị bộ lọc năm ghi đè. |
@@ -271,7 +273,7 @@ Bảng sinh từ TMDL ngày 11/12. Một số mô tả còn viết số của lu
 
 | Measure | Ý nghĩa |
 |---|---|
-| Ngày dữ liệu cuối trong giao dịch | Ngày đăng kết quả lớn nhất trong bảng giao dịch; dùng làm ngày mốc dự phòng và để đối chiếu với nhật ký chạy. |
+| Ngày dữ liệu cuối trong giao dịch | Ngày đăng kết quả lớn nhất trong bảng giao dịch; là nguồn duy nhất của measure `Ngày mốc dữ liệu`. |
 | Ngày bắt đầu cửa sổ | Ngày đầu của cửa sổ đã dùng (ngày mốc lùi 12, 24 hoặc 36 tháng). |
 | Phạm vi hợp lệ | Đúng khi đang xem đúng một loại hàng thật, hoặc đã tìm theo tên sản phẩm, hãng hoặc model (các ô tìm dùng cột bản sao ten_tim_kiem, ten_tim_hang, model_tim_kiem), hoặc mỗi dòng của bảng là một sản phẩm thuộc các loại hàng đã chọn. |
 | Số đơn vị gốc trong phạm vi | Số đơn vị gốc khác nhau trong các dòng sạch 36 tháng của bối cảnh hiện tại (chỉ tính dòng sạch nên dòng không có đơn vị gốc không làm sai kết quả). |
@@ -351,7 +353,7 @@ Bảng sinh từ TMDL ngày 11/12. Một số mô tả còn viết số của lu
 | Trạng thái lượt chạy gần nhất | Trạng thái của lượt chạy pipeline bắt đầu muộn nhất (thành công, lỗi hoặc đang chạy). |
 | Thời điểm lượt chạy gần nhất | Thời điểm kết thúc của lượt chạy gần nhất (hoặc lúc bắt đầu nếu chưa kết thúc), giờ Việt Nam. |
 | Thời điểm cập nhật gần nhất | Thời điểm kết thúc của lượt chạy thành công gần nhất, giờ Việt Nam. |
-| Số ngày từ dữ liệu mới nhất | Số ngày từ ngày mốc dữ liệu đến hôm nay; pipeline chạy hằng tuần nên quá 8 ngày là chậm, quá 14 ngày là lỡ ít nhất một lượt. |
+| Số ngày từ dữ liệu mới nhất | Số ngày từ ngày mốc dữ liệu đến hôm nay; pipeline chạy hằng tuần nên quá 8 ngày là chậm, quá 14 ngày là lỡ ít nhất một lượt. Sau khi đóng băng dữ liệu (19/12/2026, lịch đã tắt) số này tăng dần theo thời gian và trang chất lượng sẽ báo chậm cập nhật; đó là hệ quả của việc đóng băng, không phải lỗi pipeline. |
 | Dòng tiêu đề dữ liệu | Dòng chữ ở dải tiêu đề mọi trang: dữ liệu đến ngày nào và cập nhật lúc nào. |
 
 **0 Tham số** (12 measure)
@@ -493,7 +495,7 @@ python powerbi/tools/kiem_dap_an.py
 Lệnh này (1) chạy các câu SQL đáp án trên PostgreSQL `gold` ngay lúc kiểm, (2) chạy khối DAX cùng mã trên Desktop đang mở (ADOMD), (3) so từng giá trị và ghi `reports/powerbi_check/ket_qua_kiem_<thời điểm>.md` (kết quả từng khối, giá trị hai bên, ngày mốc, lượt chạy Silver/Gold). Thoát mã 1 nếu có LỆCH hoặc lỗi. **Không có số kỳ vọng chép tay**: Gold đổi thì đáp án đổi theo, không phải sửa file.
 
 - Khối SQL đánh dấu `-- @khoi <mã>` trong `reports/powerbi_check/*.sql` và `reports/tong_quan/*.sql`; khối DAX `// @khoi <mã>` trong `DAXQueries/kiem_tra_dap_an.dax`. Chuỗi phạm vi (mã loại hàng, đơn vị, từ khóa) trong khối chỉ để chọn ca thử.
-- Ngày mốc: SQL dùng một định nghĩa (`MOC_SQL` trong `kiem_dap_an.py`) cùng nguồn với measure `Ngày mốc dữ liệu` (`etl.etl_run_log`, trống thì ngày lớn nhất trong fact). Đổi sang nguồn này không đổi kết quả: chạy 23 khối SQL với mốc cũ và mốc mới ngày 07/12 cho cùng kết quả (961 ô).
+- Ngày mốc: SQL dùng một định nghĩa (`MOC_SQL` trong `kiem_dap_an.py`) cùng định nghĩa với measure `Ngày mốc dữ liệu`: ngày đăng lớn nhất của `gold.fact_trung_thau` (không đọc `etl.etl_run_log`; đổi từ 19/12/2026, trước đó cả hai bên lấy `latest_data_date` của nhật ký = 12/12). Lần kiểm sau khi đổi (19/12/2026, Desktop mở bản `.pbip` trong repo, mốc 11/12/2026 cả SQL và DAX): 28/28 khối KHỚP, HHI khí y tế 723,93 ở cả hai bên (hiển thị làm tròn 724). Dòng "etl_run_log ghi ngày dữ liệu" trong báo cáo kiểm chỉ để tham khảo.
 - Dung sai: số nguyên bằng tuyệt đối; số thực sai số tương đối 1e-9.
 - Khối hành vi (9, 11d, 11e, 11f) so câu chữ giao diện với `powerbi/tools/khoi_hanh_vi.json`.
 - **Chưa có đáp án SQL độc lập:** khối 7b và 10, chỉ chạy xem có lỗi.
@@ -680,10 +682,13 @@ Microsoft Learn (trang "Supported languages and countries/regions for Power BI")
 
 Không sửa sau khi đóng băng; ghi để báo cáo nêu đúng giới hạn.
 
-1. **Ngày mốc lệch một ngày giữa Power BI và view Gold.** Power BI lấy ngày mốc dữ liệu từ `etl.etl_run_log` (12/12/2026), còn view Gold lấy ngày đăng mới nhất (11/12/2026). Cửa sổ 36 tháng vì vậy lệch một ngày ở đầu kỳ: ví dụ chỉ số HHI nhóm khí y tế là 723 ở Power BI so với 724 khi tính theo ngày đăng mới nhất. *Hướng phát triển:* dùng một nguồn ngày mốc duy nhất (cùng một cột ở Gold cho cả view và mô hình).
+1. **(Đã giải quyết 19/12/2026) Ngày mốc từng lệch một ngày giữa Power BI (`etl_run_log`, 12/12) và view Gold (ngày đăng mới nhất, 11/12).** Nay Power BI, view Gold và các phép kiểm SQL cùng dùng ngày đăng lớn nhất của fact (11/12/2026); chỉ số HHI nhóm khí y tế là 723,93 ở cả hai bên (hiển thị 724), không còn chênh 723/724. Nếu báo cáo cần chữ "cập nhật" thì thời điểm vẫn lấy từ `etl_run_log` (02:36 13/12).
 2. **Nhãn cột bị cắt** ở các biểu đồ trên trang "Tổng quan" khi tên nhóm dài (nhóm 3, 4, 9: "Nhóm 9: Các loại thiết bị y tế thay thế sử dụng trong một…"). Tên đầy đủ ở Phụ lục 01; số nhóm vẫn đọc được.
 3. **Ô lọc dạng danh sách thả hiện "All"** bằng tiếng Anh, vì mô hình dùng ngôn ngữ `en-US`.
 4. **Bảng rộng hơn khung:** "Danh mục đang rà" (cột "Giá phân tán") và "Từng lần trúng" (cột "Mã TBMT") có thanh cuộn ngang; tên sản phẩm dài trong bảng "Sản phẩm" bị cắt bằng dấu "…".
 5. **Trục tung biểu đồ "Giá theo tháng" tự co** (ví dụ bắt đầu ở 122.000 đ khi lọc hãng `roche`), nên dao động nhỏ trông lớn; đọc kèm số trên trục.
+6. **(Đã xử lý 19/12/2026) Cột "Dữ liệu đến" trong bảng "Lịch sử chạy pipeline" (trang Chất lượng dữ liệu) hiện 12/12/2026 cho lượt `20261213_021701`**, trong khi thẻ "Dữ liệu đến ngày" và header ghi 11/12/2026. Cột này là `latest_data_date` do `run_pipeline.py` ghi vào `etl_run_log` (ngày kết thúc cửa sổ crawl, không phải ngày đăng lớn nhất). Đã đổi **tên hiển thị** của cột trong bảng thành "Cửa sổ thu thập đến" (`displayName` trong `visual.json` của bảng; không đổi `etl_run_log`, cột nguồn hay dữ liệu). Ngày trong cột vẫn là 12/12/2026 vì đó đúng là ngày cuối cửa sổ crawl. Power BI không dùng cột này làm mốc từ 19/12/2026.
+7. **Thẻ "Số ngày từ dữ liệu mới nhất" tăng dần theo ngày xem** (ảnh chụp 19/12/2026: 8 ngày; ngưỡng chậm là quá 8 ngày). Dữ liệu đã đóng băng và lịch đã tắt nên trang này sẽ báo chậm cập nhật; không phải lỗi pipeline.
+8. **Ảnh chụp lại 19/12/2026 có số khác bản 13/12 do mốc lùi một ngày** (cửa sổ 12 tháng bắt đầu sớm hơn một ngày): ví dụ "Ống nghiệm lấy máu EDTA" 639 lần trúng / 462 đơn vị mua (trước 638 / 461), "Trung vị 12 tháng gần nhất so với 12 tháng trước" +4,7% (trước +5,1%), HHI khí y tế 724 (trước 723). Báo cáo viết phải dùng số của ảnh mới.
 
 Sửa ngày 13/12 (chỉ định dạng, không đổi số liệu): trục và nhãn đường mốc của biểu đồ HHI, trục "Lần trúng theo tháng" đặt Display units = None (`labelDisplayUnits`, `dataLabelDisplayUnits` = `1D` trong `visual.json`) để thay `1,000` / `40K` bằng số đầy đủ. **Đã xác nhận trên màn hình sau Refresh:** trục HHI `0 / 500 / 1.000 / 1.500 / 2.000`, nhãn mốc `1.000` và `1.800`, trục tháng `10.000 … 40.000`.

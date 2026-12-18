@@ -8,8 +8,8 @@ Một lệnh làm ba việc:
 
 Quy ước hai bên trả bảng cùng tên cột: cột bắt đầu bằng `k_` là khóa ghép dòng; các cột còn lại là giá trị.
 Một dòng chỉ có ở một bên được coi là khớp nếu mọi giá trị của nó rỗng (SQL trả NULL, DAX không trả dòng rỗng).
-Ngày mốc: SQL dùng chung một định nghĩa (MOC_SQL bên dưới, thay cho chú thích /*MOC*/) khớp measure [Ngày mốc dữ liệu]: ngày dữ liệu mới nhất của lượt chạy thành công
-gần nhất trong etl.etl_run_log; nếu trống thì ngày lớn nhất trong fact.
+Ngày mốc: SQL dùng chung một định nghĩa (MOC_SQL bên dưới, thay cho chú thích /*MOC*/) khớp measure [Ngày mốc dữ liệu]: ngày đăng kết quả lớn nhất trong fact
+(không đọc etl.etl_run_log; đổi từ 19/12/2026 để Power BI và SQL dùng cùng một ngày mốc).
 Dung sai: số nguyên bằng tuyệt đối; số thực so theo sai số tương đối REL_TOL (cùng công thức hai bên, chênh chỉ do thứ tự cộng số thực).
 Khối chỉ có DAX (chưa có đáp án SQL độc lập) chỉ được chạy để xem có lỗi không và được liệt kê riêng; khối hành vi (câu chữ) so với khoi_hanh_vi.json.
 
@@ -41,8 +41,8 @@ BANG_TINH_SAN = ("12g", "12h")   # dùng bảng tính sẵn lúc Refresh (tq_*),
 CHAM = 3.0              # giây: ngưỡng báo visual chậm
 
 # Ngày mốc: MỘT định nghĩa dùng cho mọi câu SQL (chú thích /*MOC*/ được thay bằng đoạn này).
-MOC_SQL = ("moc AS (SELECT COALESCE((SELECT latest_data_date FROM etl.etl_run_log WHERE status = 'success' ORDER BY finished_at DESC LIMIT 1), "
-           "(SELECT MAX(t.ngay) FROM gold.fact_trung_thau f JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key)) AS ngay_moc),")
+MOC_SQL = ("moc AS (SELECT MAX(t.ngay) AS ngay_moc "
+           "FROM gold.fact_trung_thau f JOIN gold.dim_thoi_gian t ON t.date_key = f.date_key),")
 
 META_SQL = ("SELECT run_id AS run_id, to_char(finished_at, 'YYYY-MM-DD HH24:MI') AS xong_luc, latest_data_date::text AS ngay_du_lieu, "
             "silver_rows AS silver_rows, gold_fact_rows AS gold_fact_rows FROM etl.etl_run_log WHERE status = 'success' ORDER BY finished_at DESC LIMIT 1;")
@@ -282,8 +282,8 @@ def main():
     moc_dax = next((x for x in (dax_res.get("0", {}).get("rows") or [{}])), {}).get("ngay_moc")
     moc_sql = next((x for x in (sql_res.get("0", ([], [{}]))[1] or [{}])), {}).get("ngay_moc")
     L = [f"# Kết quả kiểm số Power BI ({now:%d/%m/%Y %H:%M})" + (f" - GIẢ LẬP ngày mốc {args.gia_lap_moc} ở cả hai bên" if args.gia_lap_moc else ""), "",
-         f"- Ngày mốc: SQL {moc_sql or '?'} | DAX {moc_dax or '?'} (cùng nguồn etl.etl_run_log).",
-         f"- Lượt chạy thành công gần nhất: {meta.get('run_id', '?')}, xong lúc {meta.get('xong_luc', '?')}, dữ liệu đến {meta.get('ngay_du_lieu', '?')}, "
+         f"- Ngày mốc: SQL {moc_sql or '?'} | DAX {moc_dax or '?'} (cùng định nghĩa: ngày đăng lớn nhất của fact).",
+         f"- Lượt chạy thành công gần nhất: {meta.get('run_id', '?')}, xong lúc {meta.get('xong_luc', '?')}, etl_run_log ghi ngày dữ liệu {meta.get('ngay_du_lieu', '?')}, "
          f"Silver {meta.get('silver_rows', '?')} dòng, Gold {meta.get('gold_fact_rows', '?')} dòng.",
          f"- Dung sai: số nguyên bằng tuyệt đối; số thực sai số tương đối {REL_TOL:g} (hoặc tuyệt đối {ABS_TOL:g} gần 0).", "",
          "## Tóm tắt", "", "| Khối | Kết quả | Dòng so | Ô so | Nguồn đáp án | DAX (giây) |", "|---|---|---|---|---|---|"]

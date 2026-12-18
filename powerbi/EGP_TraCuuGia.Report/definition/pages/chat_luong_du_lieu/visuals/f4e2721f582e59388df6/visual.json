@@ -148,7 +148,7 @@
               },
               "queryRef": "etl_run_log.latest_data_date",
               "nativeQueryRef": "latest_data_date",
-              "displayName": "Dữ liệu đến"
+              "displayName": "Cửa sổ thu thập đến"
             }
           ]
         }

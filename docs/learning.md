@@ -540,6 +540,7 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 2. **Phép kiểm tự chọn ca bằng tên hiển thị thì gãy khi tên đổi**: một khối kiểm chọn loại hàng theo tên đã ra rỗng sau khi tên đổi; chọn theo mã loại hàng.
 3. **Bộ lọc đặt trên ô tìm không lọc kết quả tìm**: nó chỉ lọc danh sách gợi ý của ô. Muốn loại các giá trị ghép nhiều hãng phải để trống chúng ngay trong cột mà ô tìm dùng.
 4. **Kiểm tĩnh không thay được chạy thật**: lỗi DAX chỉ hiện khi mô hình chạy trong Desktop (kiểm bằng DMV).
+5. **Một ngày mốc duy nhất, và kiểm đúng bản đang mở (19/12)**: Power BI từng lấy mốc từ `etl_run_log` (12/12) còn view Gold lấy ngày đăng lớn nhất (11/12), nên cửa sổ 36 tháng lệch một ngày đầu kỳ (HHI khí y tế 723 so với 724). Nay measure `Ngày mốc dữ liệu` = ngày đăng lớn nhất trong fact, mọi nơi cùng một định nghĩa; nhật ký chỉ còn cho chữ "cập nhật lúc". Chạy thật: `kiem_dap_an.py` 28/28 KHỚP, HHI khí y tế 723,93 ở cả SQL và DAX. Bài học phụ: sửa tệp rồi vẫn thấy số cũ thì trước hết hỏi mô hình đang mở bằng DMV/ADOMD xem nó chạy biểu thức nào; lần này Desktop mở nhầm bản `.pbip` ngoài repo. Xem `docs/dong_bang_1912.md`.
 
 **Ví dụ đời thường (tự tạo)**: danh bạ xếp "Ng" thành một chữ cái riêng thì tìm "an N" sẽ không thấy "Văn Nga", dù mắt người thấy rõ ba ký tự đó nằm liền nhau.
 
@@ -972,6 +973,32 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 
 **Câu hỏi giảng viên có thể hỏi**: vì sao không lấy tên hãng làm sạch để phân loại? (tên cắt đổi loại hàng của 53 sản phẩm); vì sao giữ cách chọn đại diện của luật cũ? (bản gộp theo chữ thường đổi tên của hàng trăm hãng vốn ổn, không phải lỗi thuộc kiểu nào); "Nhiều hãng" xác định thế nào? (≥ 50% số dòng của key là danh sách đánh số hoặc có cờ; 4 key dưới ngưỡng không bị đánh dấu vì chúng là hãng thật có lẫn vài dòng nhiều hãng).
 
+### 5.24 Chuẩn hóa NFC cho cột hiển thị và cột tìm kiếm (08/12) — **đã viết, 524 test, `--sample 24` đạt; Gold đã nạp ở lượt 13/12**
+
+**Bài toán và vai trò**: một chữ có dấu có hai cách mã hóa Unicode (NFC: một ký tự dựng sẵn; NFD: chữ cái + dấu rời). Hai chuỗi trông giống nhau nhưng không bằng nhau, nên ô tìm Power BI bỏ sót. Gold 06/12 có 4.196 tên sản phẩm (11.410 dòng fact), 79 tên hãng, 19 đơn vị chưa NFC.
+
+**Đầu vào → đầu ra**: giá trị hiển thị và tìm kiếm sinh từ `display_clean` → ép NFC ở bước cuối trong `gold_load.normalize_display_columns` (danh sách `NFC_COLUMNS`) → cột Gold. Cột gốc (`ten_thiet_bi`, `model_goc`, `ten_hang`) giữ nguyên để truy về nguồn.
+
+**Hàm chính và quyết định**: `to_nfc`; `fold_plain` bỏ cả dấu rời thừa (hàm `fold` cũ làm 6 giá trị cột tìm không còn NFC). So chuỗi dùng NFC và `str.lower()` của Python (không dùng `lower()` ASCII). Thêm 2 điều kiện đối chiếu (DuckDB `unicodedata` và PostgreSQL `IS NFC NORMALIZED`). Cột tìm có ngưỡng 1.200 ký tự (`toi_da_ky_tu_tim_kiem`); biến thể gốc dài hơn thì cắt ở ranh giới từ, còn dưới 20 ký tự thì bỏ (chủ dự án chốt 08/12).
+
+**Ví dụ số thật (đã chạy)**: toàn Silver còn 0 giá trị chưa NFC ở mọi cột Gold; 180 phép đo (60 truy vấn × 3 ô tìm) có 0 phép ra ít hơn, 96 phép ra nhiều hơn. Model: 694 sản phẩm có biến thể vượt ngưỡng (599 cắt, 95 bỏ). `reports/nfc_0812/`.
+
+**Hạn chế**: phần bị cắt không tìm được qua ô tìm (`docs/data_rules.md` 5g (i)); bản bỏ dấu cộng ngoài ngưỡng nên cột có thể dài tới khoảng 2.400 ký tự; ô Tên của Power BI thừa 1 kết quả ở truy vấn `roc` (ghi ở `reports/powerbi_check/o_tim_hut.csv`).
+
+**Câu hỏi giảng viên có thể hỏi**: vì sao hai chuỗi giống nhau lại không khớp? (NFC khác NFD); vì sao không ép NFC cả cột gốc? (mất dấu vết nguồn; 1.066 `ten_thiet_bi` NFD vẫn giữ); vì sao không nâng ngưỡng 1.200? (cột tìm phình, đã có cách cắt giữ phần đầu nên 0 phép đo hụt).
+
+### 5.25 Tên Nhóm 1–9 theo Phụ lục 01 (12/12) — **đã viết, 533 test, `--sample 24` 55 điều kiện; Gold đã nạp ở lượt 13/12**
+
+**Bài toán và vai trò**: `dim_nhom_hang.nhom_cap_2` của 9 nhóm Phụ lục 01 chỉ là mã N01–N09, báo cáo và Power BI hiện mã trần.
+
+**Đầu vào → đầu ra**: `config/nhom_phu_luc_ten.csv` (tên chính thức đối chiếu từng chữ với PDF 14/VBHN-BYT bằng `reports/nhom_phu_luc/doi_chieu_pdf.py`, 9/9 khớp) → `gold_load.build_group_dimension` → `nhom_cap_2` = `Nhóm n: <tên>` (cắt 60 ký tự ở ranh giới từ, `gioi_han_nhom` trong `config/display_rules.csv`) và cột mới `ten_nhom_day_du` giữ tên đủ.
+
+**Quyết định**: khóa nhóm (`group_key`) và gán nhóm từng dòng giữ theo cặp gốc của Silver, chỉ đổi tên hiển thị, nên nối dòng fact không đổi (kiểm bằng điều kiện đối chiếu số dòng mỗi nhóm khớp Silver). Giới hạn 60 là giá trị do trợ lý chọn, chỉnh bằng config.
+
+**Ví dụ số thật (đã chạy)**: ba nhóm bị cắt (N03, N04, N09); khuyến nghị chủ dự án xem N03 và N09. Hạn chế: `reports/tong_quan/kiem_doc_lap.py` bản 28/11 vẫn so nhãn N03/N09 nên báo lệch (đã có bản `kiem_doc_lap_1312.py`).
+
+**Câu hỏi giảng viên có thể hỏi**: vì sao không đổi cả khóa nhóm? (đổi khóa là đổi nối dòng fact, rủi ro không cần thiết); làm sao biết tên đúng? (đối chiếu từng chữ với PDF, dừng nếu lệch); vì sao tên bị cắt? (cột hiển thị chật; tên đủ ở `ten_nhom_day_du`).
+
 ## Trạng thái xác minh của tài liệu này
 
 - Cập nhật 31/10: mục 0, 2.1, 2.2, 2.3 chỉnh theo đợt áp quy tắc (số liệu run `20261031_112520_812384`, bảng số tổng hợp ở `docs/report_facts.md`). Cập nhật 26/10: mục 0, 1, 2.3, 3, 4 được chỉnh theo hiện trạng; số liệu định danh từ run `20261026_001547_109203`; quy tắc định danh viện dẫn `docs/data_rules.md`.
@@ -992,3 +1019,5 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 - Mục 5.17 (24/11): số từ `reports/rules_phase2/` (`compare_runs.json`, `attribution_predicted.json`, `recreate_check.json`), Silver run `20261123_231420_184449`, 356 test OK, `--sample 24` 42/42; nhãn M4/M5 là của AI, chủ dự án đã chốt dùng; chưa chạy Gold đầy đủ.
 - Mục 5.22 (06/12): số từ `reports/loai_hang_v1/v7_metrics.json` (DuckDB trên toàn Silver run `20261206_022532_261903`, không phải Gold đầy đủ), `v7_q5_truoc_gold_0612.txt` (PostgreSQL chỉ đọc) và `reports/gold_load/reconcile_20261206_230430_sample.json`; nhãn đúng/sai là nhãn AI hoặc chưa có; 448 test OK.
 - Mục 5.23 (07/12): số từ `reports/display_names_v2/` (`do_truoc.md`, `do_sau.md`, `tim_kiem.csv`, `token_mat.csv`, DuckDB trên toàn Silver run `20261206_022532_261903`, không phải Gold đầy đủ) và `reports/gold_load/reconcile_20261207_165233_sample.json`; nhãn kiểu lỗi và mẫu chấm là của AI hoặc chưa có; 498 test OK.
+- Mục 5.24 (08/12): số từ `reports/nfc_0812/` (`do_nfc.py`, `do_nfc_silver.py`, `kiem_o_tim.md`), Gold 06/12 trước khi sửa, DuckDB trên toàn Silver; 524 test OK, `--sample 24` đạt.
+- Mục 5.25 (12/12): số từ `config/nhom_phu_luc_ten.csv`, `reports/nhom_phu_luc/doi_chieu_pdf.py` (pypdf, 9/9 khớp) và `reports/gold_load/reconcile_20261213_023011.json`; 533 test OK, `--sample 24` 55 điều kiện.

@@ -185,7 +185,7 @@ Tổng số đơn vị mua toàn kỳ: **1.912** (một đơn vị xuất hiện
 
 ## Mốc 13/12: Gold và lượt chốt
 
-Mốc cuối của báo cáo: Silver run `20261213_022504_307584` (1.041.138 dòng; `published_date` lớn nhất 2026-12-11; ngày dữ liệu trong `etl.etl_run_log` 2026-12-12), Gold lượt tự động `20261213_021701` (reconcile `passed_swapped`, 46/46 điều kiện đạt). Xác nhận chi tiết: `reports/chot_1312/moc_1312.md`.
+Mốc cuối của báo cáo: Silver run `20261213_022504_307584` (1.041.138 dòng; `published_date` lớn nhất 2026-12-11; ngày dữ liệu trong `etl.etl_run_log` 2026-12-12 chỉ là dữ kiện của nhật ký; mốc báo cáo từ 19/12 là 2026-12-11 ở mọi nơi), Gold lượt tự động `20261213_021701` (reconcile `passed_swapped`, 46/46 điều kiện đạt). Xác nhận chi tiết: `reports/chot_1312/moc_1312.md`.
 
 | Con số | Định nghĩa | Nguồn | Ngày |
 |---|---|---|---|

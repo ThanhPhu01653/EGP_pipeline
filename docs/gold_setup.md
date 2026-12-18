@@ -184,6 +184,17 @@ Unregister-ScheduledTask -TaskPath '\EGP\' -TaskName 'run_pipeline' -Confirm:$fa
 
 `LastTaskResult`: 0 = đạt; 3 = có lượt khác đang chạy; số khác = mã thoát của bước lỗi (xem log); 267009 (0x41301) = đang chạy; 267011 (0x41303) = chưa từng chạy. Hai mã sau là mã chuẩn của Task Scheduler, tôi ghi theo hiểu biết, chưa gặp trong dự án. Task Scheduler (giao diện) → chọn task → tab **History** (bật bằng "Enable All Tasks History" ở khung Actions). Chi tiết từng lượt: `logs\pipeline_*.log` và `etl.etl_run_log`.
 
+### Đóng băng dữ liệu (19/12/2026): tắt lịch
+
+Từ 19/12/2026 dữ liệu không cập nhật nữa; bản kê và mã băm ở [`docs/dong_bang_1912.md`](dong_bang_1912.md). Lịch tuần phải tắt, nếu không lượt Chủ nhật 02:17 sẽ crawl và nạp lại Gold:
+
+```powershell
+Disable-ScheduledTask -TaskPath '\EGP\' -TaskName 'run_pipeline'
+Get-ScheduledTask -TaskPath '\EGP\' -TaskName 'run_pipeline' | Select-Object TaskName, State   # phải là Disabled
+```
+
+Bật lại (chỉ khi cố ý mở đóng băng, sau đó dựng lại bản kê): `Enable-ScheduledTask -TaskPath '\EGP\' -TaskName 'run_pipeline'`. Tắt lịch không xóa task; `Get-ScheduledTaskInfo` vẫn cho `LastRunTime` 13/12/2026 02:17.
+
 ### Hai lượt chạy thật 29/11 (Windows, chủ dự án chạy)
 
 | Lượt | Lệnh | Thời gian | Kết quả |
