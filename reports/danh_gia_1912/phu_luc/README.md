@@ -16,4 +16,4 @@ Mọi mẫu dùng trong `../REPORT.md` (kể cả mẫu cũ) có seed và danh s
 
 Seed khác không nằm trong mẫu: bootstrap kappa và độ chính xác (`../tinh_dong_thuan.py`) = 20261219; bootstrap theo cặp ở backtest = 20261219; kiểm độc lập backtest (`../kiem_doc_lap.py`) = 7.
 
-Ghi chú: M03–M14 là mẫu cũ, giữ nguyên tệp gốc ở `reports/`; phụ lục chỉ ghi lại seed và khóa, không rút lại. Các mẫu v2–v6 loại hàng có nhãn do AI (Claude), chưa được chủ dự án duyệt; không dùng chúng làm nhãn chuẩn.
+Ghi chú: M03–M14 là mẫu cũ, giữ nguyên tệp gốc ở `reports/`; phụ lục chỉ ghi lại seed và khóa, không rút lại. Các mẫu v2–v6 loại hàng (M04–M08) do Claude chấm sơ bộ, chủ dự án duyệt lại (đã duyệt cả các bản v2–v6).

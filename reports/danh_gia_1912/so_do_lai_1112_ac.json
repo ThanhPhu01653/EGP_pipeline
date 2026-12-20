@@ -1,0 +1,151 @@
+{
+ "silver": {
+  "silver_run": "20261213_022504_307584",
+  "silver_rows": "1041138",
+  "identified_rows": "679255",
+  "products": "214214",
+  "files": "190"
+ },
+ "a": {
+  "moc_du_lieu": "2026-12-11",
+  "cua_so": "12 tháng, đơn vị gốc 'cái', dòng sạch (clean_price_rows_sql)",
+  "ma_loai_hang": "DE-LUOI",
+  "luat_lech_gia_bat": {
+   "dong": 280,
+   "san_pham": 17,
+   "trung_vi": 280.0,
+   "trung_binh": 290.54,
+   "p25": 250.0,
+   "p75": 310.0,
+   "min": 202.0,
+   "max": 2700.0
+  },
+  "luat_lech_gia_tat": {
+   "dong": 280,
+   "san_pham": 17,
+   "trung_vi": 280.0,
+   "trung_binh": 290.54,
+   "p25": 250.0,
+   "p75": 310.0,
+   "min": 202.0,
+   "max": 2700.0
+  },
+  "dong_lot_vao_khi_tat": {
+   "dong": 0
+  },
+  "tham_chieu_v6_catalog_cu": {
+   "dong": 288,
+   "san_pham": 21,
+   "trung_vi": 280.0,
+   "trung_binh": 95182.99,
+   "p25": 250.0,
+   "p75": 315.0,
+   "min": 202.0,
+   "max": 9770448.0
+  },
+  "dong_lot_vao_o_v6_so_voi_bat": {
+   "dong": 8,
+   "min": 276.0,
+   "max": 9770448.0,
+   "trung_binh": 3416418.75,
+   "san_pham": 4,
+   "chi_tiet": [
+    {
+     "ten_hien_thi": "Đè lưỡi kích thước 67 x 22 mm",
+     "hang": "B. Braun",
+     "model": "OM177R",
+     "so_dong": 3,
+     "gia": [
+      9770448.0,
+      8681904.0,
+      8681902.0
+     ]
+    },
+    {
+     "ten_hien_thi": "Đè lưỡi Inox",
+     "hang": "Prime Tech Surgico",
+     "model": "43_230",
+     "so_dong": 1,
+     "gia": [
+      55000.0
+     ]
+    },
+    {
+     "ten_hien_thi": "Đè lưỡi",
+     "hang": "Simaeco Traders",
+     "model": "43-230",
+     "so_dong": 3,
+     "gia": [
+      52920.0,
+      49000.0,
+      39900.0
+     ]
+    },
+    {
+     "ten_hien_thi": "Que đè lưỡi",
+     "hang": "Đất Việt Thành",
+     "model": "Que đè lưỡi gỗ",
+     "so_dong": 1,
+     "gia": [
+      276.0
+     ]
+    }
+   ]
+  },
+  "so_san_pham_de_luoi": {
+   "bat": 176,
+   "tat": 176,
+   "v6": 226
+  },
+  "luat_lech_gia_bat_nhung_khong_bo_qua_bao_bi": {
+   "dong": 280,
+   "san_pham": 17,
+   "trung_vi": 280.0,
+   "trung_binh": 290.54,
+   "p25": 250.0,
+   "p75": 310.0,
+   "min": 202.0,
+   "max": 2700.0
+  }
+ },
+ "c": {
+  "luat_hien_hanh_bo_qua_bao_bi": {
+   "san_pham": 123,
+   "dong_identified": 1003,
+   "loai_hang": 31
+  },
+  "truoc_khi_bo_qua_bao_bi": {
+   "san_pham": 161,
+   "dong_identified": 1178,
+   "loai_hang": 41
+  },
+  "duoc_giu_nho_bo_qua_bao_bi": {
+   "san_pham": 38,
+   "dong_identified": 175,
+   "loai_hang": 17
+  },
+  "ngưỡng": 10.0,
+  "cách_trung_vị_cặp": "row",
+  "đơn_vị_bao_bì": [
+   "bình",
+   "bộ",
+   "can",
+   "chai",
+   "gói",
+   "hộp",
+   "lọ",
+   "thùng",
+   "túi"
+  ]
+ },
+ "kiem_cheo_gold": {
+  "so_san_pham_co_loai_hang_tu_tinh_lai": 24103,
+  "so_loai_hang": 172,
+  "gold_so_san_pham_co_loai_hang": 24103,
+  "gold_so_loai_hang": 172,
+  "khop_hoan_toan": true,
+  "chi_o_gold": 0,
+  "chi_o_tinh_lai": 0,
+  "khac_ma": 0
+ }
+}

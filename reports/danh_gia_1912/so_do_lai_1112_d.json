@@ -1,0 +1,49 @@
+{
+ "meta": {
+  "silver_run": "20261213_022504_307584",
+  "files": "190"
+ },
+ "doi_chieu_gold": {
+  "hang_so_hang_gold": 20318,
+  "hang_sau_khop_gold": 20318,
+  "sp_so_sp_gold": 214214,
+  "sp_ten_sau_khop_gold": 214191,
+  "sp_model_sau_khop_gold": 214191,
+  "sp_model_goc_khop_gold": 214214,
+  "hang_gold_hien_tai_khac_ten_cu": 3275,
+  "hang_so_hang_work": 20319,
+  "sp_so_sp_work": 214214
+ },
+ "extra": {
+  "ngoac_ho": {
+   "sau_gia_tri": 108,
+   "sau_dong": 165,
+   "model_goc_gia_tri": 108,
+   "model_goc_dong": 171
+  },
+  "ky_tu_thua_cuoi": {
+   "sau_gia_tri": 0,
+   "sau_dong": 0,
+   "model_goc_gia_tri": 1626,
+   "model_goc_dong": 2674
+  },
+  "nfd": {
+   "ten_san_pham_truoc_ten_cu": {
+    "khac_NFC": 4215,
+    "tong": 214191
+   },
+   "ten_san_pham_sau": {
+    "khac_NFC": 0,
+    "tong": 214191
+   },
+   "hang_truoc_ten_cu": {
+    "khac_NFC": 79,
+    "tong": 20318
+   },
+   "hang_sau": {
+    "khac_NFC": 0,
+    "tong": 20318
+   }
+  }
+ }
+}

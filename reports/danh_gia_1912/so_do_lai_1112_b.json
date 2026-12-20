@@ -1,0 +1,30 @@
+{
+ "silver_run": [
+  "20261213_022504_307584"
+ ],
+ "files": 190,
+ "silver_rows": 1041138,
+ "kr_rows": 400,
+ "kr_rows_identified": 397,
+ "manufacturer_raw_all_kr_rows": 76,
+ "manufacturer_raw_accepted": 75,
+ "manufacturer_keys_accepted": 3,
+ "comparison_keys": [
+  [
+   "nhựa y tế việt nam|kr|cái",
+   365
+  ],
+  [
+   "nhựa y tế sài gòn|kr|cái",
+   29
+  ],
+  [
+   "tanaphar|kr|cái",
+   2
+  ],
+  [
+   "nhựa y tế việt nam|kr|cây",
+   1
+  ]
+ ]
+}
