@@ -999,6 +999,20 @@ Câu hỏi hội đồng: (1) "98,48% đúng hạn có ý nghĩa gì?" — đó 
 
 **Câu hỏi giảng viên có thể hỏi**: vì sao không đổi cả khóa nhóm? (đổi khóa là đổi nối dòng fact, rủi ro không cần thiết); làm sao biết tên đúng? (đối chiếu từng chữ với PDF, dừng nếu lệch); vì sao tên bị cắt? (cột hiển thị chật; tên đủ ở `ten_nhom_day_du`).
 
+### 5.26 Đánh giá ngoài mẫu, ablation và backtest (19/12) — **đã chạy trên toàn bộ dữ liệu đóng băng; nhãn chấm độc lập chưa có**
+
+**Bài toán và vai trò**: giảng viên hỏi (1) bộ 20 mặt hàng kiểm thử có bị dùng để chỉnh luật không, (2) từng thành phần đóng góp gì, (3) khoảng P25–P75 có dự báo được giá sau đó không. Kết quả: `reports/danh_gia_1912/REPORT.md`.
+
+**Luồng**: bộ đề 50 dòng (`vidu.xlsx`, trong mẫu; `50Bo_moi.xlsx`, ngoài mẫu) → loại hàng gán tự động bằng `src/loai_hang.py` → thống kê cách A (từ khóa) và cách B (hệ thống) → ablation (tắt từng thành phần bằng SQL/DuckDB, không sửa pipeline) → backtest 7 mốc T (tính lại cờ giá và P25–P75 chỉ từ dòng đăng trước T).
+
+**Quyết định chính**: (a) `vidu.xlsx` là nguồn viết luật (`nguon=vidu`), nên chỉ báo là "trong mẫu", bộ ngoài mẫu mới đo khả năng tổng quát hóa; (b) cờ giá Tầng 3 tính lại theo T bằng đúng công thức SQL, kiểm bằng cách tái hiện 100% cờ Gold khi dùng mọi dòng; (c) không sửa luật theo bộ mới.
+
+**Hạn chế**: luật lệch giá v7 không tính lại theo T; độ phủ ngoài mẫu thấp (22% tầng loại hàng) vì thiếu luật loại hàng chứ không vì thiếu dữ liệu giá.
+
+**Ví dụ số thật (đã chạy)**: độ phủ 1a trong mẫu 90% / ngoài mẫu 22%; backtest 46,2% giá tương lai trong P25–P75 (kỳ vọng ≈ 50%).
+
+**Ba câu tự kiểm tra**: vì sao kết quả trên `vidu.xlsx` không chứng minh hệ thống tổng quát hóa? Vì sao phải tính lại cờ giá theo T thay vì dùng cờ của Gold? Khi nào "46% trong khoảng P25–P75" là đủ tốt hay chưa đủ?
+
 ## Trạng thái xác minh của tài liệu này
 
 - Cập nhật 31/10: mục 0, 2.1, 2.2, 2.3 chỉnh theo đợt áp quy tắc (số liệu run `20261031_112520_812384`, bảng số tổng hợp ở `docs/report_facts.md`). Cập nhật 26/10: mục 0, 1, 2.3, 3, 4 được chỉnh theo hiện trạng; số liệu định danh từ run `20261026_001547_109203`; quy tắc định danh viện dẫn `docs/data_rules.md`.
