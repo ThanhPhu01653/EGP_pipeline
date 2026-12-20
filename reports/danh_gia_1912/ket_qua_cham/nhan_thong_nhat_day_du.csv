@@ -1,0 +1,101 @@
+﻿ma_dong,stt_vidu,ten_mat_hang,don_vi_mat_hang,nhom_tho,cu_moi,cu_moi_chi_tiet,ma_loai_hang,fact_id,source_id,nhan
+D001,44,LDL-Direct,Ml,Hóa chất,mới,mới,SH.LDL.THUOC_THU,862230,ef6e7cc3-a417-488f-b848-6a4790d493bb,đúng
+D002,42,CK-NAC IFCC,Ml,Hóa chất,mới,mới,SH.CK.THUOC_THU,855830,e1cdd8fa-8ed3-4bdf-9fdf-c89b90d8cd9d,chưa rõ
+D003,43,HDL-Direct,Ml,Hóa chất,mới,mới,SH.HDL.THUOC_THU,964933,d104255f-ca08-472b-a19e-687382043b51,đúng
+D004,23,Găng tay không tiệt trùng,Hộp,Vật tư,cũ,cũ,GT.KHAM,911479,5abf56d8-fe25-4ace-893c-f185d09f75de,chưa rõ
+D005,37,g-GT IFCC,Ml,Hóa chất,mới,mới,SH.GGT.THUOC_THU,904414,4b4f18c0-6020-4207-8ad5-12db99e92676,đúng
+D006,43,HDL-Direct,Ml,Hóa chất,mới,mới,SH.HDL.THUOC_THU,811846,84523f98-5c2b-436e-a5df-d8f08ca7599d,đúng
+D007,33,Creatinine Jaffe,Ml,Hóa chất,cũ,cũ,SH.CREA.THUOC_THU,825771,a1d87a5d-a581-4fc9-beed-c3869449f6c3,chưa rõ
+D008,27,Dung dịch pha loãng,ml,Vật tư,cũ,cũ,HH.PHA_LOANG,783319,478d70a7-9d08-4301-9c29-44d68359e099,đúng
+D009,28,Dung dịch ly giải,ml,Hóa chất,cũ,cũ,HH.LY_GIAI,864391,f41fee7c-fd4d-47ef-b625-3bef555be6b8,đúng
+D010,6,Đầu típ 200µL có lọc tiệt trùng,Hộp,Vật tư,cũ,không xác định,TIP-LOC.200,804521,74ad03d3-7bdf-452d-bc9b-49c69b628b15,đúng
+D011,35,GOT(ASAT) IFCC,Ml,Hóa chất,mới,mới,SH.AST.THUOC_THU,976689,eb3cbb42-d35d-4021-8d12-b70cc23da598,chưa rõ
+D012,44,LDL-Direct,Ml,Hóa chất,mới,mới,SH.LDL.THUOC_THU,915571,63b1b8bd-5e89-4c79-afcc-7b01a1ddd1aa,chưa rõ
+D013,32,CHOLESTEROL,Ml,Hóa chất,cũ,cũ,SH.CHOL.THUOC_THU,757877,11944dcc-22e1-43ed-aee3-8c5575dce4a1,đúng
+D014,26,Giá đựng ống falcon,Cái,Vật tư,cũ,cũ,GIA-FALCON,1014335,84d7203c-9d0a-4fad-a142-19aa14e171e5,đúng
+D015,8,Ống nghiệm PCR 0.1ml,Hộp,Vật tư,mới,mới,PCR-ONG.0.1,576377,833f31e0-e1db-4da1-b6b1-13a9a0722634,đúng
+D016,45,Calib,ML,Hóa chất,cũ,cũ,SH-DTS.HIEU_CHUAN.DA_THONG_SO,822968,9c0edc69-7923-4944-9344-abc36ff8ab92,đúng
+D017,24,Khẩu trang N95,Cái,Vật tư,cũ,cũ,KT.N95,932424,8912995c-f7ec-4010-ae78-00b84b7e0041,đúng
+D018,7,Đầu típ 1000µL có lọc tiệt trùng,Hộp,Vật tư,cũ,không xác định,TIP-LOC.1000,1008164,67ff3758-1915-4f89-9785-0c587170f4b4,đúng
+D019,13,Tủ đầu giường,Cái,Thiết bị,cũ,không xác định,TU-DAUGIUONG,919039,6ba14532-c6a4-479f-86ae-576f72441e19,đúng
+D020,24,Khẩu trang N95,Cái,Vật tư,cũ,cũ,KT.N95,859785,ea3c18f6-43ed-4671-8edf-5bc10c447ca0,đúng
+D021,11,Hộp lưu mẫu,Cái,Vật tư,cũ,cũ,HOP-LUUMAU,924824,7873ffab-5440-4201-8ff0-b00d305b36bb,đúng
+D022,21,Chủng chuẩn Enterococcus faecalis ATCC,Bộ,Vật tư,cũ,không xác định,ATCC.EFAECALIS,851847,d9484dac-8f19-4fe0-ac55-6fdcd995c8ef,đúng
+D023,26,Giá đựng ống falcon,Cái,Vật tư,cũ,cũ,GIA-FALCON,912195,5c559297-6d96-4f6b-87c2-699eaf2e4189,đúng
+D024,47,Control P,ML,Hóa chất,mới,mới,SH-DTS.KIEM_CHUAN.DA_THONG_SO,848710,d2651cb5-ff95-4163-a55e-c2679edbfa85,chưa rõ
+D025,29,Dung dịch rửa,ml,Vật tư,cũ,cũ,HH-RUA.THUONG_XUYEN,985879,ffb48f10-d10c-4bde-9cbc-af5d2170e812,đúng
+D026,33,Creatinine Jaffe,Ml,Hóa chất,cũ,cũ,SH.CREA.THUOC_THU,882341,1b509b93-62b5-47bb-8692-304d8e084908,chưa rõ
+D027,46,Control N,ML,Hóa chất,cũ,cũ,SH-DTS.KIEM_CHUAN.DA_THONG_SO,816072,8d529ee1-09e2-4f8b-bec1-9d2b4f862cad,chưa rõ
+D028,16,Xe đẩy bệnh nhân ngồi,Cái,Thiết bị,cũ,không xác định,XE-DAY.NGOI,895422,3804125a-324c-42f2-b516-c1e37ad200d5,đúng
+D029,25,Ống falcon,Cái,Vật tư,cũ,cũ,FALCON,928556,80af60bf-85c0-4378-b70c-dfdb9cde4635,đúng
+D030,16,Xe đẩy bệnh nhân ngồi,Cái,Thiết bị,cũ,không xác định,XE-DAY.NGOI,750084,00f81383-4f0f-4153-bfb4-4c4b5bd2622b,đúng
+D031,41,Uric Acid,Ml,Hóa chất,cũ,cũ,SH.URIC.THUOC_THU,980775,f44c58a2-5b5d-4fc0-87ce-6b86c838ee6f,đúng
+D032,39,Triglycerides,Ml,Hóa chất,cũ,cũ,SH.TRIG.THUOC_THU,931848,87d992df-534f-447d-a437-2025af4311cc,đúng
+D033,41,Uric Acid,Ml,Hóa chất,cũ,cũ,SH.URIC.THUOC_THU,966783,d52d7fb9-baec-4ed7-b4bd-84530633b5c8,đúng
+D034,15,Xe đẩy bệnh nhân nằm,Cái,Thiết bị,cũ,không xác định,XE-DAY.NAM,789099,53a5a4b5-ccad-4822-adfc-241323755f25,đúng
+D035,38,Amylase,Ml,Hóa chất,cũ,cũ,SH.AMY.THUOC_THU,775865,37eb43d3-d004-4402-a1d4-2704ff2e4ca6,đúng
+D036,25,Ống falcon,Cái,Vật tư,cũ,cũ,FALCON,863760,f2c09afc-55ab-4dc8-80ca-ff2fdfcb2f1f,đúng
+D037,12,Giường bệnh nhân,Cái,Thiết bị,cũ,cũ,GIUONG-BN,764807,20463505-77e3-433d-b94f-c12ac40db583,đúng
+D038,15,Xe đẩy bệnh nhân nằm,Cái,Thiết bị,cũ,không xác định,XE-DAY.NAM,814922,8ad0098d-8ccd-4ed7-939a-ae76438dca23,đúng
+D039,20,Chủng chuẩn Pseudomoas aeroginosa ATCC,Bộ,Vật tư,mới,mới,ATCC.PSEUDO,675680,468c5104-3b57-48a1-88ec-2f83566ad0e7,đúng
+D040,48,Máy điện châm,Máy,Thiết bị,cũ,cũ,DIEN-CHAM,1005778,5cfdd992-85e6-4183-93ff-3013d95e4de5,đúng
+D041,6,Đầu típ 200µL có lọc tiệt trùng,Hộp,Vật tư,cũ,không xác định,TIP-LOC.200,1026737,bd82b9d6-4614-4d04-a74b-7e0b02484619,đúng
+D042,17,Tủ đựng thuốc,Cái,Thiết bị,cũ,cũ,TU-THUOC,779279,3f2356e6-2491-42d7-8f97-56a80f4be86d,đúng
+D043,34,Glucose-GOD PAP,Ml,Hóa chất,cũ,cũ,SH.GLU.THUOC_THU,769162,29cae058-0604-4e06-83d3-829495e0259e,đúng
+D044,20,Chủng chuẩn Pseudomoas aeroginosa ATCC,Bộ,Vật tư,mới,mới,ATCC.PSEUDO,677089,4a2d1e63-7ada-48f2-a1f4-bfe021dad7ce,đúng
+D045,6,Đầu típ 200µL có lọc tiệt trùng,Hộp,Vật tư,cũ,không xác định,TIP-LOC.200,921469,71161c04-0a25-49a6-b088-7d0a2554a20d,đúng
+D046,48,Máy điện châm,Máy,Thiết bị,cũ,cũ,DIEN-CHAM,978456,ef1bbee2-104d-4695-9ace-6ca67ac2b167,đúng
+D047,17,Tủ đựng thuốc,Cái,Thiết bị,cũ,cũ,TU-THUOC,883449,1da9274b-f416-41d9-8a09-25383bc411b1,chưa rõ
+D048,11,Hộp lưu mẫu,Cái,Vật tư,cũ,cũ,HOP-LUUMAU,920433,6ed564ae-e145-40d1-a518-2946dadfc40f,chưa rõ
+D049,13,Tủ đầu giường,Cái,Thiết bị,cũ,không xác định,TU-DAUGIUONG,919690,6d24c9dd-0f14-4260-8361-45429928d33a,đúng
+D050,40,Urea-UV,Ml,Hóa chất,mới,mới,SH.UREA.THUOC_THU,883865,1e97954e-3b8c-492e-8c0e-710168e21da2,chưa rõ
+D051,2,Bộ kit tách chiết thủ công DNA/RNA,Test,Hóa chất,mới,mới,PCR-TC.THU_CONG,895162,3784299b-70e3-48d3-9b66-9fe93edb3afe,đúng
+D052,3,Bộ xét nghiệm định lượng DNA của virus viêm gan B,Test,Hóa chất,mới,mới,PCR-HBV,877979,11aca758-9198-467c-893f-c35f8627cdc7,đúng
+D053,43,HDL-Direct,Ml,Hóa chất,mới,mới,SH.HDL.THUOC_THU,859548,e9bec44f-d3c3-4b86-a279-327dd4b9a0a1,đúng
+D054,38,Amylase,Ml,Hóa chất,cũ,cũ,SH.AMY.THUOC_THU,959043,c3d954b0-1219-437b-9683-e505e7e819e2,đúng
+D055,14,Xe tiêm,Cái,Thiết bị,cũ,không xác định,XE-TIEM,1029890,cc0aefd1-b9a2-442c-a5af-9b86279f9e21,đúng
+D056,44,LDL-Direct,Ml,Hóa chất,mới,mới,SH.LDL.THUOC_THU,874426,09cda171-e9d3-4cc7-8351-9827a69ae4e1,đúng
+D057,7,Đầu típ 1000µL có lọc tiệt trùng,Hộp,Vật tư,cũ,không xác định,TIP-LOC.1000,796310,630c01f2-48fb-482d-8951-ea56598917a2,đúng
+D058,45,Calib,ML,Hóa chất,cũ,cũ,SH-DTS.HIEU_CHUAN.DA_THONG_SO,750251,014d4696-de1f-4a13-90f0-5556f8810494,đúng
+D059,16,Xe đẩy bệnh nhân ngồi,Cái,Thiết bị,cũ,không xác định,XE-DAY.NGOI,1019532,9cc42e8a-a64d-422f-8a5c-a0ece0f4bc56,đúng
+D060,23,Găng tay không tiệt trùng,Hộp,Vật tư,cũ,cũ,GT.KHAM,949338,ae686d60-eaa0-42dc-961b-58780b99e6ce,chưa rõ
+D061,1,Bộ kít tách chiết DNA tự động,Test,Hóa chất,mới,mới,PCR-TC.TU_DONG,971284,df3e4d0a-951f-4a03-86e9-49500bc921ca,đúng
+D062,34,Glucose-GOD PAP,Ml,Hóa chất,cũ,cũ,SH.GLU.THUOC_THU,762044,1a63a0bc-7a23-418a-bdb3-eeffb97eca65,chưa rõ
+D063,31,Dây bơm nhu động,Cái,Thiết bị,cũ,cũ,DAY-BOM-NHUDONG,931436,86f1a629-08ed-4721-af0e-717ce8e5579b,đúng
+D064,18,Chủng chuẩn Escherichia coli ATCC,Bộ,Vật tư,mới,mới,ATCC.ECOLI,847164,cf32b0a5-8806-44f7-9433-e9e39c3324e0,đúng
+D065,8,Ống nghiệm PCR 0.1ml,Hộp,Vật tư,mới,mới,PCR-ONG.0.1,786280,4dc3bf6a-2e0f-4dbd-937c-9eb194a31fd5,đúng
+D066,26,Giá đựng ống falcon,Cái,Vật tư,cũ,cũ,GIA-FALCON,888610,2909164b-1def-4d96-957c-03d9dc5a2ca4,đúng
+D067,39,Triglycerides,Ml,Hóa chất,cũ,cũ,SH.TRIG.THUOC_THU,942833,9fed642d-8f1a-4631-94ac-6ffd5a4f5431,đúng
+D068,48,Máy điện châm,Máy,Thiết bị,cũ,cũ,DIEN-CHAM,915692,63f9a5cd-9ec1-47f4-ab99-ce5df0c94d19,đúng
+D069,20,Chủng chuẩn Pseudomoas aeroginosa ATCC,Bộ,Vật tư,mới,mới,ATCC.PSEUDO,440290,9967a7b3-1789-4c86-9114-cd756200d73d,đúng
+D070,32,CHOLESTEROL,Ml,Hóa chất,cũ,cũ,SH.CHOL.THUOC_THU,1026907,be24c91d-2d14-47f4-b934-695d91d296ca,đúng
+D071,4,Đầu típ 10µL có lọc tiệt trùng,Hộp,Vật tư,mới,mới,TIP-LOC.10,938580,969d7e62-e139-4761-9292-25590af06e61,đúng
+D072,14,Xe tiêm,Cái,Thiết bị,cũ,không xác định,XE-TIEM,940360,9a7a4871-b676-4503-85c4-580b487dbff8,đúng
+D073,28,Dung dịch ly giải,ml,Hóa chất,cũ,cũ,HH.LY_GIAI,792981,5be37d74-a021-409b-ba2e-05a146d17378,đúng
+D074,4,Đầu típ 10µL có lọc tiệt trùng,Hộp,Vật tư,mới,mới,TIP-LOC.10,773506,32f672be-23c3-41a2-8992-72fa1f2ac46f,đúng
+D075,4,Đầu típ 10µL có lọc tiệt trùng,Hộp,Vật tư,mới,mới,TIP-LOC.10,846184,cd18cf6e-adb2-4249-afed-532a867008f6,đúng
+D076,2,Bộ kit tách chiết thủ công DNA/RNA,Test,Hóa chất,mới,mới,PCR-TC.THU_CONG,815466,8c05f01d-cc29-4e71-beb0-3f9a9b0c28f7,đúng
+D077,3,Bộ xét nghiệm định lượng DNA của virus viêm gan B,Test,Hóa chất,mới,mới,PCR-HBV,824748,9fc146c4-94a3-4256-bcd3-a97ad299fae3,đúng
+D078,5,Đầu típ 100µL có lọc tiệt trùng,Hộp,Vật tư,cũ,không xác định,TIP-LOC.100,980861,f482bc9f-9d16-4125-b17b-94c732ea375b,đúng
+D079,45,Calib,ML,Hóa chất,cũ,cũ,SH-DTS.HIEU_CHUAN.DA_THONG_SO,1031781,d4f26106-6a5c-4341-8811-0ef795a39394,không
+D080,36,GPT(ALAT) IFCC,Ml,Hóa chất,mới,mới,SH.ALT.THUOC_THU,985683,ff3b073d-df8a-4a78-932f-25a9169dca06,chưa rõ
+D081,12,Giường bệnh nhân,Cái,Thiết bị,cũ,cũ,GIUONG-BN,852827,db4f5571-feed-4504-9e2c-661672f09c13,đúng
+D082,1,Bộ kít tách chiết DNA tự động,Test,Hóa chất,mới,mới,PCR-TC.TU_DONG,834212,b38f2561-54aa-4a75-a128-048861419d17,chưa rõ
+D083,31,Dây bơm nhu động,Cái,Thiết bị,cũ,cũ,DAY-BOM-NHUDONG,811324,833c5447-4bd0-4de9-898d-15fd09c3d08a,chưa rõ
+D084,25,Ống falcon,Cái,Vật tư,cũ,cũ,FALCON,883703,1e41c3c9-721c-4fec-a042-6b073d6d61e1,đúng
+D085,39,Triglycerides,Ml,Hóa chất,cũ,cũ,SH.TRIG.THUOC_THU,1018225,96ba5bf2-bf02-4359-882c-12151722820a,đúng
+D086,36,GPT(ALAT) IFCC,Ml,Hóa chất,mới,mới,SH.ALT.THUOC_THU,971544,dfcefb61-3f49-4c76-8b89-98eae04fa613,chưa rõ
+D087,42,CK-NAC IFCC,Ml,Hóa chất,mới,mới,SH.CK.THUOC_THU,984446,fc719607-1269-4013-acb7-55ecdd0da50f,chưa rõ
+D088,37,g-GT IFCC,Ml,Hóa chất,mới,mới,SH.GGT.THUOC_THU,1023381,ae3c5ab6-08c8-4363-8845-5041b53f737b,chưa rõ
+D089,47,Control P,ML,Hóa chất,mới,mới,SH-DTS.KIEM_CHUAN.DA_THONG_SO,902517,473cf202-f863-4589-96ba-14769e5191be,chưa rõ
+D090,35,GOT(ASAT) IFCC,Ml,Hóa chất,mới,mới,SH.AST.THUOC_THU,970148,dcc1923d-2be5-401e-b0be-52987e15ebfa,đúng
+D091,40,Urea-UV,Ml,Hóa chất,mới,mới,SH.UREA.THUOC_THU,976437,eabd9c38-1de6-45a7-ba4d-4defb57ac9a1,đúng
+D092,18,Chủng chuẩn Escherichia coli ATCC,Bộ,Vật tư,mới,mới,ATCC.ECOLI,543598,4a5f473d-f967-410d-8e11-fa076e746bc1,đúng
+D093,46,Control N,ML,Hóa chất,cũ,cũ,SH-DTS.KIEM_CHUAN.DA_THONG_SO,757152,0ff43bcd-c165-4252-bba0-74b88f7f8be5,chưa rõ
+D094,32,CHOLESTEROL,Ml,Hóa chất,cũ,cũ,SH.CHOL.THUOC_THU,992270,1e1e7528-e6cf-4a97-b54b-b7d255a0f969,đúng
+D095,5,Đầu típ 100µL có lọc tiệt trùng,Hộp,Vật tư,cũ,không xác định,TIP-LOC.100,809044,7e4f9267-426e-4ac4-9b29-24cd7525b75e,chưa rõ
+D096,37,g-GT IFCC,Ml,Hóa chất,mới,mới,SH.GGT.THUOC_THU,788853,532829bd-608d-41ba-bd58-fe405a7cd878,chưa rõ
+D097,21,Chủng chuẩn Enterococcus faecalis ATCC,Bộ,Vật tư,cũ,không xác định,ATCC.EFAECALIS,580997,8b6abab1-46ca-427a-85d3-696c27d5e082,đúng
+D098,29,Dung dịch rửa,ml,Vật tư,cũ,cũ,HH-RUA.THUONG_XUYEN,899628,41263be5-d0da-4b61-b7c3-141064def311,đúng
+D099,27,Dung dịch pha loãng,ml,Vật tư,cũ,cũ,HH.PHA_LOANG,964790,d0a8d969-3e18-4db0-8e16-4c7937eb3606,đúng
+D100,14,Xe tiêm,Cái,Thiết bị,cũ,không xác định,XE-TIEM,836169,b7be06ab-6839-4d97-b61b-601d864739bd,đúng

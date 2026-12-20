@@ -1,0 +1,138 @@
+﻿truong,gia_tri_goc,hien_thi_cu,hien_thi_moi,so_dong_fact,nhan (đúng / sai / chưa rõ),ghi_chu_cham
+hãng,"MANI, INC. Takanezawa Factory; MANI HANOI CO., LTD. PHO YEN FACRORY - Nhật Bản/ Việt Nam","MANI, INC. Takanezawa Factory; MANI HANOI CO., LTD. PHO YEN FACRORY - Nhật Bản","MANI, INC. Takanezawa Factory; MANI HANOI CO., LTD. PHO YEN…",15,đúng,Hai nhà máy cùng hãng MANI; chấp nhận
+hãng,"Dialab Produktion und Vertrieb von chemisch-technischen Produkten und Laborinstrumenten Gesellschaft m.b.H. (tên viết tắt DIALAB hoặc DIALAB GmbH), Áo","Dialab Produktion und Vertrieb von chemisch-technischen Produkten und Laborinstrumenten Gesellschaft m.b.H. (tên viết tắt DIALAB hoặc DIALAB GmbH), Áo",Dialab Produktion und Vertrieb von chemisch-technischen…,549,đúng,Cắt đúng ranh giới từ; vẫn nhận ra Dialab
+hãng,"Quả lọc: Jafron Biomedical Co.,Ltd + Dây nối: Zhangjiagang Shagong Medical Technology Co.,Ltd","Quả lọc: Jafron Biomedical Co.,Ltd + Dây nối: Zhangjiagang Shagong Medical Technology Co.,Ltd","Quả lọc: Jafron Biomedical Co.,Ltd + Dây nối: Zhangjiagang…",14,sai,"Còn nhãn thành phần ""Quả lọc:"", ""Dây nối:""; hai hãng nối bằng ""+"" không được nhận là nhiều hãng"
+hãng,"Máy tạo nhịp 2 buồng tương thích MRI, Endurity Core: St. Jude Medical Operations (M) Sdn. Bhd.;
+Tendril STS: Abbott Medical;
+Introducer: Abbott Medical
+","Máy tạo nhịp 2 buồng tương thích MRI, Endurity Core: St. Jude Medical Operations (M) Sdn. Bhd.; Tendril STS: Abbott Medical; Introducer: Abbott Medical","Máy tạo nhịp 2 buồng tương thích MRI, Endurity Core: St.…",1,sai,Ô hãng chứa mô tả sản phẩm và nhiều hãng theo thành phần; hiển thị vẫn là mô tả
+hãng,"Flex Precision Plastics Solutions (Switzerland) AG, Switzerland / Balda Medical GmbH, Germany","Flex Precision Plastics Solutions (Switzerland) AG, Switzerland",Flex Precision Plastics Solutions (Switzerland) AG…,170,sai,"Hai hãng nối bằng ""/"" không được nhận là nhiều hãng; chỉ hiện hãng đầu"
+hãng,"Hãng/nước chủ sở hữu: WomanCare Global/USA Hãng/nước sản xuất: Pacific Hospital Supply Co., Ltd./Đài Loan","Hãng/nước chủ sở hữu: WomanCare Global/USA Hãng/nước sản xuất: Pacific Hospital Supply Co., Ltd./Đài Loan","Pacific Hospital Supply Co., Ltd./Đài Loan",3,đúng,"Lấy đúng hãng sản xuất; còn hậu tố ""/Đài Loan"""
+hãng,1. Medtronic Sofamor Danek Manufacturing 2. Medtronic Medical Costa Rica S.R.L.,1. Medtronic Sofamor Danek Manufacturing 2. Medtronic Medical Costa Rica S.R.L.,Nhiều hãng: Medtronic Sofamor Danek Manufacturing…,42,đúng,
+hãng,"Hãng sản xuất: Propper Mfg. Co., Inc.
+Hãng chủ sở hữu: 3M Company",PROPPER MFG,Propper Mfg,53,đúng,
+hãng,"Máy chính: Datex-Ohmeda, Inc (GE Healthcare)","Máy chính: Datex-Ohmeda, Inc (GE Healthcare)","Datex-Ohmeda, Inc (GE Healthcare)",2,đúng,
+hãng,"Warsaw Orthopedic, Inc. (also known as Medtronic Sofamor Danek Manufacturing)","Warsaw Orthopedic, Inc. (also known as Medtronic Sofamor Danek Manufacturing)","Warsaw Orthopedic, Inc. (also known as Medtronic Sofamor…",526,đúng,
+hãng,"""Becton Dickinson Hungary Kft., BD Biosciences, Hungary
+and
+BD Biosciences-Pharmigen (a unit of Becton, Dickinson and Company, BD Bioscienses), USA""","""Becton Dickinson Hungary Kft., BD Biosciences, Hungary and BD Biosciences-Pharmigen (a unit of Becton, Dickinson and Company, BD Bioscienses), USA""","Becton Dickinson Hungary Kft., BD Biosciences, Hungary",1,đúng,"Bỏ phần ""and BD Biosciences-Pharmingen""; cùng tập đoàn BD nên chấp nhận"
+hãng,FEG Textiltechnik Forschungs - und Entwicklungsgesellschaft mbH,FEG Textiltechnik Forschungs - und Entwicklungsgesellschaft mbH,FEG Textiltechnik Forschungs - und Entwicklungsgesellschaft…,115,đúng,
+hãng,"Số công bố: 220000836/PCBB-HCM
+HSX: Dimeda Instrumente GmbH",Số công bố: 220000836/PCBB-HCM HSX: Dimeda Instrumente GmbH,Dimeda Instrumente,1,đúng,"Bỏ được ""Số công bố"""
+hãng,- Hãng sản xuất bước 1: Plexus Manufacturing Sdn. Bhd. - Hãng sản xuất bước 2: Siemens Healthcare s.r.o.,- Hãng sản xuất bước 1: Plexus Manufacturing Sdn. Bhd. - Hãng sản xuất bước 2: Siemens Healthcare s.r.o.,Nhiều hãng: Plexus Manufacturing Sdn. Bhd. Hãng sản xuất…,3,sai,"Nhãn ""Hãng sản xuất bước 2"" còn sót trong mục thứ hai"
+hãng,"1. Warsaw Orthopedic, Inc. (also known as Medtronic Sofamor Danek Manufacturing) 
+2. Medtronic Medical Costa Rica S.R.L.","1. Warsaw Orthopedic, Inc. (also known as Medtronic Sofamor Danek Manufacturing) 2. Medtronic Medical Costa Rica S.R.L.","Nhiều hãng: Warsaw Orthopedic, Inc. (also known as…",73,đúng,
+hãng,"BD Biosciences-Pharmingen (a unit of Becton, Dickinson and Company, BD Biosciences)","BD Biosciences-Pharmingen (a unit of Becton, Dickinson and Company, BD Biosciences)","BD Biosciences-Pharmingen (a unit of Becton, Dickinson and…",8,đúng,
+hãng,"Xuất xứ: Pakistan
+Mua tại Việt Nam",Xuất xứ: Pakistan Mua tại Việt Nam,Pakistan Mua tại Việt Nam,7,sai,"Sau khi bỏ nhãn ""Xuất xứ:"" phần còn lại không phải tên hãng; nên là giá trị giữ chỗ"
+hãng,Hãng sản xuất: Surtex Instruments Ltd.; Kirwan Surgical Products LLC; Sutter Medizintechnik GmbH,Hãng sản xuất: Surtex Instruments Ltd.; Kirwan Surgical Products LLC; Sutter Medizintechnik GmbH,Surtex Instruments Ltd.; Kirwan Surgical Products LLC…,7,sai,"Ba hãng nối bằng "";"" không được nhận là nhiều hãng"
+hãng,máy chính: BTL Industries JSC,máy chính: BTL Industries JSC,BTL Industries JSC,36,đúng,
+hãng,Xuất xứ: Việt Nam,Xuất xứ: Việt Nam,Việt Nam,100,sai,"Chỉ còn tên nước ""Việt Nam"", hiển thị như một hãng; trước đây còn chữ ""Xuất xứ:"" nên người xem còn hiểu"
+model,"ONYXNG200xxX (xx: 08, 12, 15, 18, 22, 26, 30) ONYXNG225xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG250xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG275xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG300xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG350xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG400xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG450xxX (xx: 12, 15, 18, 22, 26, 30) ONYXNG500xxX (xx: 12, 15, 18, 22, 26, 30)","ONYXNG200xxX (xx: 08, 12, 15, 18, 22, 26, 30) ONYXNG225xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG250xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG275xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG300xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG350xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG400xxX (xx: 08, 12, 15, 18, 22, 26, 30, 34, 38) ONYXNG450xxX (xx: 12, 15, 18, 22, 26, 30) ONYXNG500xxX (xx: 12, 15, 18, 22, 26, 30)",ONYXNG200xxX (xx: 08 (+15 mã),2,sai,"Tách mã cắt giữa ngoặc: ""(xx: 08"" bị hở ngoặc"
+model,BPPC35080300020; BPPC35080400020; BPPC35080500020; BPPC35080600020; BPPC35080700020; BPPC35080800020; BPPC35080900020; BPPC35080100020; BPPC35080120020; BPPC35080300040; BPPC35080400040; BPPC35080500040; BPPC35080600040; BPPC35080700040; BPPC35080800040; BPPC35080900040; BPPC35080100040; BPPC35080120040; BPPC35080300060; BPPC35080400060; BPPC35080500060; BPPC35080600060; BPPC35080700060; BPPC35080800060; BPPC35080900060; BPPC35080100060; BPPC35080120060; BPPC35080300080; BPPC35080400080; BPPC35080500080; BPPC35080600080; BPPC35080700080; BPPC35080800080; BPPC35080900080; BPPC35080300120; BPPC35080400120; BPPC35080500120; BPPC35080600120; BPPC35080700120; BPPC35080300150; BPPC35080400150; BPPC35080500150; BPPC35080600150; BPPC35080300200; BPPC35080400200; BPPC35080500200; BPPC35080600200 BPPC35140300020; BPPC35140400020; BPPC35140500020; BPPC35140600020; BPPC35140700020; BPPC35140800020; BPPC35140900020; BPPC35140100020; BPPC35140120020; BPPC35140300040; BPPC35140400040; BPPC35140500040; BPPC35140600040; BPPC35140700040; BPPC35140800040; BPPC35140900040; BPPC35140100040; BPPC35140120040; BPPC35140300060; BPPC35140400060; BPPC35140500060; BPPC35140600060; BPPC35140700060; BPPC35140800060; BPPC35140900060; BPPC35140100060; BPPC35140120060; BPPC35140300080; BPPC35140400080; BPPC35140500080; BPPC35140600080; BPPC35140700080; BPPC35140800080; BPPC35140900080; BPPC35140300120; BPPC35140400120; BPPC35140500120; BPPC35140600120; BPPC35140700120; BPPC35140300150; BPPC35140400150; BPPC35140500150; BPPC35140600150; BPPC35140300200; BPPC35140400200; BPPC35140500200; BPPC35140600200. BPPC35200600020; BPPC35200700020; BPPC35200800020; BPPC35200900020; BPPC35200100020; BPPC35200120020.,BPPC35080300020; BPPC35080400020; BPPC35080500020; BPPC35080600020; BPPC35080700020; BPPC35080800020; BPPC35080900020; BPPC35080100020; BPPC35080120020; BPPC35080300040; BPPC35080400040; BPPC35080500040; BPPC35080600040; BPPC35080700040; BPPC35080800040; BPPC35080900040; BPPC35080100040; BPPC35080120040; BPPC35080300060; BPPC35080400060; BPPC35080500060; BPPC35080600060; BPPC35080700060; BPPC35080800060; BPPC35080900060; BPPC35080100060; BPPC35080120060; BPPC35080300080; BPPC35080400080; BPPC35080500080; BPPC35080600080; BPPC35080700080; BPPC35080800080; BPPC35080900080; BPPC35080300120; BPPC35080400120; BPPC35080500120; BPPC35080600120; BPPC35080700120; BPPC35080300150; BPPC35080400150; BPPC35080500150; BPPC35080600150; BPPC35080300200; BPPC35080400200; BPPC35080500200; BPPC35080600200 BPPC35140300020; BPPC35140400020; BPPC35140500020; BPPC35140600020; BPPC35140700020; BPPC35140800020; BPPC35140900020; BPPC35140100020; BPPC35140120020; BPPC35140300040; BPPC35140400040; BPPC35140500040; BPPC35140600040; BPPC35140700040; BPPC35140800040; BPPC35140900040; BPPC35140100040; BPPC35140120040; BPPC35140300060; BPPC35140400060; BPPC35140500060; BPPC35140600060; BPPC35140700060; BPPC35140800060; BPPC35140900060; BPPC35140100060; BPPC35140120060; BPPC35140300080; BPPC35140400080; BPPC35140500080; BPPC35140600080; BPPC35140700080; BPPC35140800080; BPPC35140900080; BPPC35140300120; BPPC35140400120; BPPC35140500120; BPPC35140600120; BPPC35140700120; BPPC35140300150; BPPC35140400150; BPPC35140500150; BPPC35140600150; BPPC35140300200; BPPC35140400200; BPPC35140500200; BPPC35140600200. BPPC35200600020; BPPC35200700020; BPPC35200800020; BPPC35200900020; BPPC35200100020; BPPC35200120020.,BPPC35080300020 (+97 mã),1,đúng,
+model,"5133xxxxx
+51337xxxx
+513356xxx
+41200xxxx
+511801xxx","5133xxxxx
+51337xxxx
+513356xxx
+41200xxxx
+511801xxx",5133xxxxx (+4 mã),4,đúng,
+model,EasyLyte/EasyStat/EasyBloodGas/EasyElectrolytes Daily Rinse/Cleaning Solution Kit /2118,EasyLyte/EasyStat/EasyBloodGas/EasyElectrolytes Daily Rinse/Cleaning Solution Kit /2118,EasyLyte/EasyStat/EasyBloodGas…,21,đúng,
+model,EC010606RC; EC010608RC; EC010610RC; EC010612RC; EC010614RC; EC010616RC; EC010618RC; EC010620RC; EC010622RC; EC010624RC ; EC010626RC,EC010606RC; EC010608RC; EC010610RC; EC010612RC; EC010614RC; EC010616RC; EC010618RC; EC010620RC; EC010622RC; EC010624RC ; EC010626RC,EC010606RC (+10 mã),4,đúng,
+model,IQ 197-2207; IQ 197-2208; IQ 197-2209; IQ 197-2210; IQ 197-2211; IQ 197-2212; IQ 197-2213; IQ 197-2607; IQ 197-2608; IQ 197-2609; IQ 197-2610; IQ 197-2611; IQ 197-2612; IQ 197-2613; IQ 197-2807; IQ 197-2808; IQ 197-2809; IQ 197-2810; IQ 197-2811; IQ 197-2812; IQ 197-2813; IQ 197-3007; IQ 197-3008; IQ 197-3009; IQ 197-3010; IQ 197-3011; IQ 197- 3012; IQ 197-3013; IQ 197-2206; IQ 197-2214; IQ 197-2606; IQ 197-2614; IQ 197-2806; IQ 197-2814; IQ 197-3006; IQ 197-3014; IQ 197-3206; IQ 197-3207; IQ 197-3208; IQ 197-3209; IQ 197-3210; IQ 197-3211; IQ 197-3212; IQ 197-3213; IQ 197-3214; IQ 197-3406; IQ 197-3407; IQ 197-3408; IQ 197-3409; IQ 197-3410; IQ 197-3411; IQ 197-3412; IQ 197-3413; IQ 197-3414,IQ 197-2207; IQ 197-2208; IQ 197-2209; IQ 197-2210; IQ 197-2211; IQ 197-2212; IQ 197-2213; IQ 197-2607; IQ 197-2608; IQ 197-2609; IQ 197-2610; IQ 197-2611; IQ 197-2612; IQ 197-2613; IQ 197-2807; IQ 197-2808; IQ 197-2809; IQ 197-2810; IQ 197-2811; IQ 197-2812; IQ 197-2813; IQ 197-3007; IQ 197-3008; IQ 197-3009; IQ 197-3010; IQ 197-3011; IQ 197- 3012; IQ 197-3013; IQ 197-2206; IQ 197-2214; IQ 197-2606; IQ 197-2614; IQ 197-2806; IQ 197-2814; IQ 197-3006; IQ 197-3014; IQ 197-3206; IQ 197-3207; IQ 197-3208; IQ 197-3209; IQ 197-3210; IQ 197-3211; IQ 197-3212; IQ 197-3213; IQ 197-3214; IQ 197-3406; IQ 197-3407; IQ 197-3408; IQ 197-3409; IQ 197-3410; IQ 197-3411; IQ 197-3412; IQ 197-3413; IQ 197-3414,IQ 197-2207 (+53 mã),3,đúng,
+model,1042; 1292; 1218,1042; 1292; 1218,1042 (+2 mã),2,đúng,
+model,"104-004-040-006; 104-004-040-008; 
+104-004-040-010; 104-004-040-012; 
+104-004-040-014; 104-004-040-016; 
+104-004-040-018; 104-004-040-020; 
+104-004-040-022; 104-004-040-024; 
+104-004-040-026; 104-004-040-028; 
+104-004-040-030; 104-004-040-032; 
+104-004-040-034; 104-004-040-036; 
+104-004-040-038; 104-004-040-040; 
+104-004-040-045; 104-004-040-050; 
+104-004-040-055; 104-004-040-060","104-004-040-006; 104-004-040-008; 
+104-004-040-010; 104-004-040-012; 
+104-004-040-014; 104-004-040-016; 
+104-004-040-018; 104-004-040-020; 
+104-004-040-022; 104-004-040-024; 
+104-004-040-026; 104-004-040-028; 
+104-004-040-030; 104-004-040-032; 
+104-004-040-034; 104-004-040-036; 
+104-004-040-038; 104-004-040-040; 
+104-004-040-045; 104-004-040-050; 
+104-004-040-055; 104-004-040-060",104-004-040-006 (+21 mã),2,đúng,
+model,"8847030; 8847035;
+8847040; 8847045;
+8847050; 8847055;
+8847060; 8847065;
+8847070; 8847075;
+8847080; 8847085;
+8847090; 8847095;
+8847100; 8847110;
+8847120; 8847130;
+8847140; 8847150;
+8847160","8847030; 8847035;
+8847040; 8847045;
+8847050; 8847055;
+8847060; 8847065;
+8847070; 8847075;
+8847080; 8847085;
+8847090; 8847095;
+8847100; 8847110;
+8847120; 8847130;
+8847140; 8847150;
+8847160",8847030 (+20 mã),2,đúng,
+model,5584-13; 5584-23; 5584-33; 5576-A3; 5576-13; 5576-B3; 5576-23; 5576-33; 5576-43; 7717-20; 5583-13; 7715-A0; 5575-A3; 5575-B3; 5575-C3; 7715-D0; 5575-D3; 5585-13; 5585-23; 5586-B3; 5586-23; 5578-13; 5578-23; 5578-33; 7718-C0; 7718-B0; 7718-A0; 7749-A0; 7749-40; 5577-13; 5577-23; 5577-33; 5577-43; 5577-53; 7723-10; 7748-A0; 7720-80; 7541-13,5584-13; 5584-23; 5584-33; 5576-A3; 5576-13; 5576-B3; 5576-23; 5576-33; 5576-43; 7717-20; 5583-13; 7715-A0; 5575-A3; 5575-B3; 5575-C3; 7715-D0; 5575-D3; 5585-13; 5585-23; 5586-B3; 5586-23; 5578-13; 5578-23; 5578-33; 7718-C0; 7718-B0; 7718-A0; 7749-A0; 7749-40; 5577-13; 5577-23; 5577-33; 5577-43; 5577-53; 7723-10; 7748-A0; 7720-80; 7541-13,5584-13 (+37 mã),1,đúng,
+model,01-8010; 01-8050; 01-9204; 01-9288,01-8010; 01-8050; 01-9204; 01-9288,01-8010 (+3 mã),1,đúng,
+model,"PBD-1033-0703;
+PBD-1033-0704;
+PBD-1033-0705;
+PBD-1033-0706;
+PBD-1033-0707;
+PBD-1033-0708;
+PBD-1033-0709;
+PBD-1033-0710;
+PBD-1033-0712;
+PBD-1033-0715","PBD-1033-0703;
+PBD-1033-0704;
+PBD-1033-0705;
+PBD-1033-0706;
+PBD-1033-0707;
+PBD-1033-0708;
+PBD-1033-0709;
+PBD-1033-0710;
+PBD-1033-0712;
+PBD-1033-0715",PBD-1033-0703 (+9 mã),2,đúng,
+model,"""019-001; 019-002; 019-003; 019-004; 019-005; 019-006; 019-007; 019-008; 019-009""","""019-001; 019-002; 019-003; 019-004; 019-005; 019-006; 019-007; 019-008; 019-009""",019-001 (+8 mã),1,đúng,
+model,"44401-BA03/
+44401-BA13","44401-BA03/
+44401-BA13",44401-BA03/ (+1 mã),1,đúng,"Còn dấu ""/"" thừa cuối mã đầu"
+model,Nylon 3/0; 4/0,Nylon 3/0; 4/0,Nylon 3/0 (+1 mã),1,đúng,"""4/0"" là cỡ chỉ chứ không phải mã, nhưng hiển thị vẫn đúng ý"
+model,"HG255SF, HG255AF, HG255JF, HGST255SF, HGST255AF, HGST255JF, HGS0325SF, HGS0325AF, HGS0325JF, HG325SF, HG325AF, HG325JF, HGST325SF, HGST325AF, HGST325JF, HGS0355SF, HGS0355AF, HGS0355JF, HG355SF, HG355AF, HG355JF, HGST355SF, HGST355AF, HGST355JF, HGSS355SF, HGSS355AF, HGSS355JF, HGSS385SF, HGSS385AF, HGSS385JF, HG385SF, HG385AF, HG385JF, HGST385SF, HGST385AF, HGST385JF","HG255SF, HG255AF, HG255JF, HGST255SF, HGST255AF, HGST255JF, HGS0325SF, HGS0325AF, HGS0325JF, HG325SF, HG325AF, HG325JF, HGST325SF, HGST325AF, HGST325JF, HGS0355SF, HGS0355AF, HGS0355JF, HG355SF, HG355AF, HG355JF, HGST355SF, HGST355AF, HGST355JF, HGSS355SF, HGSS355AF, HGSS355JF, HGSS385SF, HGSS385AF, HGSS385JF, HG385SF, HG385AF, HG385JF, HGST385SF, HGST385AF, HGST385JF",HG255SF (+35 mã),2,đúng,
+model,Chủng loại: Daclon Nylon,Chủng loại: Daclon Nylon,Daclon Nylon,3,đúng,
+model,Mã hiệu: 17470/70 Model: QC Solution,Mã hiệu: 17470/70 Model: QC Solution,"17470/70, QC Solution",1,đúng,
+model,105-5091-150; 105-5092-150,105-5091-150; 105-5092-150,105-5091-150 (+1 mã),62,đúng,
+model,50035xx (xx= 10; 12; 14; 16; 18; 20; 22; 24; 26; 28; 30; 32; 34; 36; 38; 40; 42; 44; 46; 48; 50; 55; 60; 65; 70; 75; 80; 85; 90),50035xx (xx= 10; 12; 14; 16; 18; 20; 22; 24; 26; 28; 30; 32; 34; 36; 38; 40; 42; 44; 46; 48; 50; 55; 60; 65; 70; 75; 80; 85; 90),50035xx (xx= 10 (+28 mã),32,sai,"Tách mã cắt giữa ngoặc: ""(xx= 10"" bị hở ngoặc"
+tên,Băng chỉ thị nhiệt,Băng chỉ thị nhiệt,Băng chỉ thị nhiệt,2,đúng,
+tên,Chất hiệu chuẩn xét nghiệm N-MID Osteocalcin sử dụng trên máy xét nghiệm miễn dịch điện hóa phát quang cobas e601,Chất hiệu chuẩn xét nghiệm N-MID Osteocalcin sử dụng trên máy xét nghiệm miễn dịch điện hóa phát quang cobas e601,Chất hiệu chuẩn xét nghiệm N-MID Osteocalcin sử dụng trên máy xét nghiệm miễn dịch điện hóa phát…,2,đúng,
+tên,"Catheter tĩnh mạch trung tâm 3 đường, bằng polyurethane, phủ chất kháng khuẩn polyhexanide, 7Fr, dài 18-20cm","Catheter tĩnh mạch trung tâm 3 đường, bằng polyurethane, phủ chất kháng khuẩn polyhexanide, 7Fr, dài 18-20cm","Catheter tĩnh mạch trung tâm 3 đường, bằng polyurethane, phủ chất kháng khuẩn polyhexanide, 7Fr…",20,đúng,
+tên,Chỉ Nilon 3/0 + Kim (tam giác),"Chỉ không tan tổng hợp Nylon số 3/0, kim tam giác, dài 20mm","Chỉ không tan tổng hợp Nylon số 3/0, kim tam giác, dài 20mm",21,đúng,
+tên,"Bộ xét nghiệm bán định lượng DNA của 15 vi khuẩn và định tính DNA/RNA của 3 vi khuẩn, 9 vi rút, 7 gen kháng thuốc","Bộ xét nghiệm bán định lượng DNA của 15 vi khuẩn và định tính DNA/RNA của 3 vi khuẩn, 9 vi rút, 7 gen kháng thuốc","Bộ xét nghiệm bán định lượng DNA của 15 vi khuẩn và định tính DNA/RNA của 3 vi khuẩn, 9 vi rút, 7…",18,đúng,
+tên,Chỉ thị hóa học 03 thông số kiểm soát tiệt trùng bằng hơi nước,Chỉ thị hóa học 03 thông số kiểm soát tiệt trùng bằng hơi nước,Chỉ thị hóa học 03 thông số kiểm soát tiệt trùng bằng hơi nước,1,đúng,
+tên,"Chất kiểm chứng cho các xét nghiệm miễn dịch mức 1 (có giá trị cho cả các xét nghiệm chỉ tố khối u và TgAb, TPO Ab)","Chất kiểm chứng cho các xét nghiệm miễn dịch mức 1 (có giá trị cho cả các xét nghiệm chỉ tố khối u và TgAb, TPO Ab)",Chất kiểm chứng cho các xét nghiệm miễn dịch mức 1 (có giá trị cho cả các xét nghiệm chỉ tố khối u…,50,đúng,
+tên,"Gạc PTOB 30x40x6 lớp CQ, TT","Gạc PTOB 30x40x6 lớp CQ, TT","Gạc PTOB 30x40x6 lớp CQ, TT",6,đúng,
+tên,"Máy ly tâm lạnh đa năng kèm theo rotor cho ống máu, 15ml, 50ml","Máy ly tâm lạnh đa năng kèm theo rotor cho ống máu, 15ml, 50ml","Máy ly tâm lạnh đa năng kèm theo rotor cho ống máu, 15ml, 50ml",1,đúng,
+tên,Ống thông chẩn đoán tạng có phủ lớp ái nước đường kính 1.1mm,"Ống thông chụp chẩn đoán tạng có cấu tạo 3 lớp, đường kính 5Fr (đường kính trong 1.10mm), chiều dài 70cm, 100cm.","Ống thông chụp chẩn đoán tạng có cấu tạo 3 lớp, đường kính 5Fr (đường kính trong 1.10mm), chiều dài…",39,đúng,
+tên,"Hóa chất đánh dấu các tế bào có nhân trong các mẫu máu đã được pha loãng và ly giải để xác định số lượng bạch cầu, số lượng tế bào hồng cầu có nhân và số lượng bạch cầu ái kiềm trong máu","Hóa chất đánh dấu các tế bào có nhân trong các mẫu máu đã được pha loãng và ly giải để xác định số lượng bạch cầu, số lượng tế bào hồng cầu có nhân và số lượng bạch cầu ái kiềm trong máu",Hóa chất đánh dấu các tế bào có nhân trong các mẫu máu đã được pha loãng và ly giải để xác định số…,2,đúng,
+tên,"Chỉ khâu không tiêu, đơn sợi, bằng Polypropylene + Polyethylene, số 3-0, dài ≥ 90 cm, 2 kim, dài 26 mm, 1/2 C ","Chỉ khâu không tiêu, đơn sợi, bằng Polypropylene + Polyethylene, số 3-0, dài ≥ 90 cm, 2 kim, dài 26 mm, 1/2 C","Chỉ khâu không tiêu, đơn sợi, bằng Polypropylene + Polyethylene, số 3-0, dài ≥ 90 cm, 2 kim, dài 26…",1,đúng,
+tên,Bóng nong áp lực thường với đường kính 1.25mm - 4.0mm,Bóng nong áp lực thường với đường kính 1.25mm - 4.0mm,Bóng nong áp lực thường với đường kính 1.25mm - 4.0mm,7,đúng,
+tên,Hóa chất xét nghiệm LDL-Cholesterol,Hóa chất xét nghiệm LDL-Cholesterol,Hóa chất xét nghiệm LDL-Cholesterol,4,đúng,
+tên,"Bộ dây điện cực tạo nhịp cho Máy tạo nhịp tim loại 2 buồng có đáp ứng tần số, tương thích MRI toàn thân","Bộ dây điện cực tạo nhịp cho Máy tạo nhịp tim loại 2 buồng có đáp ứng tần số, tương thích MRI toàn thân","Bộ dây điện cực tạo nhịp cho Máy tạo nhịp tim loại 2 buồng có đáp ứng tần số, tương thích MRI toàn…",5,đúng,
+tên,Lưỡi cắt đốt bằng sóng cao tần Plasma dùng bên ngoài ống tủy sống trong phẫu thuật nội soi cột sống 2 cổng,Lưỡi cắt đốt bằng sóng cao tần Plasma dùng bên ngoài ống tủy sống trong phẫu thuật nội soi cột sống 2 cổng,Lưỡi cắt đốt bằng sóng cao tần Plasma dùng bên ngoài ống tủy sống trong phẫu thuật nội soi cột sống…,26,đúng,
+tên,Bộ máy tạo nhip 3 buồng,"Bộ máy tái đồng bộ tim tạo nhịp 3 buồng không khử rung CRT-P, tương thích MRI toàn thân 3 Tesla, 16 kiểu tạo nhịp thất trái, phụ kiện chuẩn","Bộ máy tái đồng bộ tim tạo nhịp 3 buồng không khử rung CRT-P, tương thích MRI toàn thân 3 Tesla, 16…",15,đúng,
+tên,Hoá chất nhuộm hóa mô miễn dịch kháng thể Mammaglobin trong tiêu bản mô trên thiết bị tự động,Hoá chất nhuộm hóa mô miễn dịch kháng thể Mammaglobin trong tiêu bản mô trên thiết bị tự động,Hoá chất nhuộm hóa mô miễn dịch kháng thể Mammaglobin trong tiêu bản mô trên thiết bị tự động,2,đúng,
+tên,"Chỉ Polyglactin 910, số 6/0 tiêu chậm","Chỉ Polyglactin 910, số 6/0 tiêu chậm","Chỉ Polyglactin 910, số 6/0 tiêu chậm",9,đúng,
+tên,Bộ chất thử định lượng DNA HBV đóng gói tương thích để thực hiện xét nghiệm trên thiết bị tự động,Bộ chất thử định lượng DNA HBV đóng gói tương thích để thực hiện xét nghiệm trên thiết bị tự động,Bộ chất thử định lượng DNA HBV đóng gói tương thích để thực hiện xét nghiệm trên thiết bị tự động,2,đúng,

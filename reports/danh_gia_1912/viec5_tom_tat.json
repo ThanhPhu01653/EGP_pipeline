@@ -1,0 +1,71 @@
+{
+ "kiem_tai_hien_co_gia_gold": {
+  "tong": 1041138,
+  "khop": 1041138
+ },
+ "so_cap_co_dong_kiem": 388,
+ "so_cap_tu_10_dong_kiem": 293,
+ "trung_vi_ty_le_trong_theo_cap_tu_10_dong": 0.4452296819787986,
+ "tat_ca": {
+  "so_dong": 81022,
+  "trong": 0.4621213991261633,
+  "wilson_95": [
+   0.4586903313280139,
+   0.46555605859544175
+  ],
+  "bootstrap_cap_95": [
+   0.45293252961255026,
+   0.47113649622399706
+  ]
+ },
+ "trong_mau": {
+  "so_mat_hang_co_cap": 50,
+  "so_mat_hang_co_dong_kiem": 43,
+  "so_dong_kiem_gop": 9943,
+  "he_thong": {
+   "nhom": "trong_mau",
+   "so_dong": 9943,
+   "trong_p25_p75": 0.4642462033591471,
+   "duoi_p25": 0.23413456703208288,
+   "tren_p75": 0.30161922960876997,
+   "mdape_trung_vi": 0.41684161418241195,
+   "mdape_lan_gan_nhat": 0.5761033730491694
+  },
+  "gia_bao_trong_Tcuoi": [
+   16,
+   45
+  ],
+  "tu_khoa_gop": {
+   "so_mat_hang": 33,
+   "trong": 0.2294,
+   "mdape_trung_vi_cac_mat_hang": 7.317417645604514,
+   "he_thong_cung_mat_hang_trong": 0.4740542040514291,
+   "he_thong_mdape_cung_mat_hang": 0.3832714285714286
+  }
+ },
+ "ngoai_mau": {
+  "so_mat_hang_co_cap": 12,
+  "so_mat_hang_co_dong_kiem": 11,
+  "so_dong_kiem_gop": 3897,
+  "he_thong": {
+   "nhom": "ngoai_mau",
+   "so_dong": 3897,
+   "trong_p25_p75": 0.4775468308955607,
+   "duoi_p25": 0.2766230433666923,
+   "tren_p75": 0.24583012573774699,
+   "mdape_trung_vi": 0.23170731707317074,
+   "mdape_lan_gan_nhat": 0.29793510324483774
+  },
+  "gia_bao_trong_Tcuoi": [
+   1,
+   11
+  ],
+  "tu_khoa_gop": {
+   "so_mat_hang": 2,
+   "trong": 0.28776978417266186,
+   "mdape_trung_vi_cac_mat_hang": 0.5691277715905639,
+   "he_thong_cung_mat_hang_trong": 0.5947242206235012,
+   "he_thong_mdape_cung_mat_hang": 0.2746023053251969
+  }
+ }
+}

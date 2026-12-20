@@ -1,0 +1,167 @@
+{
+ "bo_de": "reports/danh_gia_1912/bo_de_50_ngoai_mau.xlsx",
+ "ten": "ngoai_mau",
+ "moc": "2026-12-11",
+ "tong_hop": {
+  "tat_ca": {
+   "B": {
+    "so_mat_hang": 50,
+    "ch1a_gia_tang_loai_hang": 0.22,
+    "ch1b_xuong_tang_san_pham": 0.22,
+    "ch2a_mat_hang_co_gia": 0.4,
+    "ch2b_ti_le_thanh_tien": 0.3187977002614562,
+    "ch2b_chi_tang_loai_hang": 0.18134269822013577,
+    "cung_don_vi_tb": 1.0,
+    "p75_p25_trung_vi": 1.7335714285714285,
+    "n_ratio": 11,
+    "nhan:Trong khoảng P25–P75": 4,
+    "nhan:Ngoài khoảng P25–P75": 15,
+    "nhan:Nghi sai số/đơn vị (≥ 10× hoặc ≤ 0,1× trung vị)": 1,
+    "nhan:Dưới 3 kết quả": 30
+   },
+   "A": {
+    "so_mat_hang": 50,
+    "ch1a_gia_tang_loai_hang": 0.5,
+    "ch1b_xuong_tang_san_pham": 0.24,
+    "ch2a_mat_hang_co_gia": 0.5,
+    "ch2b_ti_le_thanh_tien": 0.6395288240976593,
+    "ch2b_chi_tang_loai_hang": 0.6395288240976593,
+    "cung_don_vi_tb": 0.33867479077962515,
+    "p75_p25_trung_vi": 11.636414440183682,
+    "n_ratio": 25,
+    "nhan:Trong khoảng P25–P75": 6,
+    "nhan:Ngoài khoảng P25–P75": 9,
+    "nhan:Nghi sai số/đơn vị (≥ 10× hoặc ≤ 0,1× trung vị)": 10,
+    "nhan:Dưới 3 kết quả": 25
+   }
+  },
+  "nhom:Hóa chất": {
+   "B": {
+    "so_mat_hang": 17,
+    "ch1a_gia_tang_loai_hang": 0.47058823529411764,
+    "ch1b_xuong_tang_san_pham": 0.47058823529411764,
+    "ch2a_mat_hang_co_gia": 0.5882352941176471,
+    "ch2b_ti_le_thanh_tien": 0.9484233272911045,
+    "ch2b_chi_tang_loai_hang": 0.603290941647061,
+    "cung_don_vi_tb": 1.0,
+    "p75_p25_trung_vi": 1.846926163738148,
+    "n_ratio": 8,
+    "nhan:Trong khoảng P25–P75": 0,
+    "nhan:Ngoài khoảng P25–P75": 10,
+    "nhan:Nghi sai số/đơn vị (≥ 10× hoặc ≤ 0,1× trung vị)": 0,
+    "nhan:Dưới 3 kết quả": 7
+   },
+   "A": {
+    "so_mat_hang": 17,
+    "ch1a_gia_tang_loai_hang": 0.29411764705882354,
+    "ch1b_xuong_tang_san_pham": 0.11764705882352941,
+    "ch2a_mat_hang_co_gia": 0.29411764705882354,
+    "ch2b_ti_le_thanh_tien": 0.6281157862366578,
+    "ch2b_chi_tang_loai_hang": 0.6281157862366578,
+    "cung_don_vi_tb": 0.8154545454545457,
+    "p75_p25_trung_vi": 2.869565217391304,
+    "n_ratio": 5,
+    "nhan:Trong khoảng P25–P75": 0,
+    "nhan:Ngoài khoảng P25–P75": 4,
+    "nhan:Nghi sai số/đơn vị (≥ 10× hoặc ≤ 0,1× trung vị)": 1,
+    "nhan:Dưới 3 kết quả": 12
+   }
+  },
+  "nhom:Vật tư": {
+   "B": {
+    "so_mat_hang": 13,
+    "ch1a_gia_tang_loai_hang": 0.23076923076923078,
+    "ch1b_xuong_tang_san_pham": 0.23076923076923078,
+    "ch2a_mat_hang_co_gia": 0.6153846153846154,
+    "ch2b_ti_le_thanh_tien": 0.898899848329079,
+    "ch2b_chi_tang_loai_hang": 0.7183907343921632,
+    "cung_don_vi_tb": 1.0,
+    "p75_p25_trung_vi": 1.7335714285714285,
+    "n_ratio": 3,
+    "nhan:Trong khoảng P25–P75": 2,
+    "nhan:Ngoài khoảng P25–P75": 5,
+    "nhan:Nghi sai số/đơn vị (≥ 10× hoặc ≤ 0,1× trung vị)": 1,
+    "nhan:Dưới 3 kết quả": 5
+   },
+   "A": {
+    "so_mat_hang": 13,
+    "ch1a_gia_tang_loai_hang": 0.46153846153846156,
+    "ch1b_xuong_tang_san_pham": 0.07692307692307693,
+    "ch2a_mat_hang_co_gia": 0.46153846153846156,
+    "ch2b_ti_le_thanh_tien": 0.22167135100481986,
+    "ch2b_chi_tang_loai_hang": 0.22167135100481986,
+    "cung_don_vi_tb": 0.41881694255111973,
+    "p75_p25_trung_vi": 119.85544699432596,
+    "n_ratio": 6,
+    "nhan:Trong khoảng P25–P75": 1,
+    "nhan:Ngoài khoảng P25–P75": 0,
+    "nhan:Nghi sai số/đơn vị (≥ 10× hoặc ≤ 0,1× trung vị)": 5,
+    "nhan:Dưới 3 kết quả": 7
+   }
+  },
+  "nhom:Thiết bị": {
+   "B": {
+    "so_mat_hang": 20,
+    "ch1a_gia_tang_loai_hang": 0.0,
+    "ch1b_xuong_tang_san_pham": 0.0,
+    "ch2a_mat_hang_co_gia": 0.1,
+    "ch2b_ti_le_thanh_tien": 0.06102387355876052,
+    "ch2b_chi_tang_loai_hang": 0.0,
+    "cung_don_vi_tb": null,
+    "p75_p25_trung_vi": null,
+    "n_ratio": 0,
+    "nhan:Trong khoảng P25–P75": 2,
+    "nhan:Ngoài khoảng P25–P75": 0,
+    "nhan:Nghi sai số/đơn vị (≥ 10× hoặc ≤ 0,1× trung vị)": 0,
+    "nhan:Dưới 3 kết quả": 18
+   },
+   "A": {
+    "so_mat_hang": 20,
+    "ch1a_gia_tang_loai_hang": 0.7,
+    "ch1b_xuong_tang_san_pham": 0.45,
+    "ch2a_mat_hang_co_gia": 0.7,
+    "ch2b_ti_le_thanh_tien": 0.6678078933346865,
+    "ch2b_chi_tang_loai_hang": 0.6678078933346865,
+    "cung_don_vi_tb": 0.13404967049365585,
+    "p75_p25_trung_vi": 12.625975191087754,
+    "n_ratio": 14,
+    "nhan:Trong khoảng P25–P75": 5,
+    "nhan:Ngoài khoảng P25–P75": 5,
+    "nhan:Nghi sai số/đơn vị (≥ 10× hoặc ≤ 0,1× trung vị)": 4,
+    "nhan:Dưới 3 kết quả": 6
+   }
+  },
+  "cu_moi:ngoai_mau": {
+   "B": {
+    "so_mat_hang": 50,
+    "ch1a_gia_tang_loai_hang": 0.22,
+    "ch1b_xuong_tang_san_pham": 0.22,
+    "ch2a_mat_hang_co_gia": 0.4,
+    "ch2b_ti_le_thanh_tien": 0.3187977002614562,
+    "ch2b_chi_tang_loai_hang": 0.18134269822013577,
+    "cung_don_vi_tb": 1.0,
+    "p75_p25_trung_vi": 1.7335714285714285,
+    "n_ratio": 11,
+    "nhan:Trong khoảng P25–P75": 4,
+    "nhan:Ngoài khoảng P25–P75": 15,
+    "nhan:Nghi sai số/đơn vị (≥ 10× hoặc ≤ 0,1× trung vị)": 1,
+    "nhan:Dưới 3 kết quả": 30
+   },
+   "A": {
+    "so_mat_hang": 50,
+    "ch1a_gia_tang_loai_hang": 0.5,
+    "ch1b_xuong_tang_san_pham": 0.24,
+    "ch2a_mat_hang_co_gia": 0.5,
+    "ch2b_ti_le_thanh_tien": 0.6395288240976593,
+    "ch2b_chi_tang_loai_hang": 0.6395288240976593,
+    "cung_don_vi_tb": 0.33867479077962515,
+    "p75_p25_trung_vi": 11.636414440183682,
+    "n_ratio": 25,
+    "nhan:Trong khoảng P25–P75": 6,
+    "nhan:Ngoài khoảng P25–P75": 9,
+    "nhan:Nghi sai số/đơn vị (≥ 10× hoặc ≤ 0,1× trung vị)": 10,
+    "nhan:Dưới 3 kết quả": 25
+   }
+  }
+ }
+}

@@ -1,0 +1,21 @@
+﻿stt_bo_de_20,stt_vidu,ten,ma_moi,ma_kiem_thu_20,don_vi_goc_moi,don_vi_goc_kiem_thu_20,khop_qua_moi,khop_qua_kiem_thu_20,ket_luan
+15,12,Giường bệnh nhân,GIUONG-BN,GIUONG-BN,cái,cái,ten,ten,giống
+16,13,Tủ đầu giường,TU-DAUGIUONG,TU-DAUGIUONG,cái,cái,ten,ten,giống
+17,14,Xe tiêm,XE-TIEM,XE-TIEM,cái,cái,ten,ten,giống
+18,15,Xe đẩy bệnh nhân nằm,XE-DAY.NAM,XE-DAY.NAM,cái,cái,ten,ten,giống
+14,18,Chủng chuẩn Escherichia coli ATCC,ATCC.ECOLI,ATCC.ECOLI,bộ,bộ,ten,ten,giống
+9,23,Găng tay không tiệt trùng,GT.KHAM,GT.KHAM,hộp,hộp,ten,ten,giống
+10,24,Khẩu trang N95,KT.N95,KT.N95,cái,cái,ten,ten,giống
+11,25,Ống falcon,FALCON,FALCON,cái,cái,ten,ten,giống
+12,27,Dung dịch pha loãng,HH.PHA_LOANG,HH.PHA_LOANG,ml,ml,ten+mo_ta,ten+mo_ta,giống
+13,29,Dung dịch rửa,HH-RUA.THUONG_XUYEN,HH-RUA.THUONG_XUYEN,ml,ml,ten+mo_ta,ten+mo_ta,giống
+20,30,Bóng đèn Halogen 12V20W,BONGDEN-HAL,BONGDEN-HAL,cái,cái,ten,ten,giống
+1,32,CHOLESTEROL,SH.CHOL.THUOC_THU,SH.CHOL.THUOC_THU,ml,ml,ten,ten,giống
+2,33,Creatinine Jaffe,SH.CREA.THUOC_THU,SH.CREA.THUOC_THU,ml,ml,ten,ten,giống
+3,34,Glucose-GOD PAP,SH.GLU.THUOC_THU,SH.GLU.THUOC_THU,ml,ml,ten,ten,giống
+4,35,GOT(ASAT) IFCC,SH.AST.THUOC_THU,SH.AST.THUOC_THU,ml,ml,ten,ten,giống
+5,39,Triglycerides,SH.TRIG.THUOC_THU,SH.TRIG.THUOC_THU,ml,ml,ten,ten,giống
+6,40,Urea-UV,SH.UREA.THUOC_THU,SH.UREA.THUOC_THU,ml,ml,ten,ten,giống
+7,43,HDL-Direct,SH.HDL.THUOC_THU,SH.HDL.THUOC_THU,ml,ml,ten,ten,giống
+8,45,Calib,SH-DTS.HIEU_CHUAN.DA_THONG_SO,SH-DTS.HIEU_CHUAN.DA_THONG_SO,ml,ml,ten,ten,giống
+19,48,Máy điện châm,DIEN-CHAM,DIEN-CHAM,máy,máy,ten,ten,giống

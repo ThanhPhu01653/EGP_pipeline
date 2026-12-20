@@ -1,0 +1,80 @@
+{
+ "bulk_tracked": {
+  "config/loai_hang_rules.csv": [
+   "a7b42ae",
+   "2026-11-23",
+   17
+  ],
+  "config/loai_hang_truc.csv": [
+   "a7b42ae",
+   "2026-11-23",
+   8
+  ],
+  "tests/test_loai_hang_rules.py": [
+   "a7b42ae",
+   "2026-11-23",
+   15
+  ],
+  "reports/loai_hang_v1/REPORT.md": [
+   "f3e6dc8",
+   "2026-11-23",
+   9
+  ],
+  "reports/loai_hang_v1/convert_draft_to_families.py": [
+   "f3e6dc8",
+   "2026-11-23",
+   21
+  ],
+  "reports/loai_hang_v1/rules_def.py": [
+   "f3e6dc8",
+   "2026-11-23",
+   25
+  ],
+  "reports/loai_hang_v1/vidu_compare.md": [
+   "f3e6dc8",
+   "2026-11-23",
+   49
+  ],
+  "config/product_group_rules.json": [
+   "4e60cc9",
+   "2026-11-29",
+   8
+  ],
+  "config/loai_hang_dau_danh_tu.csv": [
+   "7b868f8",
+   "2026-11-29",
+   20
+  ]
+ },
+ "bulk_untracked": [
+  "reports/display_names_v2/token_mat.csv",
+  "reports/key_fragmentation/random_identified.csv",
+  "reports/kich_ban_kiem_thu/ket_qua_2811/mau_cham_100.csv",
+  "reports/kich_ban_kiem_thu/ket_qua_2811/mau_cham_100_da_cham.csv",
+  "reports/loai_hang_v1/display_name_review.csv",
+  "reports/loai_hang_v1/display_name_review_claude.csv",
+  "reports/loai_hang_v1/loai_hang_stats.csv",
+  "reports/loai_hang_v1/sample_to_review_v2.csv",
+  "reports/loai_hang_v1/sample_to_review_v2_claude.csv",
+  "reports/loai_hang_v1/sample_to_review_v6.csv",
+  "reports/loai_hang_v1/sample_to_review_v6_claude.csv",
+  "reports/loai_hang_v1/v3_step_changes_3.csv",
+  "reports/loai_hang_v1/v4_doi_so_voi_v3.csv",
+  "reports/loai_hang_v1/v7_doi_so_voi_v6.csv",
+  "reports/loai_hang_v1/v7_kiem_mau_cu.csv",
+  "reports/loai_hang_v1/vidu_compare.csv",
+  "reports/loai_hang_v1/vidu_rows.csv",
+  "reports/nfc_0812/kiem_o_tim.csv",
+  "reports/powerbi_culture/o_tim_huong_b.csv",
+  "reports/powerbi_culture/o_tim_sau.csv",
+  "reports/powerbi_culture/o_tim_truoc.csv",
+  "reports/powerbi_culture/sx_loai_hang.csv",
+  "reports/rules_audit_v1/LH_exclusions.csv",
+  "reports/rules_phase2/baseline/product_group_rules.json",
+  "reports/tra_danh_muc/stats_work.csv",
+  "reports/tra_danh_muc/stats_work_v3.csv",
+  "reports/tra_danh_muc/vidu_so_sanh_v3.csv"
+ ],
+ "cut": "2026-12-05",
+ "n_commits": 42
+}
