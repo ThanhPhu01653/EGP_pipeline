@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Đo xem ba ô tìm (Tên, Hãng, Model) của báo cáo Power BI hụt bao nhiêu sản phẩm so với SQL ILIKE. CHỈ ĐỌC, không sửa gì.
+"""Đo xem bốn ô tìm (Tên, Hãng, Model, Loại hàng) của báo cáo Power BI hụt bao nhiêu sản phẩm so với SQL ILIKE. CHỈ ĐỌC, không sửa gì.
 
 Mỗi truy vấn (20 từ khóa của bộ đề kiểm thử, 20 hãng nhiều dòng nhất, các kiểu gõ dở và gõ không dấu) được chạy trên cả ba ô:
   - SQL: ILIKE '%từ khóa%' trên đúng cột tìm kiếm Gold của ô (dim_san_pham.ten_tim_kiem_gold, dim_hang.hang_tim_kiem bỏ la_nhieu_hang,
-    dim_san_pham.model_tim_kiem).
+    dim_san_pham.model_tim_kiem; ô Loại hàng: tên loại hàng chữ thường nối ' | ' với bản bỏ dấu (translate), cùng quy tắc cột dim_loai_hang[ten_tim_loai_hang]).
   - Power BI: SEARCH(từ khóa, cột tìm) >= 1 trên Desktop đang mở; đây là phép "chứa" mà ô tìm (text slicer Filter_Contains_Any) áp lên cột.
 Truy vấn nhiều thẻ theo kiểu của từng ô: Tên là Contains all (VÀ: ILIKE từng thẻ nối bằng AND, dùng để thu hẹp); Hãng và Model là
 Contains any (HOẶC: nối bằng OR, dùng để liệt kê). Một thẻ thì hai kiểu như nhau.
@@ -36,8 +36,15 @@ GO_DO = ["roc", "nin", "chỉ p", "nam k", "tanap", "ho", "roche"]
 # Gõ không dấu: cột tìm kiếm Gold có bản bỏ dấu nên phải ra kết quả
 KHONG_DAU = ["chat hieu chuan", "gang tay", "khau trang n95", "pha loang", "dung dich rua", "giuong benh nhan", "tu dau giuong",
              "xe tiem", "xe day benh nhan", "may dien cham", "bong den halogen", "chi p", "tui dung nuoc tieu"]
+# Ô Loại hàng (trang Tra giá theo loại hàng): cùng một truy vấn gõ có dấu và không dấu phải ra cùng tập loại hàng
+LOAI_HANG = ["ống nghiệm", "ong nghiem", "cholesterol", "găng tay", "gang tay", "đè lưỡi", "de luoi", "kim luồn", "kim luon"]
 # Nhiều thẻ trong một ô
 NHIEU_THE = [["hiệu chuẩn", "cea"]]
+# Bảng bỏ dấu tiếng Việt cho SQL: cùng 67 chữ thường có dấu với bảng trong cột ten_tim_loai_hang của mô hình (đã đối chiếu 173 loại hàng với fold_plain)
+DAU_TU = "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ"
+DAU_DEN = "aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd"
+_LH_LOWER = "lower(l.ten_loai_hang)"
+COT_LOAI_HANG = f"({_LH_LOWER} || ' | ' || translate({_LH_LOWER}, '{DAU_TU}', '{DAU_DEN}'))"
 # Chữ ghép mà phép so sánh vi-VN coi là một đơn vị chữ cái
 CHU_GHEP = ("ch", "gh", "gi", "kh", "ng", "nh", "ph", "qu", "th", "tr")
 
@@ -53,6 +60,9 @@ O_TIM = {
              "sql": "SELECT DISTINCT f.product_key AS k, h.hang_tim_kiem AS s FROM gold.fact_trung_thau f JOIN gold.dim_hang h ON h.manufacturer_id = f.manufacturer_id "
                     "WHERE f.product_key <> -1 AND NOT h.la_nhieu_hang AND {dk};",
              "dax": "EVALUATE CALCULATETABLE ( VALUES ( fact[product_key] ), FILTER ( VALUES ( dim_hang[ten_tim_hang] ), {dk} ), fact[product_key] <> -1 )"},
+    "Loại hàng": {"noi": "OR", "cot": COT_LOAI_HANG, "cot_dax": "dim_loai_hang[ten_tim_loai_hang]",
+                  "sql": "SELECT l.loai_hang_key AS k, " + COT_LOAI_HANG + " AS s FROM gold.dim_loai_hang l WHERE l.loai_hang_key <> -1 AND {dk};",
+                  "dax": "EVALUATE SELECTCOLUMNS ( FILTER ( dim_loai_hang, dim_loai_hang[loai_hang_key] <> -1 && {dk} ), \"k\", dim_loai_hang[loai_hang_key] )"},
     "Model": {"noi": "OR", "cot": "p.model_tim_kiem", "cot_dax": "dim_san_pham[model_tim_kiem]",
               "sql": "SELECT p.product_key AS k, p.model_tim_kiem AS s FROM gold.dim_san_pham p WHERE p.product_key <> -1 AND {dk};",
               "dax": "EVALUATE SELECTCOLUMNS ( FILTER ( dim_san_pham, dim_san_pham[product_key] <> -1 && {dk} ), \"k\", dim_san_pham[product_key] )"},
@@ -114,7 +124,7 @@ def main():
     hang = [r["ten"] for r in sql(SQL_HANG_TOP)]
     # mỗi truy vấn là một danh sách thẻ
     truy_van = ([("từ khóa", [k]) for k in TU_KHOA] + [("hãng top 20", [h]) for h in hang]
-                + [("gõ dở", [k]) for k in GO_DO] + [("không dấu", [k]) for k in KHONG_DAU]
+                + [("gõ dở", [k]) for k in GO_DO] + [("không dấu", [k]) for k in KHONG_DAU] + [("loại hàng", [k]) for k in LOAI_HANG]
                 + [("nhiều thẻ", the) for the in NHIEU_THE])
 
     with tempfile.TemporaryDirectory() as tmp:

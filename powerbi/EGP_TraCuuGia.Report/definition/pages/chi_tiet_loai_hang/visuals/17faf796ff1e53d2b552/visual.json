@@ -118,7 +118,7 @@
               },
               "queryRef": "_Measures.Số lần trúng",
               "nativeQueryRef": "Số lần trúng",
-              "displayName": "Số lần trúng"
+              "displayName": "Lần trúng hợp lệ"
             },
             {
               "field": {

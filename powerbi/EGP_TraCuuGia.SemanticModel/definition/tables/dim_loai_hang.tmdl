@@ -35,6 +35,14 @@ table dim_loai_hang
 		summarizeBy: none
 		sourceColumn: it_du_lieu
 
+	/// Chuỗi tìm kiếm của loại hàng, chỉ dùng cho ô "Tìm loại hàng" ở trang Tra giá theo loại hàng: tên chữ thường, nối " | " với bản bỏ dấu (đ thành d) khi bản bỏ dấu khác tên; cùng quy tắc cột tìm kiếm của sản phẩm và hãng (Gold dựng cho hai bảng kia, bảng loại hàng của Gold chưa có nên dựng ở bước nạp này). Nhờ vậy gõ có dấu hay không dấu đều ra cùng tập loại hàng.
+	column ten_tim_loai_hang
+		dataType: string
+		isHidden
+		lineageTag: d7c1092c-ed51-56cc-ace1-9325e6abce81
+		summarizeBy: none
+		sourceColumn: ten_tim_loai_hang
+
 	column 'Loại hàng hiển thị' =
 			IF (
 			    CALCULATE ( COUNTROWS ( dim_loai_hang ), ALLEXCEPT ( dim_loai_hang, dim_loai_hang[ten_loai_hang] ) ) > 1,
@@ -51,9 +59,13 @@ table dim_loai_hang
 				    Source = PostgreSQL.Database(PgServer, PgDatabase),
 				    Nguon = Source{[Schema = "gold", Item = "dim_loai_hang"]}[Data],
 				    Cot = Table.SelectColumns(Nguon, {"loai_hang_key", "ma_loai_hang", "ten_loai_hang", "nhom_hang", "it_du_lieu"}),
-				    Kieu = Table.TransformColumnTypes(Cot, {{"loai_hang_key", Int64.Type}, {"ma_loai_hang", type text}, {"ten_loai_hang", type text}, {"nhom_hang", type text}, {"it_du_lieu", type logical}})
+				    Kieu = Table.TransformColumnTypes(Cot, {{"loai_hang_key", Int64.Type}, {"ma_loai_hang", type text}, {"ten_loai_hang", type text}, {"nhom_hang", type text}, {"it_du_lieu", type logical}}),
+				    DauTu = Text.ToList("àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ"),
+				    DauDen = Text.ToList("aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd"),
+				    BoDau = (s as text) as text => Text.Combine(List.Transform(Text.ToList(s), (c) => let p = List.PositionOf(DauTu, c) in if p < 0 then c else DauDen{p})),
+				    TimKiem = Table.AddColumn(Kieu, "ten_tim_loai_hang", (r) => let t = Text.Lower(Text.Trim(r[ten_loai_hang]), "en-US"), b = BoDau(t) in if b = t then t else t & " | " & b, type text)
 				in
-				    Kieu
+				    TimKiem
 
 	annotation PBI_ResultType = Table
 

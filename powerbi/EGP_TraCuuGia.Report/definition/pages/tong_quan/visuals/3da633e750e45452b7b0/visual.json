@@ -194,7 +194,7 @@
             "displayName": {
               "expr": {
                 "Literal": {
-                  "Value": "'1.000'"
+                  "Value": "'1.000 · tập trung vừa'"
                 }
               }
             },
@@ -220,6 +220,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Name'"
+                }
+              }
+            },
+            "dataLabelVerticalPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'under'"
                 }
               }
             },
@@ -272,7 +279,7 @@
             "displayName": {
               "expr": {
                 "Literal": {
-                  "Value": "'1.800'"
+                  "Value": "'1.800 · tập trung cao'"
                 }
               }
             },
@@ -298,6 +305,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Name'"
+                }
+              }
+            },
+            "dataLabelVerticalPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'under'"
                 }
               }
             },

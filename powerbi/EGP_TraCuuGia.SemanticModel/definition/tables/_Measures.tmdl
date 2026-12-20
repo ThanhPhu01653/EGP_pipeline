@@ -831,7 +831,7 @@ table _Measures
 		lineageTag: 1b23cafc-110c-56ce-b9e4-b27a79468da2
 
 	/// Dòng chữ ở dải tiêu đề mọi trang: dữ liệu đến ngày nào và cập nhật lúc nào.
-	measure 'Dòng tiêu đề dữ liệu' = "Dữ liệu đến " & FORMAT ( [Ngày mốc dữ liệu], "dd/MM/yyyy", "vi-VN" ) & " · cập nhật " & FORMAT ( [Thời điểm cập nhật gần nhất], "HH:mm dd/MM", "vi-VN" )
+	measure 'Dòng tiêu đề dữ liệu' = "Dữ liệu đến " & FORMAT ( [Ngày mốc dữ liệu], "dd/MM/yyyy", "vi-VN" ) & " · cập nhật " & FORMAT ( [Thời điểm cập nhật gần nhất], "HH:mm dd/MM/yyyy", "vi-VN" )
 		displayFolder: 5 Chất lượng dữ liệu
 		lineageTag: 7117e84a-0e74-556e-a6e1-0c6901ce3a17
 
@@ -994,14 +994,14 @@ table _Measures
 	/// Q6: dòng chữ thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước, đủ nghĩa khi đứng một mình; rỗng khi chưa đủ dữ liệu.
 	measure 'Dòng chữ thay đổi 12 tháng' =
 			VAR x = [% thay đổi trung vị 12 tháng gần nhất so với 12 tháng trước]
-			RETURN IF ( ISBLANK ( x ), "", "Trung vị " & [Cửa sổ ngắn (tháng)] & " tháng gần nhất so với " & [Cửa sổ ngắn (tháng)] & " tháng trước: " & FORMAT ( x, "+0.0%;-0.0%;0.0%", "vi-VN" ) )
+			RETURN IF ( ISBLANK ( x ), "", "Trung vị " & [Cửa sổ ngắn (tháng)] & " tháng gần nhất so với " & [Cửa sổ ngắn (tháng)] & " tháng trước: " & FORMAT ( x, "+0.0%;""−""0.0%;0.0%", "vi-VN" ) )
 		displayFolder: 3 Xu hướng và số lượng
 		lineageTag: bbf748cf-25ef-520d-8960-8e734c4190ab
 
 	/// Q6: dòng chữ chênh giá đơn số lượng lớn so với nhỏ, kèm lưu ý so trên cả loại hàng, chưa tách theo hãng; rỗng khi chưa đủ dữ liệu.
 	measure 'Dòng chữ số lượng lớn so với nhỏ' =
 			VAR x = [% chênh giá mua số lượng lớn so với nhỏ]
-			RETURN IF ( ISBLANK ( x ), "", "Đơn số lượng lớn so với nhỏ: " & FORMAT ( x, "+0.0%;-0.0%;0.0%", "vi-VN" ) & " (cả loại hàng, chưa tách hãng)" )
+			RETURN IF ( ISBLANK ( x ), "", "Giá ở đơn số lượng lớn so với đơn nhỏ: " & FORMAT ( x, "+0.0%;""−""0.0%;0.0%", "vi-VN" ) & " (cả loại hàng, chưa tách hãng)" )
 		displayFolder: 3 Xu hướng và số lượng
 		lineageTag: 12e6c301-6ece-5852-8e63-a3671ed2896d
 

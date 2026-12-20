@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Giá tính trên các lần trúng hợp lệ trong 12 tháng gần nhất, cùng một đơn vị gốc.",
+                    "value": "Giá tính trên các lần trúng hợp lệ trong cửa sổ 12 tháng gần nhất; dưới 3 dòng sạch thì mở rộng lên 24, rồi 36 tháng (xem thẻ \"Cửa sổ đã dùng\"). Cùng một đơn vị gốc.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",

@@ -91,7 +91,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Số lần trúng'"
+                  "Value": "'Lần trúng hợp lệ'"
                 }
               }
             }

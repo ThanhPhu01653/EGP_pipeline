@@ -23,11 +23,11 @@
                       "Entity": "dim_loai_hang"
                     }
                   },
-                  "Property": "ten_loai_hang"
+                  "Property": "ten_tim_loai_hang"
                 }
               },
-              "queryRef": "dim_loai_hang.ten_loai_hang",
-              "nativeQueryRef": "ten_loai_hang",
+              "queryRef": "dim_loai_hang.ten_tim_loai_hang",
+              "nativeQueryRef": "ten_tim_loai_hang",
               "active": true
             }
           ]
@@ -80,7 +80,7 @@
             "placeholder": {
               "expr": {
                 "Literal": {
-                  "Value": "'Gõ tên loại hàng có dấu rồi nhấn Enter, ví dụ cholesterol; nhập thêm từ khóa để rà nhiều loại một lượt'"
+                  "Value": "'Gõ tên loại hàng, có hoặc không dấu, ví dụ ong nghiem, rồi nhấn Enter; nhập thêm từ khóa để rà nhiều loại một lượt'"
                 }
               }
             }

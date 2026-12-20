@@ -103,7 +103,7 @@
               },
               "queryRef": "etl_run_log.crawl_rows",
               "nativeQueryRef": "crawl_rows",
-              "displayName": "Dòng sau crawl"
+              "displayName": "Dòng sau thu thập"
             },
             {
               "field": {
@@ -148,7 +148,7 @@
               },
               "queryRef": "etl_run_log.latest_data_date",
               "nativeQueryRef": "latest_data_date",
-              "displayName": "Cửa sổ thu thập đến"
+              "displayName": "Thu thập đến ngày"
             }
           ]
         }

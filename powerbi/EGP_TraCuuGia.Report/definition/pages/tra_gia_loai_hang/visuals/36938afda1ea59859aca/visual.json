@@ -189,7 +189,7 @@
             "titleText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Giá theo đơn vị gốc'"
+                  "Value": "'Giá theo đơn vị gốc (đ)'"
                 }
               }
             }

@@ -58,7 +58,7 @@
               },
               "queryRef": "_Measures.Số lần trúng",
               "nativeQueryRef": "Số lần trúng",
-              "displayName": "Số lần trúng"
+              "displayName": "Lần trúng hợp lệ"
             },
             {
               "field": {
@@ -431,7 +431,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "430D"
+                  "Value": "390D"
                 }
               }
             }
@@ -459,7 +459,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "120D"
+                  "Value": "150D"
                 }
               }
             }
